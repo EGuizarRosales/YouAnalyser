@@ -28,7 +28,9 @@ contributions of the individual predictors, taking the correlations
 between the predictors into account. Relative weights closely approximate
 the general dominance statistics, but are computed in a single step and
 therefore scale to many predictors. This is the default importance measure
-of \code{\link[=kda_regression]{kda_regression()}} for models with more than 15 predictors.
+of \code{\link[=kda_regression]{kda_regression()}} for models with more than 15 predictors. For
+logistic regression models, the relative weights are rescaled to sum to
+Tjur's \eqn{R^2} (see "Details").
 }
 \details{
 The predictors are transformed into a set of uncorrelated variables that
@@ -38,13 +40,24 @@ regressed on these uncorrelated variables, and their contributions to
 strongly each predictor is related to them. The raw relative weights sum to
 the \eqn{R^2} of the model.
 
-For a binary outcome, \code{\link[rwa:rwa]{rwa::rwa()}} automatically uses the extension to
-logistic regression (Tonidandel & LeBreton, 2010), which decomposes a
-pseudo-\eqn{R^2}.
+For logistic regression models, the extension to logistic regression
+(Tonidandel & LeBreton, 2010) is used. \code{\link[rwa:rwa]{rwa::rwa()}} then decomposes the
+squared correlation between the predicted probabilities and the outcome
+(\code{jrw$rsquare}), a pseudo-\eqn{R^2} that differs from Tjur's
+\eqn{R^2} reported everywhere else in the KDA (e.g. in
+\code{\link[=kda_forestPlot]{kda_forestPlot()}} and \code{\link[=kda_importance_domir]{kda_importance_domir()}}). To keep the reported
+\eqn{R^2} consistent, \code{Importance_Raw} is therefore rescaled so that it
+sums to Tjur's \eqn{R^2}; the shares of the predictors
+(\code{Importance_Ratio}) are not affected. The original weights of
+\code{\link[rwa:rwa]{rwa::rwa()}} are kept in the columns \code{Raw.RelWeight} and
+\code{Rescaled.RelWeight}. Whether the linear or the logistic variant is used
+is determined by the model (\code{lm()} or \code{glm(family = binomial())}), not by
+the number of distinct values of the outcome.
 
 For each predictor:
 \itemize{
-\item \code{Importance_Raw}: the raw relative weight (share of \eqn{R^2}).
+\item \code{Importance_Raw}: the raw relative weight (share of \eqn{R^2}; for
+logistic regression models rescaled to a share of Tjur's \eqn{R^2}).
 \item \code{Importance_Ratio}: the raw relative weight divided by the sum of all
 raw relative weights, i.e. the importances sum to 1.
 \item \code{Importance_Percent}: \code{Importance_Ratio * 100}.

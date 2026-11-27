@@ -450,7 +450,9 @@ kda_importance_domir <- function(
 #' between the predictors into account. Relative weights closely approximate
 #' the general dominance statistics, but are computed in a single step and
 #' therefore scale to many predictors. This is the default importance measure
-#' of [kda_regression()] for models with more than 15 predictors.
+#' of [kda_regression()] for models with more than 15 predictors. For
+#' logistic regression models, the relative weights are rescaled to sum to
+#' Tjur's \eqn{R^2} (see "Details").
 #'
 #' @details
 #' The predictors are transformed into a set of uncorrelated variables that
@@ -460,12 +462,23 @@ kda_importance_domir <- function(
 #' strongly each predictor is related to them. The raw relative weights sum to
 #' the \eqn{R^2} of the model.
 #'
-#' For a binary outcome, [rwa::rwa()] automatically uses the extension to
-#' logistic regression (Tonidandel & LeBreton, 2010), which decomposes a
-#' pseudo-\eqn{R^2}.
+#' For logistic regression models, the extension to logistic regression
+#' (Tonidandel & LeBreton, 2010) is used. [rwa::rwa()] then decomposes the
+#' squared correlation between the predicted probabilities and the outcome
+#' (`jrw$rsquare`), a pseudo-\eqn{R^2} that differs from Tjur's
+#' \eqn{R^2} reported everywhere else in the KDA (e.g. in
+#' [kda_forestPlot()] and [kda_importance_domir()]). To keep the reported
+#' \eqn{R^2} consistent, `Importance_Raw` is therefore rescaled so that it
+#' sums to Tjur's \eqn{R^2}; the shares of the predictors
+#' (`Importance_Ratio`) are not affected. The original weights of
+#' [rwa::rwa()] are kept in the columns `Raw.RelWeight` and
+#' `Rescaled.RelWeight`. Whether the linear or the logistic variant is used
+#' is determined by the model (`lm()` or `glm(family = binomial())`), not by
+#' the number of distinct values of the outcome.
 #'
 #' For each predictor:
-#' * `Importance_Raw`: the raw relative weight (share of \eqn{R^2}).
+#' * `Importance_Raw`: the raw relative weight (share of \eqn{R^2}; for
+#'   logistic regression models rescaled to a share of Tjur's \eqn{R^2}).
 #' * `Importance_Ratio`: the raw relative weight divided by the sum of all
 #'   raw relative weights, i.e. the importances sum to 1.
 #' * `Importance_Percent`: `Importance_Ratio * 100`.
@@ -514,6 +527,10 @@ kda_importance_jrw <- function(model) {
   outcome <- insight::find_variables(model)$response
   predictors <- insight::find_variables(model)$conditional
 
+  # Linear or logistic relative weights, as determined by the model (not by
+  # rwa's guess from the number of distinct outcome values)
+  is_logistic <- isTRUE(insight::model_info(model)$is_binomial)
+
   # Calculate Johnson's Relative Weights (rwa::rwa() reports with messages
   # how it parses the outcome, which is not relevant for the user)
   jrw <- suppressMessages(rwa::rwa(
@@ -521,6 +538,7 @@ kda_importance_jrw <- function(model) {
     outcome = outcome,
     predictors = predictors,
     applysigns = FALSE,
+    method = if (is_logistic) "logistic" else "multiple",
     bootstrap = FALSE,
     n_bootstrap = 1000,
     conf_level = 0.95,
@@ -529,15 +547,26 @@ kda_importance_jrw <- function(model) {
     include_rescaled_ci = FALSE
   ))
 
+  # Total R2 the importances sum to: the R2 of the model for linear models
+  # (identical to the sum of the raw relative weights), Tjur's R2 for
+  # logistic models (rwa::rwa() decomposes the squared correlation between
+  # the predicted probabilities and the outcome instead)
+  total_r2 <- if (is_logistic) {
+    kda_r2_value(model)
+  } else {
+    sum(jrw$result$Raw.RelWeight)
+  }
+
   # Define primary output
   out <- tibble::as_tibble(jrw$result) |>
     dplyr::rename(predictor = Variables) |>
     dplyr::mutate(
-      Importance_Raw = Raw.RelWeight,
       Importance_Ratio = Raw.RelWeight / sum(Raw.RelWeight),
+      Importance_Raw = Importance_Ratio * total_r2,
       Importance_Percent = Importance_Ratio * 100,
       Importance_Rank = dplyr::row_number(dplyr::desc(Raw.RelWeight))
-    )
+    ) |>
+    dplyr::relocate(Importance_Raw, .before = Importance_Ratio)
   attr(out, "importance_type") <- "R\u00b2"
 
   return(list(

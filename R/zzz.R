@@ -1,3 +1,13 @@
+.onLoad <- function(libname, pkgname) {
+  # Load haven's namespace so that its vctrs methods for haven_labelled
+  # vectors are registered. Otherwise, once vctrs is loaded (e.g. by dplyr),
+  # arithmetic on haven-labelled data (e.g. in lm() or performance::r2() on
+  # the bkw_ data) fails with "<haven_labelled> - <haven_labelled> is not
+  # permitted".
+  loadNamespace("haven")
+  invisible()
+}
+
 .onAttach <- function(libname, pkgname) {
   cli::cli_inform(
     cli::cli({
