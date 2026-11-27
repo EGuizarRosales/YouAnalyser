@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{ya_save_plot}
 \alias{ya_save_plot}
-\title{Save a plot to JPEG}
+\title{Save a plot (or a list of plots) to JPEG}
 \usage{
 ya_save_plot(
   plot,
@@ -15,9 +15,11 @@ ya_save_plot(
 )
 }
 \arguments{
-\item{plot}{A plot object.}
+\item{plot}{A plot object, or a named list of plots (see Details).}
 
-\item{file_path}{A single string specifying the file path.}
+\item{file_path}{A single string. For a single plot, the file path, ending
+with \code{.jpeg}. For a list of plots, the path to the folder where the plots
+are saved.}
 
 \item{width}{Optional. A numeric value for plot width in centimeters. Defaults to 30 cm.}
 
@@ -27,16 +29,68 @@ ya_save_plot(
 
 \item{use_showtext}{Optional. A logical indicating whether to use showtext for unicode rendering. Defaults to FALSE.}
 
-\item{verbose}{Optional. A logical indicating whether to print informative messages about the saved plot. Defaults to FALSE.}
+\item{verbose}{Optional. A logical indicating whether to print informative messages about the saved plot(s). Defaults to TRUE.}
 }
 \value{
-NULL, invisibly. The plot is saved as a JPEG file to the specified path. If the directory does not exist, it is created.
+For a single plot, \code{NULL}, invisibly. For a list of plots, the paths of the
+saved files, invisibly (a named character vector, named by the plot names).
+The plot(s) are saved as JPEG files. If the directory does not exist, it is
+created.
 }
 \description{
-Saves a plot object as a JPEG file to the specified file path.
+Saves a plot object as a JPEG file to the specified file path, or a named
+list of plots (e.g. the \code{plots} element returned by \code{\link[=kda_regression]{kda_regression()}}) as
+one JPEG file per plot to the specified folder.
 The function ensures that the directory exists (creating it if necessary)
 and provides options for customizing the plot dimensions, resolution,
 and whether to use the showtext package for rendering unicode characters.
-Informative messages about the saved plot can also be printed if \code{verbose}
-is set to TRUE.
+Informative messages about the saved plot(s) are printed if \code{verbose}
+is \code{TRUE}.
+}
+\details{
+\strong{A single plot} (e.g. a ggplot2 or patchwork object, or any object with a
+\code{plot()} method) is saved to \code{file_path}, which must end with \code{.jpeg}.
+
+\strong{A list of plots} is any plain (unclassed) list. It must be named, with
+unique, non-empty names. Each element is either
+\itemize{
+\item a plot, as in the \code{plots} element of the segmentation functions
+(e.g. \code{\link[=seg_cluster]{seg_cluster()}}), or
+\item a list with the plot in its element \code{p}, as in the \code{plots} element of
+\code{\link[=kda_regression]{kda_regression()}} and \code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} (each plot is
+stored as \verb{list(d = <plot data>, p = <plot>)}).
+}
+
+\code{file_path} is then the path to the folder where the plots are saved
+(created if it does not exist), and each plot is saved as
+\verb{<file_path>/<name>.jpeg}, with \verb{<name>} being its name in the list.
+Existing files with the same name are overwritten. \code{width}, \code{height},
+\code{resolution} and \code{use_showtext} apply to all plots. Elements that are \code{NULL}
+or lists without an element \code{p} are skipped with a warning. To use other file
+names, rename the list first, e.g. with \code{\link[purrr:set_names]{purrr::set_names()}}.
+}
+\examples{
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point()
+
+# A single plot
+ya_save_plot(p, file.path(tempdir(), "scatter.jpeg"), width = 15, height = 10)
+
+# A named list of plots: one file per plot in the folder
+h <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg)) +
+  ggplot2::geom_histogram(bins = 10)
+plots <- list(scatter = p, histogram = h)
+ya_save_plot(plots, file.path(tempdir(), "my_plots"), width = 15, height = 10)
+
+\donttest{
+# All plots of a key driver analysis
+kda <- kda_regression(
+  data = bkw_processed,
+  outcome = "F600",
+  predictors = paste0("F800_", 1:5),
+  importance_method = "jrw"
+)
+ya_save_plot(kda$plots, file.path(tempdir(), "kda_plots"), width = 30, height = 20)
+}
+
 }

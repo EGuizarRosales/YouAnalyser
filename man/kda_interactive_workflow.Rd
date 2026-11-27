@@ -67,8 +67,8 @@ model (with imputation: the median across the imputed datasets) is
 reported with a rating (low < 0.2, moderate < 0.4, high), and
 significant negative coefficients (with imputation: pooled with
 Rubin's rules) are flagged.
-\item \strong{Export.} All plots are saved as JPEG files (30 x 20 cm) to
-\verb{./03_output/plots/} (with imputation also the missing data pattern,
+\item \strong{Export.} All plots are saved as JPEG files (30 x 20 cm, named by their
+names in \code{plots}, see \code{\link[=ya_save_plot]{ya_save_plot()}}) to \verb{./03_output/plots/} (with imputation also the missing data pattern,
 \code{missings_pattern.jpeg}), and the IPMA plot is printed.
 \item \strong{PowerPoint} (optional, \code{preparePPTX = TRUE}). You are asked for a
 file name; the IPMA data is written to \verb{./03_output/data/<name>.xlsx}

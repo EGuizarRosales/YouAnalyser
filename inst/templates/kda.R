@@ -81,6 +81,16 @@ ya_save_plot(
   height = 20
 )
 
+# Or save all KDA plots at once: one JPEG file per plot, named by its name in
+# kda$plots (e.g. "ipma_scatterPlot.jpeg"), in the folder "kda_plots" within
+# the chosen directory
+ya_save_plot(
+  plot = kda$plots,
+  file_path = ya_choose_file_path("kda_plots"),
+  width = 30,
+  height = 20
+)
+
 # If you need a PowerPoint report:
 
 # 1. Export the KDA results into a formatted Excel template:

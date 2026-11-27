@@ -1731,8 +1731,8 @@ kda_regression <- function(
 #'    reported with a rating (low < 0.2, moderate < 0.4, high), and
 #'    significant negative coefficients (with imputation: pooled with
 #'    Rubin's rules) are flagged.
-#' 4. **Export.** All plots are saved as JPEG files (30 x 20 cm) to
-#'    `./03_output/plots/` (with imputation also the missing data pattern,
+#' 4. **Export.** All plots are saved as JPEG files (30 x 20 cm, named by their
+#'    names in `plots`, see [ya_save_plot()]) to `./03_output/plots/` (with imputation also the missing data pattern,
 #'    `missings_pattern.jpeg`), and the IPMA plot is printed.
 #' 5. **PowerPoint** (optional, `preparePPTX = TRUE`). You are asked for a
 #'    file name; the IPMA data is written to `./03_output/data/<name>.xlsx`
@@ -1980,21 +1980,12 @@ kda_interactive_workflow <- function(
   )
 
   suppressMessages(
-    purrr::iwalk(
-      .x = kda$plots,
-      .f = \(x, name) {
-        ya_save_plot(
-          plot = x$p,
-          file_path = paste0(
-            "./03_output/plots/",
-            name,
-            ".jpeg"
-          ),
-          width = 30,
-          height = 20,
-          verbose = FALSE
-        )
-      }
+    ya_save_plot(
+      plot = kda$plots,
+      file_path = "./03_output/plots",
+      width = 30,
+      height = 20,
+      verbose = FALSE
     )
   )
 

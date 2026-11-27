@@ -5,6 +5,73 @@ library(tidyverse)
 library(easystats)
 
 
+# ---- ya_save_plot(): single plot and named lists of plots --------------------
+# All files are written to Downloads/ya_save_plot_playground
+
+dl_dir <- file.path(Sys.getenv("USERPROFILE"), "Downloads", "ya_save_plot_playground")
+
+kda <- kda_regression(
+  data = bkw_processed,
+  outcome = "F600",
+  predictors = paste0("F800_", 1:8),
+  importance_method = "jrw",
+  diagnostics = TRUE
+)
+
+# 1. Single plot (unchanged behaviour), returns NULL invisibly
+ya_save_plot(
+  kda$plots$ipma_scatterPlot$p,
+  file.path(dl_dir, "single", "ipma_scatterPlot.jpeg"),
+  width = 30,
+  height = 20
+)
+
+# 2. All KDA plots (elements are list(d = ..., p = ...)): one file per plot,
+# named by the list names; returns the file paths invisibly
+kda_files <- ya_save_plot(kda$plots, file.path(dl_dir, "kda"), width = 30, height = 20)
+kda_files
+
+# 3. Same with kda_regression_with_imputation() (m = 5 to keep it fast)
+kda_imp <- kda_regression_with_imputation(
+  bkw_missings[c("F600", paste0("F800_", 1:5))],
+  outcome = "F600",
+  predictors = paste0("F800_", 1:5),
+  imputation_args = list(m = 5, method = "pmm", seed = 123, printFlag = FALSE),
+  show_progress = FALSE
+)
+ya_save_plot(kda_imp$plots, file.path(dl_dir, "kda_imputation"), width = 30, height = 20)
+
+# 4. Renamed / subset list (e.g. prefix), and a list of bare plots
+ya_save_plot(
+  purrr::set_names(kda$plots[c("importance_barPlot", "ipma_scatterPlot")], \(x) paste0("v2_", x)),
+  file.path(dl_dir, "kda_subset")
+)
+
+prep <- seg_prep_data(
+  sm_synthetic,
+  vars = dplyr::starts_with("F50_0_"),
+  id = "id",
+  missing = "mice",
+  max_missing_prop = 0.2,
+  verbose = FALSE
+)
+cl <- seg_cluster(prep, k = 4)
+ya_save_plot(cl$plots, file.path(dl_dir, "seg"), width = 30, height = 20)
+
+# 5. Mixed list: an element without a plot is skipped with a warning
+ya_save_plot(
+  list(ipma = kda$plots$ipma_scatterPlot, nothing = list(d = mtcars), cluster = cl$plots$cluster),
+  file.path(dl_dir, "mixed")
+)
+
+# 6. Errors
+try(ya_save_plot(kda$plots, file.path(dl_dir, "kda.jpeg"))) # file path for a list
+try(ya_save_plot(unname(kda$plots), file.path(dl_dir, "unnamed"))) # no names
+try(ya_save_plot(kda$plots$ipma_scatterPlot$p, file.path(dl_dir, "no_ext"))) # single, no .jpeg
+
+utils::browseURL(dl_dir)
+
+
 # ---- KDA: interactive workflow with missing data -----------------------------
 # kda_interactive_workflow() switches to kda_regression_with_imputation()
 # (m = 100, takes a few minutes) if the data has missing values.

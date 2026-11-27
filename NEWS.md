@@ -11,7 +11,7 @@
 * Fixed `kda_regression_with_imputation()`:
   * Supplying `model` failed, as the formula of the model was not extracted correctly.
   * Dominance analysis passed the unused argument `.prg` to `lm()`/`glm()`, which produced a warning for every submodel and imputed dataset.
-* Renamed the element `plots$diagnostics_corelation` of `kda_regression()` to `plots$diagnostics_correlation` (as already used in the KDA vignette). `kda_interactive_workflow()` accordingly saves the plot as `diagnostics_correlation.jpeg`.
+* Renamed the element `plots$diagnostics_corelation` of `kda_regression()` to `plots$diagnostics_correlation` (as already used in the KDA vignette). `kda_interactive_workflow()` accordingly saves the plot as `diagnostics_correlation.jpeg`. The corresponding figures of the KDA vignette and the README were renamed accordingly.
 * Fixed the typo "Perdictor" in the titles of the imputation diagnostic plots of `kda_regression_with_imputation()`.
 * `kda_interactive_workflow()` now handles missing data. Instead of stopping with an error, it reports the missing values per variable and the number of affected respondents, and warns (orange) that the workflow assumes that the data was inspected thoroughly during the EDA and that missing values, also in the outcome, are imputed. Variables with more than 20% missing values are flagged in red. The KDA is then run with `kda_regression_with_imputation()` (100 imputations, predictive mean matching, seed 123, median aggregation); the R² check uses the median R² across the imputed datasets, the check for significant negative coefficients the pooled coefficients. The missing data pattern is additionally saved as `missings_pattern.jpeg`.
 * `kda_interactive_workflow()` no longer fails on logistic regression models (binary outcomes) when checking the R²: `performance::r2()` returns Tjur's R² under another name.
@@ -20,8 +20,12 @@
   * New plots `plots$model_forestPlot` (forest plot of the pooled coefficients) and `plots$diagnostics_correlation` (Pearson correlation matrix of the original data).
   * **Breaking change:** `plots$diagnostics_importance` and `plots$diagnostics_performance` are now lists with the plot data `d` and the ggplot2 object `p`, like all other plots. Use e.g. `plots$diagnostics_importance$p` to print the plot.
 * `kda_importance_jrw()` (and thus `kda_regression()` with `importance_method = "jrw"` or `"auto"` with more than 15 predictors) no longer prints the messages of `rwa::rwa()` ("Parsing `F600` as a non-binary variable.", "Applying multiple regression to calculate relative weights...").
+* `kda_interactive_workflow()` now saves all plots with a single call to `ya_save_plot()` (see below). The file names are unchanged.
+* The KDA template (`inst/templates/kda.R`) and the KDA vignette now show how to save all plots of `kda_regression()` at once. The vignette shows two ways to save the IPMA plots of all segments: a named list of plots saved with one call to `ya_save_plot()`, and iterating with `purrr::walk2()`.
 
 ## Other changes
+
+* `ya_save_plot()` now also saves a named list of plots, e.g. `ya_save_plot(kda$plots, file_path = "my/folder")`. `file_path` is then the path to the folder where the plots are saved (created if it does not exist), and each plot is saved as `<name>.jpeg`, named by its name in the list. The elements of the list can be plots (e.g. the `plots` of the segmentation functions) or lists with the plot in element `p` (e.g. the `plots` of `kda_regression()` and `kda_regression_with_imputation()`). Elements without a plot are skipped with a warning. The paths of the saved files are returned invisibly. Saving a single plot works as before. The documentation now has examples.
 
 * Fixed the NOTEs of `R CMD check`:
   * `psych`, which is required by `correlation` for tetrachoric and polychoric correlations (e.g. `eda_correlation(correlation_type = "tetrachoric")`), is now explicitly imported.

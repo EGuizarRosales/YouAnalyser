@@ -97,7 +97,7 @@ selecting files, defining file names, and saving plots:
 - `ya_choose_file()`: Choose an existing file and return its path
 - `ya_choose_file_path()`: Choose an existing directory and define a new
   file in this directory, returning the full file path
-- `ya_save_plot()`: Save a plot to JPEG
+- `ya_save_plot()`: Save a plot, or a named list of plots, to JPEG
 
 Special consideration should be given to `ya_setup_folder_structure()`,
 which creates a standardized folder structure for your project. This
@@ -350,11 +350,13 @@ res$plots$ipma_scatterPlot$p
 
 Below you can find all the available plots in the `res` object. You can
 save these plots using the `ya_save_plot()` function, which allows you
-to specify the file path and dimensions of the saved plot.
+to specify the file path and dimensions of the saved plot. To save all
+plots at once, pass the whole list `res$plots` and the path to a folder,
+e.g. `ya_save_plot(res$plots, file_path = "my/folder", width = 30, height = 20)`.
 
 `res$plots$diagnostics_correlation`
 
-![](man/figures/diagnostics_corelation.jpeg)
+![](man/figures/diagnostics_correlation.jpeg)
 
 `res$plots$diagnostics_model`
 
