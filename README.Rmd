@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 <!-- badges: end -->
 
-The goal of YouAnalyser is to provide Analytics Partners of YouGov DACH with a convenient and standardized way to perform core analyses on survey data, such as Key Driver Analysis (KDA). The package includes functions for data preprocessing, exploratory data analysis (EDA), Key Driver Analysis (KDA), Price Sensitivity Meter analysis (PSM), and segmentation (cluster analysis, SEG), all designed to work seamlessly with survey data in the `haven::labelled()` format. By using YouAnalyser, you can save time and ensure consistency in your analyses across different projects.
+The goal of YouAnalyser is to provide Analytics Partners of YouGov DACH with a convenient and standardized way to perform core analyses on survey data. The package includes functions for data processing, exploratory data analysis (EDA), Key Driver Analysis (KDA), Price Sensitivity Meter analysis (PSM), and segmentation (cluster analysis, SEG), all designed to work seamlessly with survey data in the `haven::labelled()` format. By using YouAnalyser, you can save time and ensure consistency in your analyses across different projects.
 
 ## Installation and Setup
 
@@ -34,148 +34,58 @@ remotes::install_github(
 )
 ```
 
-`build_vignettes = TRUE` builds the vignettes during the installation, so that they are available offline with `vignette()` and `browseVignettes()`. `dependencies = TRUE` also installs the suggested packages that the vignettes need. Building the vignettes takes a few minutes (mainly the segmentation vignette). If you do not need them locally, set `build_vignettes = FALSE` and read the vignettes on the [website](https://eguizarrosales.github.io/YouAnalyser/) instead.
+`dependencies = TRUE` also installs the suggested packages that the vignettes need, and `build_vignettes = TRUE` makes the vignettes available offline. Building the vignettes takes a few minutes; if you do not need them locally, set `build_vignettes = FALSE` and read them on the [website](https://eguizarrosales.github.io/YouAnalyser/) instead.
 
 Then, in your scripts, use:
 
-```{r load-libraries}
+``` r
 library(YouAnalyser)
 library(haven)
 ```
 
-**Some general Tips:**
+## Documentation
 
-* You can find the documentation for each function by calling `?function_name` in your R console (e.g., `?eda_summary`).
-* This package is documented with vignettes. If you installed it with `build_vignettes = TRUE` (see above), you can browse the available vignettes with `browseVignettes("YouAnalyser")` and open a specific vignette with `vignette("vignette_name", package = "YouAnalyser")`.
-* The most convenient way to access the full documentation of this package is through the website: <https://eguizarrosales.github.io/YouAnalyser/>.
+* **Website:** <https://eguizarrosales.github.io/YouAnalyser/>, with all vignettes ("Articles") and the documentation of all functions.
+* **Function reference:** <https://eguizarrosales.github.io/YouAnalyser/reference/index.html>, or `?function_name` in the R console (e.g. `?eda_summary`).
+* **Vignettes:** step-by-step guides for each topic below (linked in each section). If you installed the package with `build_vignettes = TRUE`, browse them with `browseVignettes("YouAnalyser")`.
 
-## 1. Data Processing, Convenience Functions, and Example Data
+## 1. Data Processing and Utilities (DP, YA)
 
-All data processing functions start with the prefix `dp_`, while convenience functions start with the prefix `ya_`. For a detailed walkthrough of the data processing functions, please refer to the vignette included in the package (use e.g. `vignette("dp", package = "YouAnalyser")`), which provide step-by-step guides on how to use the various functions for data processing and other convenient tasks.
+All data processing functions start with the prefix `dp_`. They inspect labelled data and bring data that is not yet in the `haven::labelled()` format into it. The convenience functions start with the prefix `ya_`. For a detailed walkthrough, please refer to the [data processing vignette](https://eguizarrosales.github.io/YouAnalyser/articles/dp.html) (`vignette("dp", package = "YouAnalyser")`).
 
-`YouAnalyser` assumes that your data comes in the `haven::labelled()` format, which is common for survey data. The package includes functions to help you process and prepare your data for analysis if your data is not already in this format:
-
-* `dp_copy_codebook_template()`: Copy a codebook template to a specified file path
-* `dp_convert_to_labelled()`: Convert a data frame to a labelled data frame using a codebook.
-* `dp_label_automatically()`: Automatically label a data frame based on its values (useful for filling in missing labels if you do not want to use `dp_convert_to_labelled()` with a codebook - use with caution!)
-* `dp_inspect_codebook()`: Inspect the codebook of a labelled data frame (useful to check whether labelling worked as expected)
+* `dp_inspect_codebook()`: Inspect the variable and value labels of a labelled data frame.
 * `dp_recode_missing()`: Recode user-defined missing values (e.g. 977 = "keine Angabe") to `NA` and remove their value labels.
-
-The convenience functions starting with `ya_` mostly take care of selecting files, defining file names, and saving plots:
-
-* `ya_choose_file()`: Choose an existing file and return its path
-* `ya_choose_file_path()`: Choose an existing directory and define a new file in this directory, returning the full file path
-* `ya_save_plot()`: Save a plot, or a named list of plots, to JPEG
-
-Special consideration should be given to `ya_setup_folder_structure()`, which creates a standardized folder structure for your project. This function is designed to help you organize your files and outputs in a consistent way across different projects. By default, it creates the following folder structure:
-
-``` text
-├── 01_input
-│   └── data
-│       ├── processed
-│       └── raw
-├── 02_scripts
-├── 03_output
-│   ├── data
-│   ├── plots
-│   └── reports
-```
-
-With `make_rproj = TRUE`, the folder is also set up as an RStudio project. With `template`, a template script for an analysis is copied into `02_scripts`: `"kda"` for a Key Driver Analysis (see `vignette("kda", package = "YouAnalyser")`) or `"seg"` for a segmentation (see `vignette("seg", package = "YouAnalyser")`), e.g. `ya_setup_folder_structure("mySegmentation", template = "seg")`.
+* `dp_copy_codebook_template()` and `dp_convert_to_labelled()`: Convert an unlabelled data frame to a labelled one using a codebook.
+* `dp_label_automatically()`: Label a data frame automatically based on its values (use with caution).
+* `ya_setup_folder_structure()`: Create a standardized project folder, optionally with a template script for a KDA (`template = "kda"`) or a segmentation (`template = "seg"`).
+* `ya_choose_file()` and `ya_choose_file_path()`: Choose a file, or define a new file path, interactively.
+* `ya_save_plot()`: Save a plot, or a named list of plots, to JPEG.
 
 ## 2. Exploratory Data Analysis (EDA)
 
-All EDA functions start with the prefix `eda_`. For a detailed walkthrough of the EDA functions, please refer to the vignettes included in the package (use e.g. `vignette("eda", package = "YouAnalyser")`), which provide step-by-step guides on how to use the various functions for EDA.
+All EDA functions start with the prefix `eda_`. They describe, test and visualize survey variables, overall or by group (e.g. by cluster). For a detailed walkthrough, please refer to the [EDA vignette](https://eguizarrosales.github.io/YouAnalyser/articles/eda.html) (`vignette("eda", package = "YouAnalyser")`).
 
-There are two basic functions for EDA in the YouAnalyser package: `eda_summary()` and `eda_correlation()`. The former provides a summary of the data, including descriptive statistics and missing values, while the latter calculates and visualizes correlations between variables.
-
-```{r eda_summary-example}
-eda_summary(
-  data = bkw_processed,
-  variables = c("F600", paste0("F800_", 1:8)),
-  console_output = TRUE,
-  browser_output = FALSE
-)
-```
-
-By setting `browser_output = TRUE`, the output will be displayed in your default web browser, which can be more convenient for exploring large tables and visualizations. The result will look like this:
-
-![Summary Table as a Browser Output](man/figures/eda_summary_browserOutput_screenshot.png)
-
-You can request a correlation matrix for a set of variables using the `eda_correlation()` function:
-
-```{r eda_correlation-example, fig.width = 12, fig.height = 12, out.width = "100%"}
-eda_corrs <- eda_correlation(
-  data = bkw_processed,
-  variables = c("F600", paste0("F800_", 1:8)),
-  correlation_type = "Pearson"
-)
-print(eda_corrs$d)
-print(eda_corrs$p)
-```
-
-There are many more options for `correlation_type`. To see all available options, call `?correlation::correlation` and read the details section.
+* `eda_summary()`: Summarize variables with descriptive statistics and missing values, in the console or the browser.
+* `eda_correlation()`: Calculate and visualize the correlations between variables.
+* `eda_describe()` and `eda_test()`: Describe several variables, overall or by group, and test the group differences.
+* `eda_plot()` and `eda_plot_detail()`: Plot several variables in one plot, or one variable by group in detail.
+* `eda_explore()`: Explore the data interactively in a Shiny gadget.
 
 ## 3. Key Driver Analysis (KDA)
 
-All KDA functions start with the prefix `kda_`. For a detailed walkthrough of the KDA functions, please refer to the vignettes included in the package (use e.g. `vignette("kda", package = "YouAnalyser")`), which provide step-by-step guides on how to use the various functions for KDA.
+All KDA functions start with the prefix `kda_`. They identify the drivers of an outcome (e.g. overall satisfaction) and combine their importance and performance in an Importance-Performance Matrix Analysis (IPMA). For a detailed walkthrough, please refer to the [KDA vignette](https://eguizarrosales.github.io/YouAnalyser/articles/kda.html) (`vignette("kda", package = "YouAnalyser")`). A template script for a KDA project is available with `ya_setup_folder_structure(template = "kda")`.
 
-This is a basic example which shows you how to conduct a End-2-End Key Driver Analysis using the YouAnalyser package. For a more detailed walkthrough, please refer to the vignettes included in the package (use e.g. `vignette("kda", package = "YouAnalyser")`), which provide step-by-step guides on how to use the various functions for KDA.
-
-```{r kda_regression_example}
-res <- kda_regression(
-  data = bkw_processed,
-  outcome = "F600",
-  predictors = paste0("F800_", 1:8),
-  diagnostics = TRUE,
-  importance_method = "auto"
-)
-```
-
-`res` is a list containing the results of the KDA, including the fitted regression model, variable importance and performance measures, and plots. The most important outcome is the "Importance Performance Map Analysis" (IPMA) plot, which can be accessed like this:
-
-```{r res_plots_ipma_p, fig.width = 12, fig.height = 10, out.width = "100%", eval = FALSE}
-res$plots$ipma_scatterPlot$p
-```
-
-Below you can find all the available plots in the `res` object. You can save these plots using the `ya_save_plot()` function, which allows you to specify the file path and dimensions of the saved plot. To save all plots at once, pass the whole list `res$plots` and the path to a folder, e.g. `ya_save_plot(res$plots, file_path = "my/folder", width = 30, height = 20)`.
-```{r save_available_kda_plots, include = FALSE, eval = FALSE}
-ya_save_plot(
-  plot = res$plots,
-  file_path = "./man/figures",
-  width = 30,
-  height = 20,
-  verbose = FALSE
-)
-```
-
-`res$plots$diagnostics_correlation`
-
-![](man/figures/diagnostics_correlation.jpeg)
-
-`res$plots$diagnostics_model`
-
-![](man/figures/diagnostics_model.jpeg)
-
-`res$plots$model_forestPlot$p`
-
-![](man/figures/model_forestPlot.jpeg)
-
-`res$plots$importance_barPlot$p`
-
-![](man/figures/importance_barPlot.jpeg)
-
-`res$plots$performance_barPlot$p`
-
-![](man/figures/performance_barPlot.jpeg)
-
-`res$plots$ipma_scatterPlot$p`
-
-![](man/figures/ipma_scatterPlot.jpeg)
+* `kda_regression()`: Run the complete KDA (diagnostics, regression model, importance, performance, IPMA) with standardized results and plots.
+* `kda_regression_with_imputation()`: Run the KDA with multiple imputation of missing values.
+* `kda_interactive_workflow()`: Run the KDA interactively in the console.
+* `kda_importance_sumOfCoefficients()`, `kda_importance_domir()` and `kda_importance_jrw()`: Compute the importance of the drivers (standardized coefficients, dominance analysis, Johnson's relative weights).
+* `kda_performance()` and `kda_ipma()`: Compute the performance of the drivers and the IPMA.
+* `kda_forestPlot()`, `kda_importance_barPlot()`, `kda_performance_barPlot()` and `kda_ipma_scatterPlot()`: Plot the results.
+* `kda_save_data_for_chart()` and `kda_copy_pptx_template()`: Export the results to the Excel and PowerPoint templates.
 
 ## 4. Price Sensitivity Meter (PSM)
 
-All PSM functions start with the prefix `psm_`. They perform a Van Westendorp Price Sensitivity Meter analysis, including the Newton-Miller-Smith (NMS) extension, and export the results into standardized reporting templates. For a detailed walkthrough, please refer to `vignette("psm", package = "YouAnalyser")`.
+All PSM functions start with the prefix `psm_`. They perform a Van Westendorp Price Sensitivity Meter analysis, including the Newton-Miller-Smith (NMS) extension, and export the results into standardized reporting templates. For a detailed walkthrough, please refer to the [PSM vignette](https://eguizarrosales.github.io/YouAnalyser/articles/psm.html) (`vignette("psm", package = "YouAnalyser")`).
 
 * `psm_analysis()` and `psm_analysis_weighted()`: Run the (unweighted or weighted) Van Westendorp analysis (re-exported from the `pricesensitivitymeter` package).
 * `psm_design_for_weighted()`: Build the survey design for `psm_analysis_weighted()` from a weight variable.
@@ -184,7 +94,7 @@ All PSM functions start with the prefix `psm_`. They perform a Van Westendorp Pr
 
 ## 5. Segmentation (SEG)
 
-All segmentation functions start with the prefix `seg_`. They cover a complete segmentation (cluster analysis) of survey data. For a detailed walkthrough, including the interpretation of all metrics, please refer to `vignette("seg", package = "YouAnalyser")`. A template script for a segmentation project is available with `ya_setup_folder_structure(template = "seg")`.
+All segmentation functions start with the prefix `seg_`. They cover a complete segmentation (cluster analysis) of survey data. For a detailed walkthrough, including the interpretation of all metrics, please refer to the [segmentation vignette](https://eguizarrosales.github.io/YouAnalyser/articles/seg.html) (`vignette("seg", package = "YouAnalyser")`). A template script for a segmentation project is available with `ya_setup_folder_structure(template = "seg")`.
 
 * `seg_prep_data()`: Prepare the clustering variables (missing values, rescaling) and compute the distance matrix.
 * `seg_clustering_tendency()`: Check whether the data contains meaningful clusters at all.

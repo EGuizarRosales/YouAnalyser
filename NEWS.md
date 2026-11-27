@@ -57,6 +57,8 @@
 
 ## Other changes
 
+* Shortened the README to the package information, the installation and setup, and an overview of the topics and functions of the package, with links to the vignettes and the function reference on the website. The sections on data processing, EDA and KDA now follow the concise style of the PSM and segmentation sections; the code examples and plots moved out of the README (they are covered in the vignettes). The README no longer runs any code, and the figures only used by it were removed from `man/figures/`.
+
 * YouAnalyser now loads the namespace of haven when it is loaded. Previously, once vctrs was loaded (e.g. by a dplyr-based function) but haven was not, arithmetic on haven-labelled data failed, e.g. `lm()` or `performance::r2()` on the bundled `bkw_` data stopped with "<haven_labelled> - <haven_labelled> is not permitted".
 
 * `ya_save_plot()` now also saves a named list of plots, e.g. `ya_save_plot(kda$plots, file_path = "my/folder")`. `file_path` is then the path to the folder where the plots are saved (created if it does not exist), and each plot is saved as `<name>.jpeg`, named by its name in the list. The elements of the list can be plots (e.g. the `plots` of the segmentation functions) or lists with the plot in element `p` (e.g. the `plots` of `kda_regression()` and `kda_regression_with_imputation()`). Elements without a plot are skipped with a warning. The paths of the saved files are returned invisibly. Saving a single plot works as before. The documentation now has examples.
@@ -69,7 +71,7 @@
 
 ## For package developers: pre-computed vignettes
 
-These instructions are also in the new `CLAUDE.md` in the package root (excluded from the package build), so that Claude Code follows them when it changes the package.
+These instructions are also in the new `.claude/CLAUDE.md` (excluded from the package build and the website), so that Claude Code follows them when it changes the package.
 
 The R code of the `kda` and `seg` vignettes is no longer run when the package is checked or built. Instead:
 
