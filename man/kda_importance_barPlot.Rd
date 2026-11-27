@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_importance_barPlot}
 \alias{kda_importance_barPlot}
-\title{Create KDA importance bar plot}
+\title{Bar plot of the predictor importance}
 \usage{
 kda_importance_barPlot(
   model,
@@ -12,17 +12,73 @@ kda_importance_barPlot(
 )
 }
 \arguments{
-\item{model}{A model object.}
+\item{model}{The fitted regression model the importance was computed for.
+Used for the variable labels, the outcome and the number of
+respondents.}
 
-\item{importance_obj}{An importance object, i.e., the output from \code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}}, \code{\link[=kda_importance_domir]{kda_importance_domir()}}, or \code{\link[=kda_importance_jrw]{kda_importance_jrw()}}.}
+\item{importance_obj}{An importance object, i.e. the output of
+\code{\link[=kda_importance_domir]{kda_importance_domir()}}, \code{\link[=kda_importance_jrw]{kda_importance_jrw()}} or
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}}.}
 
-\item{color}{Optional. A single string specifying the bar color.}
+\item{color}{A single string: the color of the bars. Defaults to YouGov
+red (\code{yougov_colors[["Red 1"]]}).}
 
-\item{label_size}{Optional. A numeric value specifying the size of the labels on the bars. Defaults to 3.}
+\item{label_size}{A single number: the size of the labels on the bars.
+Defaults to 3.}
 }
 \value{
-A list with elements \code{d} (a data frame of plot data) and \code{p} (a ggplot2 object).
+A list with the elements:
+\itemize{
+\item \code{d}: tibble with the plot data: the element \code{out} of \code{importance_obj}
+with the variable labels of the predictors (\code{label},
+\code{label_withPred}) and the bar labels (\code{label_geomLabel}).
+\item \code{p}: the ggplot2 object.
+}
 }
 \description{
-A short description...
+Plots the importance of each predictor as horizontal bars, sorted by
+importance and labelled with the variable labels of the predictors.
 }
+\details{
+The bars show the importance ratio (share of the total importance). Each
+bar is labelled with the importance in percent and the raw importance
+(the share of \eqn{R^2} for \code{\link[=kda_importance_domir]{kda_importance_domir()}} and
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}}, the absolute coefficient for
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}}). The subtitle reports the total
+\eqn{R^2} of the model (Tjur's \eqn{R^2} for logistic regression models)
+and the number of respondents, the caption the variable label of the
+outcome.
+
+All variables of the model must be haven-labelled with a variable label
+and value labels; otherwise an error is thrown.
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+imp_plot <- kda_importance_barPlot(m, kda_importance_domir(m))
+imp_plot$p
+
+# Other importance measure and color
+kda_importance_barPlot(
+  m,
+  kda_importance_sumOfCoefficients(m),
+  color = yougov_colors[["Teal 1"]]
+)$p
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

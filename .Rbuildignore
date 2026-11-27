@@ -9,3 +9,6 @@
 ^README\.Rmd$
 ^inst/extdata/.*_realData\.sav$
 ^PLAYGROUND\.R$
+^vignettes/.*\.Rmd\.orig$
+^vignettes/precompile\.R$
+^CLAUDE\.md$

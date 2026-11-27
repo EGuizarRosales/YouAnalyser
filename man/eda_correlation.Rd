@@ -34,7 +34,10 @@ Compute and visualize correlations between variables.
 # Compute and visualize correlations for all variables in the data
 eda_correlation(bkw_processed)
 # Compute and visualize correlations for a subset of variables
-eda_correlation(bkw_processed, variables = c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5"))
+eda_correlation(
+  bkw_processed,
+  variables = c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
+)
 # Use e.g. `correlation_type = "tetrachoric"` if variables are binary
 eda_correlation(bkw_bin, correlation_type = "tetrachoric")
 }

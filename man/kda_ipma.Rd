@@ -2,18 +2,85 @@
 % Please edit documentation in R/kda.R
 \name{kda_ipma}
 \alias{kda_ipma}
-\title{Importance-Performance Matrix Analysis}
+\title{Importance-Performance Matrix Analysis (IPMA)}
 \usage{
 kda_ipma(importance_obj, performance_obj)
 }
 \arguments{
-\item{importance_obj}{A list with element \code{out} containing predictor importance ratios.}
+\item{importance_obj}{An importance object, i.e. the output of
+\code{\link[=kda_importance_domir]{kda_importance_domir()}}, \code{\link[=kda_importance_jrw]{kda_importance_jrw()}} or
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}}. Its element \code{out} must contain the
+columns \code{predictor} and \code{Importance_Ratio}.}
 
-\item{performance_obj}{A list with element \code{out} containing predictor performance ratios.}
+\item{performance_obj}{A performance object, i.e. the output of
+\code{\link[=kda_performance]{kda_performance()}}. Its element \code{out} must contain the columns
+\code{predictor} and \code{Performance_Ratio}.}
 }
 \value{
-A list with elements \code{out} (a data frame with predictors, importance, performance, and recommendations) and \code{means} (a data frame with mean importance and performance ratios).
+A list with the elements:
+\itemize{
+\item \code{out}: tibble with one row per predictor, the \verb{Importance_*} and
+\verb{Performance_*} columns of both objects, and the factor
+\code{recommendation} (levels \code{"Low priority"}, \code{"Possible overkill"},
+\code{"Keep up the good work"}, \code{"Concentrate here"}). The attribute
+\code{importance_type} is taken from \code{importance_obj}.
+\item \code{means}: tibble with the mean importance ratio
+(\code{Importance_Ratio_Mean}) and the mean performance ratio
+(\code{Performance_Ratio_Mean}) that define the quadrants.
+}
 }
 \description{
-Combines importance and performance data to generate IPMA recommendations.
+Combines the importance and the performance of the predictors into an
+Importance-Performance Matrix Analysis (Martilla & James, 1977; Ringle &
+Sarstedt, 2016) and assigns each predictor to one of four quadrants with
+a recommendation for action. Plot the result with
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}.
 }
+\details{
+The quadrants are defined by the mean importance ratio and the mean
+performance ratio across all predictors:\tabular{lll}{
+   Importance \tab Performance \tab Recommendation \cr
+   >= mean \tab < mean \tab Concentrate here \cr
+   >= mean \tab >= mean \tab Keep up the good work \cr
+   < mean \tab >= mean \tab Possible overkill \cr
+   < mean \tab < mean \tab Low priority \cr
+}
+
+
+"Concentrate here" are the drivers with the largest potential: they are
+important for the outcome, but performance is below average. As the
+quadrants are defined relative to the means of the analysed predictors,
+the recommendations depend on which predictors are included.
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+ipma <- kda_ipma(kda_importance_domir(m), kda_performance(m))
+ipma$out
+ipma$means
+}
+\references{
+Martilla, J. A. and James, J. C. (1977). Importance-performance analysis.
+\emph{Journal of Marketing, 41}(1), 77-79. \doi{10.1177/002224297704100112}
+
+Ringle, C. M. and Sarstedt, M. (2016). Gain more insight from your PLS-SEM
+results: The importance-performance map analysis. \emph{Industrial Management &
+Data Systems, 116}(9), 1865-1886. \doi{10.1108/IMDS-10-2015-0449}
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

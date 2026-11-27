@@ -2,16 +2,49 @@
 % Please edit documentation in R/kda.R
 \name{kda_copy_pptx_template}
 \alias{kda_copy_pptx_template}
-\title{Copy PowerPoint template to specified file path}
+\title{Copy the KDA PowerPoint template}
 \usage{
 kda_copy_pptx_template(file_path)
 }
 \arguments{
-\item{file_path}{A single string specifying the file path where the PowerPoint template will be copied to.}
+\item{file_path}{A single string: the path of the PowerPoint file
+(\code{.pptx}) to create. The directory is created if it does not exist.}
 }
 \value{
-NULL, invisibly. The PowerPoint template is copied to the specified file path. If the directory does not exist, it is created.
+\code{NULL}, invisibly. Called for its side effect of copying the
+template.
 }
 \description{
-Copy PowerPoint template to specified file path
+Copies the KDA PowerPoint template, which contains a native PowerPoint
+chart of the IPMA plot, to \code{file_path}. Fill the chart with the data
+written by \code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}} ("Edit Data" > "Edit Data in Excel").
 }
+\details{
+The template is shipped with the package
+(\code{ya_example("kda_template.pptx")}). An existing file at \code{file_path} is
+overwritten.
+}
+\examples{
+file_pptx <- file.path(tempdir(), "kda_report", "kda_report.pptx")
+kda_copy_pptx_template(file_pptx)
+file.exists(file_pptx)
+
+unlink(file.path(tempdir(), "kda_report"), recursive = TRUE)
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

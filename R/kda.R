@@ -4,6 +4,7 @@
 #'
 #' @returns A single logical value: `TRUE` if all variables are haven-labelled and
 #' have both a variable label and value labels, otherwise `FALSE`.
+#' @noRd
 kda_data_is_haven_labelled <- function(data) {
   if (!is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame.")
@@ -22,7 +23,7 @@ kda_data_is_haven_labelled <- function(data) {
 }
 
 kda_formula <- function(outcome, predictors) {
-  as.formula(
+  stats::as.formula(
     paste(outcome, "~", paste(predictors, collapse = " + "))
   )
 }
@@ -39,14 +40,14 @@ kda_model_reg <- function(data, formula_obj) {
   if (is_binary) {
     eval(
       bquote(
-        glm(.(formula_obj), data = .(as.name(data_name)), family = binomial())
+        stats::glm(.(formula_obj), data = .(as.name(data_name)), family = stats::binomial())
       ),
       envir = parent.frame()
     )
   } else {
     eval(
       bquote(
-        lm(.(formula_obj), data = .(as.name(data_name)))
+        stats::lm(.(formula_obj), data = .(as.name(data_name)))
       ),
       envir = parent.frame()
     )
@@ -54,14 +55,46 @@ kda_model_reg <- function(data, formula_obj) {
 }
 
 
-#' Save KDA data for chart in Excel template
+#' Save the IPMA data into the KDA Excel chart template
 #'
-#' @param ipma_scatterPlot_data The data frame containing the data used for the IPMA scatter plot. This should be the output of the `ipma_scatterPlot` element in the list returned by `kda_regression()`.
-#' @param file_path A single string specifying the file path where the Excel file will be saved.
+#' @description
+#' Writes the data of the IPMA scatter plot into a copy of the Excel template
+#' that belongs to the KDA PowerPoint template (see
+#' [kda_copy_pptx_template()]). The data can then be copied from the Excel
+#' file into the chart of the PowerPoint template ("Edit Data" > "Edit Data in
+#' Excel"), so that the IPMA plot is charted natively in PowerPoint.
 #'
-#' @returns NULL, invisibly. The data is saved to an Excel file at the specified path, using a predefined template. If the directory does not exist, it is created.
+#' @details
+#' The columns `predictor_nr`, `label`, `Importance_Ratio` and
+#' `Performance_Ratio` are written into `Sheet1` of the template, starting in
+#' row 5 (without column names). The template is shipped with the package
+#' (`ya_example("kda_template.xlsx")`). An existing file at `file_path` is
+#' overwritten.
 #'
+#' @param ipma_scatterPlot_data A data frame with the data of the IPMA scatter
+#'   plot, i.e. the element `d` of the output of [kda_ipma_scatterPlot()]
+#'   (`kda_regression(...)$plots$ipma_scatterPlot$d`). It must contain the
+#'   columns `predictor_nr`, `label`, `Importance_Ratio` and
+#'   `Performance_Ratio`.
+#' @param file_path A single string: the path of the Excel file (`.xlsx`) to
+#'   create. The directory is created if it does not exist.
+#'
+#' @returns `NULL`, invisibly. Called for its side effect of writing the Excel
+#'   file.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' kda <- kda_regression(
+#'   bkw_processed,
+#'   outcome = "F600",
+#'   predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
+#' )
+#'
+#' file_xlsx <- file.path(tempdir(), "kda_report", "ipma_data.xlsx")
+#' kda_save_data_for_chart(kda$plots$ipma_scatterPlot$d, file_xlsx)
+#'
+#' unlink(file.path(tempdir(), "kda_report"), recursive = TRUE)
 kda_save_data_for_chart <- function(ipma_scatterPlot_data, file_path) {
   # Select relevant columns for the chart
   data_for_chart <- ipma_scatterPlot_data |>
@@ -75,6 +108,9 @@ kda_save_data_for_chart <- function(ipma_scatterPlot_data, file_path) {
   # Read in the xlsx template
   template_wb <- ya_example("kda_template.xlsx") |>
     openxlsx::loadWorkbook()
+
+  # Create the target directory if it does not exist
+  fs::dir_create(fs::path_dir(file_path))
 
   # Write the data to the template
   openxlsx::writeData(
@@ -98,41 +134,115 @@ kda_save_data_for_chart <- function(ipma_scatterPlot_data, file_path) {
       "v" = "Data saved to {.path {fs::path_norm(file_path)}}"
     )
   )
+
+  invisible(NULL)
 }
 
-#' Copy PowerPoint template to specified file path
+#' Copy the KDA PowerPoint template
 #'
-#' @param file_path A single string specifying the file path where the PowerPoint template will be copied to.
+#' @description
+#' Copies the KDA PowerPoint template, which contains a native PowerPoint
+#' chart of the IPMA plot, to `file_path`. Fill the chart with the data
+#' written by [kda_save_data_for_chart()] ("Edit Data" > "Edit Data in Excel").
 #'
-#' @returns NULL, invisibly. The PowerPoint template is copied to the specified file path. If the directory does not exist, it is created.
+#' @details
+#' The template is shipped with the package
+#' (`ya_example("kda_template.pptx")`). An existing file at `file_path` is
+#' overwritten.
 #'
+#' @param file_path A single string: the path of the PowerPoint file
+#'   (`.pptx`) to create. The directory is created if it does not exist.
+#'
+#' @returns `NULL`, invisibly. Called for its side effect of copying the
+#'   template.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' file_pptx <- file.path(tempdir(), "kda_report", "kda_report.pptx")
+#' kda_copy_pptx_template(file_pptx)
+#' file.exists(file_pptx)
+#'
+#' unlink(file.path(tempdir(), "kda_report"), recursive = TRUE)
 kda_copy_pptx_template <- function(file_path) {
   template_path <- ya_example("kda_template.pptx")
+  fs::dir_create(fs::path_dir(file_path))
   fs::file_copy(template_path, file_path, overwrite = TRUE)
   cli::cli_inform(
     c(
       "v" = "KDA PowerPoint template copied to {.path {fs::path_norm(file_path)}}"
     )
   )
+
+  invisible(NULL)
 }
 
 # ---- Variable Importance  ----------------------------------------------------
 
-#' Calculate feature importance using sum of coefficients
+#' Predictor importance from the (standardized) regression coefficients
 #'
 #' @description
-#' A short description...
+#' Computes the importance of each predictor as the absolute value of its
+#' (by default standardized) regression coefficient, expressed as a share of
+#' the sum of all absolute coefficients. This is the simplest and fastest
+#' importance measure, but, unlike [kda_importance_domir()] and
+#' [kda_importance_jrw()], it does not account for the correlations between
+#' the predictors.
 #'
-#' @param model A fitted model object.
-#' @param standardize Logical. Whether to standardize the coefficients before calculating importance. Defaults to `TRUE`.
+#' @details
+#' With `standardize = TRUE`, the model is refitted on standardized data
+#' (`parameters::model_parameters(model, standardize = "refit")`), so that the
+#' coefficients of predictors measured on different scales are comparable.
+#' For logistic regression models, only the predictors are standardized and
+#' the coefficients are log-odds.
 #'
-#' @returns
-#' A list with two elements: `out`, a tibble with predictor names and importance
-#' metrics (raw, ratio, percent, and rank), and `coef`, the model parameters table.
+#' For each predictor (the intercept is dropped):
+#' * `Importance_Raw`: the absolute coefficient \eqn{|b_j|}.
+#' * `Importance_Ratio`: \eqn{|b_j| / \sum_k |b_k|}, i.e. the importances sum
+#'   to 1.
+#' * `Importance_Percent`: `Importance_Ratio * 100`.
+#' * `Importance_Rank`: the rank of the predictor (1 = most important).
 #'
+#' As the absolute values are used, a negative coefficient counts as
+#' important as a positive one of the same size. With correlated predictors
+#' (multicollinearity), coefficients can be unstable or even change their
+#' sign; prefer [kda_importance_domir()] or [kda_importance_jrw()] in this
+#' case.
+#'
+#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
+#'   binomial())`) regression model.
+#' @param standardize Whether to standardize the coefficients. `TRUE`
+#'   (default) refits the model on standardized data, `FALSE` uses the
+#'   unstandardized coefficients. A string (e.g. `"basic"`) is passed to the
+#'   `standardize` argument of [parameters::model_parameters()].
+#'
+#' @returns A list with the elements:
+#'   * `out`: tibble with one row per predictor and the columns `predictor`,
+#'     `Importance_Raw`, `Importance_Ratio`, `Importance_Percent` and
+#'     `Importance_Rank` (see "Details"). The attribute `importance_type` is
+#'     `"Sum of Coefficients"`.
+#'   * `coef`: the parameters table of [parameters::model_parameters()],
+#'     including the intercept.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' imp <- kda_importance_sumOfCoefficients(m)
+#' imp$out
+#'
+#' # Unstandardized coefficients
+#' kda_importance_sumOfCoefficients(m, standardize = FALSE)$out
 kda_importance_sumOfCoefficients <- function(model, standardize = TRUE) {
+  # parameters::model_parameters() does not accept a logical `standardize`
+  standardize <- if (isTRUE(standardize)) {
+    "refit"
+  } else if (isFALSE(standardize)) {
+    NULL
+  } else {
+    standardize
+  }
   coef <- parameters::model_parameters(model, standardize = standardize)
   out <- coef |>
     tibble::as_tibble() |>
@@ -152,21 +262,96 @@ kda_importance_sumOfCoefficients <- function(model, standardize = TRUE) {
   ))
 }
 
-#' Perform KDA dominance analysis
+#' Predictor importance with dominance analysis
 #'
 #' @description
-#' A short description...
+#' Computes the importance of each predictor with dominance analysis
+#' (Budescu, 1993; Azen & Budescu, 2003), using [domir::domin()]. The
+#' explained variance (\eqn{R^2}) of the model is decomposed into the
+#' contributions of the individual predictors, taking the correlations
+#' between the predictors into account. This is the default importance
+#' measure of [kda_regression()] for models with up to 15 predictors.
 #'
-#' @param model A fitted model object.
-#' @param domir_args Optional. A list of arguments to pass to [domir::domin()].
-#' @param verbose Logical. Whether to print messages to the console. Defaults to `FALSE`.
+#' @details
+#' Dominance analysis fits the model for every subset of the predictors
+#' (\eqn{2^p - 1} submodels for \eqn{p} predictors) and records how much each
+#' predictor increases the \eqn{R^2} when it is added to each subset of the
+#' other predictors. The *general dominance* of a predictor is its average
+#' increase in \eqn{R^2}, first averaged within each subset size and then
+#' across subset sizes. The general dominance statistics of all predictors
+#' sum to the \eqn{R^2} of the full model, so they can be read as the share
+#' of the explained variance attributable to each predictor.
 #'
-#' @returns
-#' A list containing:
-#' - `out`: A tibble with predictor importance metrics (raw, ratio, percent, and rank).
-#' - `da`: The raw dominance analysis object from [domir::domin()].
+#' For linear regression models, the fit statistic is \eqn{R^2}; for
+#' logistic regression models, it is Tjur's \eqn{R^2} (Tjur, 2009), both
+#' computed with [performance::r2()].
 #'
+#' For each predictor:
+#' * `Importance_Raw`: the general dominance statistic (increase in
+#'   \eqn{R^2}).
+#' * `Importance_Ratio`: the general dominance divided by the \eqn{R^2} of
+#'   the full model, i.e. the importances sum to 1.
+#' * `Importance_Percent`: `Importance_Ratio * 100`.
+#' * `Importance_Rank`: the rank of the predictor (1 = most important).
+#'
+#' The number of submodels doubles with each additional predictor, so the
+#' computation becomes slow with more than about 15 predictors (32,767
+#' submodels), especially for logistic regression models. In this case, use
+#' [kda_importance_jrw()], which approximates the general dominance
+#' statistics.
+#'
+#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
+#'   binomial())`) regression model.
+#' @param domir_args A list of further arguments passed to [domir::domin()],
+#'   e.g. `sets` (predictors that enter the submodels together) or `all`
+#'   (predictors included in every submodel). A supplied list replaces the
+#'   default list as a whole; arguments not supplied take the defaults of
+#'   [domir::domin()]. The default computes the general and conditional, but
+#'   not the complete dominance statistics.
+#' @param verbose Logical. Whether to print the number of submodels before
+#'   and a message after the dominance analysis. Defaults to `FALSE`.
+#'
+#' @returns A list with the elements:
+#'   * `out`: tibble with one row per predictor and the columns `predictor`,
+#'     `Importance_Raw`, `Importance_Ratio`, `Importance_Percent` and
+#'     `Importance_Rank` (see "Details"). The attribute `importance_type` is
+#'     `"R²"`.
+#'   * `da`: the dominance analysis object returned by [domir::domin()],
+#'     including e.g. the conditional dominance statistics
+#'     (`da$Conditional_Dominance`).
+#'
+#' @references
+#' Azen, R. and Budescu, D. V. (2003). The dominance analysis approach for
+#' comparing predictors in multiple regression. *Psychological Methods,
+#' 8*(2), 129-148. \doi{10.1037/1082-989X.8.2.129}
+#'
+#' Budescu, D. V. (1993). Dominance analysis: A new approach to the problem
+#' of relative importance of predictors in multiple regression.
+#' *Psychological Bulletin, 114*(3), 542-551.
+#' \doi{10.1037/0033-2909.114.3.542}
+#'
+#' Tjur, T. (2009). Coefficients of determination in logistic regression
+#' models - A new proposal: The coefficient of discrimination. *The American
+#' Statistician, 63*(4), 366-372. \doi{10.1198/tast.2009.08210}
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' imp <- kda_importance_domir(m, verbose = TRUE)
+#' imp$out
+#'
+#' # The general dominance statistics sum to the R2 of the model
+#' sum(imp$out$Importance_Raw)
+#'
+#' # Logistic regression (binary outcome): decomposition of Tjur's R2
+#' m_bin <- glm(
+#'   F600 ~ F800_1 + F800_2 + F800_3,
+#'   data = bkw_bin_outcome,
+#'   family = binomial()
+#' )
+#' kda_importance_domir(m_bin)$out
 kda_importance_domir <- function(
   model,
   domir_args = list(
@@ -184,8 +369,8 @@ kda_importance_domir <- function(
   data <- insight::get_data(model, source = "mf")
 
   # Define function to calculate R-squared for a given formula and data
-  partial_glm <- purrr::partial(glm, family = binomial())
-  reg_type <- if (insight::model_info(model)$is_binomial) partial_glm else lm
+  partial_glm <- purrr::partial(stats::glm, family = stats::binomial())
+  reg_type <- if (insight::model_info(model)$is_binomial) partial_glm else stats::lm
 
   # Run dominance analysis with domir::domir: BUGGY since dmoir (1.3.0)!
   # R2_wrapper <- function(formula, data) {
@@ -211,6 +396,12 @@ kda_importance_domir <- function(
     )
   }
 
+  # Fit statistic: R2 for linear models, Tjur's R2 for logistic models
+  # (performance::r2() names the latter "R2_Tjur", so it is renamed to "R2")
+  r2_fitstat <- function(x, ...) {
+    list(R2 = as.numeric(performance::r2(x)[[1]]))
+  }
+
   # Run dominance analysis
   da <- do.call(
     domir::domin,
@@ -218,7 +409,7 @@ kda_importance_domir <- function(
       list(
         formula_overall = formula_obj,
         reg = reg_type,
-        fitstat = list(performance::r2, "R2"),
+        fitstat = list(r2_fitstat, "R2"),
         data = data
       ),
       domir_args
@@ -249,35 +440,83 @@ kda_importance_domir <- function(
 }
 
 
-#' Calculate Importance using Johnson's Relative Weights
+#' Predictor importance with Johnson's relative weights
 #'
 #' @description
-#' This function is a more efficient, though less precise, alternative to
-#' [kda_importance_domir()]. While [kda_importance_domir()] can become computationally intensive with
-#' more than ~15 predictors, this function scales better to larger models.
+#' Computes the importance of each predictor with Johnson's relative weights
+#' (Johnson, 2000), using [rwa::rwa()]. Like [kda_importance_domir()], the
+#' explained variance (\eqn{R^2}) of the model is decomposed into the
+#' contributions of the individual predictors, taking the correlations
+#' between the predictors into account. Relative weights closely approximate
+#' the general dominance statistics, but are computed in a single step and
+#' therefore scale to many predictors. This is the default importance measure
+#' of [kda_regression()] for models with more than 15 predictors.
 #'
-#' For linear regression models, relative importance is computed from each
-#' predictor's contribution to model $(R^2)$. For logistic regression models,
-#' relative importance is computed from each predictor's contribution to
-#' pseudo-$(R^2)$.
+#' @details
+#' The predictors are transformed into a set of uncorrelated variables that
+#' are as close as possible to the original predictors. The outcome is
+#' regressed on these uncorrelated variables, and their contributions to
+#' \eqn{R^2} are allocated back to the original predictors according to how
+#' strongly each predictor is related to them. The raw relative weights sum to
+#' the \eqn{R^2} of the model.
 #'
-#' @seealso [kda_importance_domir()], [rwa::rwa()]
-#' @param model A model object.
+#' For a binary outcome, [rwa::rwa()] automatically uses the extension to
+#' logistic regression (Tonidandel & LeBreton, 2010), which decomposes a
+#' pseudo-\eqn{R^2}.
 #'
-#' @returns
-#' A list containing:
-#' - `out`: A tibble with predictor importance metrics (raw, ratio, percent, and rank).
-#' - `jrw`: The Johnson's Relative Weights object computed using [rwa::rwa()].
+#' For each predictor:
+#' * `Importance_Raw`: the raw relative weight (share of \eqn{R^2}).
+#' * `Importance_Ratio`: the raw relative weight divided by the sum of all
+#'   raw relative weights, i.e. the importances sum to 1.
+#' * `Importance_Percent`: `Importance_Ratio * 100`.
+#' * `Importance_Rank`: the rank of the predictor (1 = most important).
 #'
+#' Only the variables of the model are used (from the model frame, i.e.
+#' complete cases). No bootstrap confidence intervals are computed.
+#'
+#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
+#'   binomial())`) regression model.
+#'
+#' @returns A list with the elements:
+#'   * `out`: tibble with one row per predictor (sorted by importance) and the
+#'     columns of `rwa::rwa()$result` (`predictor`, `Raw.RelWeight`,
+#'     `Rescaled.RelWeight`, `Sign`) as well as `Importance_Raw`,
+#'     `Importance_Ratio`, `Importance_Percent` and `Importance_Rank` (see
+#'     "Details"). The attribute `importance_type` is `"R²"`.
+#'   * `jrw`: the object returned by [rwa::rwa()].
+#'
+#' @references
+#' Johnson, J. W. (2000). A heuristic method for estimating the relative
+#' weight of predictor variables in multiple regression. *Multivariate
+#' Behavioral Research, 35*(1), 1-19. \doi{10.1207/S15327906MBR3501_1}
+#'
+#' Tonidandel, S. and LeBreton, J. M. (2010). Determining the relative
+#' importance of predictors in logistic regression: An extension of relative
+#' weight analysis. *Organizational Research Methods, 13*(4), 767-781.
+#' \doi{10.1177/1094428109341993}
+#'
+#' @seealso [rwa::rwa()]
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ ., data = bkw_processed)
+#'
+#' imp <- kda_importance_jrw(m)
+#' imp$out
+#'
+#' # Compare with dominance analysis (on fewer predictors, as it is slower)
+#' m_small <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#' kda_importance_jrw(m_small)$out[, c("predictor", "Importance_Raw")]
+#' kda_importance_domir(m_small)$out[, c("predictor", "Importance_Raw")]
 kda_importance_jrw <- function(model) {
   # Get model data
   data <- insight::get_data(model, source = "mf")
   outcome <- insight::find_variables(model)$response
   predictors <- insight::find_variables(model)$conditional
 
-  # Calculate Johnson's Relative Weights
-  jrw <- rwa::rwa(
+  # Calculate Johnson's Relative Weights (rwa::rwa() reports with messages
+  # how it parses the outcome, which is not relevant for the user)
+  jrw <- suppressMessages(rwa::rwa(
     df = data,
     outcome = outcome,
     predictors = predictors,
@@ -288,7 +527,7 @@ kda_importance_jrw <- function(model) {
     focal = NULL,
     comprehensive = FALSE,
     include_rescaled_ci = FALSE
-  )
+  ))
 
   # Define primary output
   out <- tibble::as_tibble(jrw$result) |>
@@ -309,17 +548,60 @@ kda_importance_jrw <- function(model) {
 
 #---- Variable Performance -----------------------------------------------------
 
-#' Calculate KDA performance
+#' Predictor performance as rescaled means
 #'
 #' @description
-#' A short description...
+#' Computes the performance of each predictor of a model, i.e. how well the
+#' brand (or product, employer, ...) performs on each driver, as the mean of
+#' the predictor rescaled to its theoretical range. Together with the
+#' importance (e.g. [kda_importance_domir()]), the performance forms the
+#' Importance-Performance Matrix Analysis ([kda_ipma()]).
 #'
-#' @param model A fitted model object.
+#' @details
+#' The theoretical minimum and maximum of each predictor are taken from its
+#' value labels (the smallest and largest labelled value), and the mean is
+#' rescaled to this range:
+#' \deqn{Performance_j = (\bar{x}_j - min_j) / (max_j - min_j)}{Performance_j = (mean_j - min_j) / (max_j - min_j)}
+#' A performance of 0 means that all respondents chose the lowest, 1 that all
+#' respondents chose the highest scale point. This makes the performance of
+#' predictors measured on different scales comparable.
 #'
-#' @returns
-#' A list with two elements: `out`, a data frame with performance metrics for each predictor, and `perf`, a data frame with detailed performance statistics.
+#' The value labels must therefore cover exactly the valid scale: remove the
+#' value labels of codes such as "don't know" (e.g. `99`) before the
+#' analysis, otherwise they are taken as the maximum of the scale. All
+#' predictors of the model must be haven-labelled with a variable label and
+#' value labels (e.g. read with [haven::read_sav()]); otherwise an error is
+#' thrown.
 #'
+#' For each predictor:
+#' * `Performance_Raw`: the mean on the original scale.
+#' * `Performance_Ratio`: the rescaled mean (0 to 1).
+#' * `Performance_Percent`: `Performance_Ratio * 100`.
+#' * `Performance_Rank`: the rank of the predictor (1 = best performance).
+#'
+#' The statistics are computed on the respondents used to fit the model
+#' (model frame, i.e. complete cases).
+#'
+#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
+#'   binomial())`) regression model, fitted on haven-labelled data.
+#'
+#' @returns A list with the elements:
+#'   * `out`: tibble with one row per predictor and the columns `predictor`,
+#'     `Performance_Raw`, `Performance_Ratio`, `Performance_Percent` and
+#'     `Performance_Rank` (see "Details").
+#'   * `perf`: tibble with descriptive statistics of each predictor on the
+#'     original scale: `mean`, `sd`, `n`, standard error `se` and 95%
+#'     confidence interval (`ciLower`, `ciUpper`, based on the
+#'     t-distribution).
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' perf <- kda_performance(m)
+#' perf$out
+#' perf$perf
 kda_performance <- function(model) {
   # Extract data used in model
   df_predictors <- insight::get_predictors(model)
@@ -361,7 +643,7 @@ kda_performance <- function(model) {
     tidyr::pivot_longer(
       cols = dplyr::everything(),
       names_to = c("predictor", "metric"),
-      names_pattern = "(.+_.+)_(.+)",
+      names_pattern = "(.+)_(mean|sd|n|se|ciLower|ciUpper)$",
       values_to = "value"
     ) |>
     tidyr::pivot_wider(
@@ -387,24 +669,71 @@ kda_performance <- function(model) {
 
 # ---- Variable Importance & Performance ---------------------------------------
 
-#' Importance-Performance Matrix Analysis
+#' Importance-Performance Matrix Analysis (IPMA)
 #'
 #' @description
-#' Combines importance and performance data to generate IPMA recommendations.
+#' Combines the importance and the performance of the predictors into an
+#' Importance-Performance Matrix Analysis (Martilla & James, 1977; Ringle &
+#' Sarstedt, 2016) and assigns each predictor to one of four quadrants with
+#' a recommendation for action. Plot the result with
+#' [kda_ipma_scatterPlot()].
 #'
-#' @param importance_obj A list with element `out` containing predictor importance ratios.
-#' @param performance_obj A list with element `out` containing predictor performance ratios.
+#' @details
+#' The quadrants are defined by the mean importance ratio and the mean
+#' performance ratio across all predictors:
 #'
-#' @returns
-#' A list with elements `out` (a data frame with predictors, importance, performance, and recommendations) and `means` (a data frame with mean importance and performance ratios).
+#' | Importance | Performance | Recommendation |
+#' |---|---|---|
+#' | >= mean | < mean | Concentrate here |
+#' | >= mean | >= mean | Keep up the good work |
+#' | < mean | >= mean | Possible overkill |
+#' | < mean | < mean | Low priority |
 #'
+#' "Concentrate here" are the drivers with the largest potential: they are
+#' important for the outcome, but performance is below average. As the
+#' quadrants are defined relative to the means of the analysed predictors,
+#' the recommendations depend on which predictors are included.
+#'
+#' @param importance_obj An importance object, i.e. the output of
+#'   [kda_importance_domir()], [kda_importance_jrw()] or
+#'   [kda_importance_sumOfCoefficients()]. Its element `out` must contain the
+#'   columns `predictor` and `Importance_Ratio`.
+#' @param performance_obj A performance object, i.e. the output of
+#'   [kda_performance()]. Its element `out` must contain the columns
+#'   `predictor` and `Performance_Ratio`.
+#'
+#' @returns A list with the elements:
+#'   * `out`: tibble with one row per predictor, the `Importance_*` and
+#'     `Performance_*` columns of both objects, and the factor
+#'     `recommendation` (levels `"Low priority"`, `"Possible overkill"`,
+#'     `"Keep up the good work"`, `"Concentrate here"`). The attribute
+#'     `importance_type` is taken from `importance_obj`.
+#'   * `means`: tibble with the mean importance ratio
+#'     (`Importance_Ratio_Mean`) and the mean performance ratio
+#'     (`Performance_Ratio_Mean`) that define the quadrants.
+#'
+#' @references
+#' Martilla, J. A. and James, J. C. (1977). Importance-performance analysis.
+#' *Journal of Marketing, 41*(1), 77-79. \doi{10.1177/002224297704100112}
+#'
+#' Ringle, C. M. and Sarstedt, M. (2016). Gain more insight from your PLS-SEM
+#' results: The importance-performance map analysis. *Industrial Management &
+#' Data Systems, 116*(9), 1865-1886. \doi{10.1108/IMDS-10-2015-0449}
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' ipma <- kda_ipma(kda_importance_domir(m), kda_performance(m))
+#' ipma$out
+#' ipma$means
 kda_ipma <- function(importance_obj, performance_obj) {
   d_ipma <- importance_obj$out |>
-    dplyr::select(predictor, starts_with("Importance")) |>
+    dplyr::select(predictor, dplyr::starts_with("Importance")) |>
     dplyr::left_join(
       performance_obj$out |>
-        dplyr::select(predictor, starts_with("Performance")),
+        dplyr::select(predictor, dplyr::starts_with("Performance")),
       by = "predictor"
     )
 
@@ -450,18 +779,61 @@ kda_ipma <- function(importance_obj, performance_obj) {
 
 #---- Plotting Functions -------------------------------------------------------
 
-#' Create a forest plot for model coefficients
+#' Forest plot of the regression coefficients
 #'
 #' @description
-#' A short description...
+#' Plots the coefficients of a KDA regression model with their 95%
+#' confidence intervals. The predictors are labelled with their variable
+#' labels and sorted by the size of their coefficient.
 #'
-#' @param model A fitted regression model.
-#' @param model_parameters_args Optional. A list of additional arguments passed to [parameters::model_parameters()].
+#' @details
+#' Points are colored by the direction of the effect (positive or negative)
+#' and shown transparent if the coefficient is not significant
+#' (\eqn{p \geq .05}{p >= .05}). Each coefficient and its confidence interval
+#' are printed on the right. The dotted line marks no effect (0, or 1 for
+#' exponentiated coefficients such as odds ratios). The subtitle reports the
+#' \eqn{R^2} of the model (Tjur's \eqn{R^2} for logistic regression models)
+#' and the number of respondents, the caption the variable label of the
+#' outcome.
 #'
-#' @returns
-#' A list with elements `d` (a data frame of plot data) and `p` (a ggplot2 object).
+#' The coefficients are computed with [parameters::model_parameters()]; use
+#' `model_parameters_args` to e.g. show standardized coefficients
+#' (`list(standardize = "refit")`) or odds ratios for logistic regression
+#' models (`list(exponentiate = TRUE)`).
 #'
+#' All variables of the model must be haven-labelled with a variable label
+#' and value labels; otherwise an error is thrown.
+#'
+#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
+#'   binomial())`) regression model, fitted on haven-labelled data.
+#' @param model_parameters_args A list of further arguments passed to
+#'   [parameters::model_parameters()]. Defaults to `list()`.
+#'
+#' @returns A list with the elements:
+#'   * `d`: tibble with the plot data: the parameters table of
+#'     [parameters::model_parameters()] without the intercept, with the
+#'     formatted coefficient (`coeff_label`) and the variable labels of the
+#'     predictors (`label`, `label_withPred`).
+#'   * `p`: the ggplot2 object.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' fp <- kda_forestPlot(m)
+#' fp$p
+#'
+#' # Standardized coefficients
+#' kda_forestPlot(m, model_parameters_args = list(standardize = "refit"))$p
+#'
+#' # Odds ratios of a logistic regression model
+#' m_bin <- glm(
+#'   F600 ~ F800_1 + F800_2 + F800_3,
+#'   data = bkw_bin_outcome,
+#'   family = binomial()
+#' )
+#' kda_forestPlot(m_bin, model_parameters_args = list(exponentiate = TRUE))$p
 kda_forestPlot <- function(model, model_parameters_args = list()) {
   # Extract data used in model
   data <- insight::get_data(model, source = "mf")
@@ -564,20 +936,56 @@ kda_forestPlot <- function(model, model_parameters_args = list()) {
   ))
 }
 
-#' Create KDA importance bar plot
+#' Bar plot of the predictor importance
 #'
 #' @description
-#' A short description...
+#' Plots the importance of each predictor as horizontal bars, sorted by
+#' importance and labelled with the variable labels of the predictors.
 #'
-#' @param model A model object.
-#' @param importance_obj An importance object, i.e., the output from [YouAnalyser::kda_importance_sumOfCoefficients()], [YouAnalyser::kda_importance_domir()], or [YouAnalyser::kda_importance_jrw()].
-#' @param color Optional. A single string specifying the bar color.
-#' @param label_size Optional. A numeric value specifying the size of the labels on the bars. Defaults to 3.
+#' @details
+#' The bars show the importance ratio (share of the total importance). Each
+#' bar is labelled with the importance in percent and the raw importance
+#' (the share of \eqn{R^2} for [kda_importance_domir()] and
+#' [kda_importance_jrw()], the absolute coefficient for
+#' [kda_importance_sumOfCoefficients()]). The subtitle reports the total
+#' \eqn{R^2} of the model (Tjur's \eqn{R^2} for logistic regression models)
+#' and the number of respondents, the caption the variable label of the
+#' outcome.
 #'
-#' @returns
-#' A list with elements `d` (a data frame of plot data) and `p` (a ggplot2 object).
+#' All variables of the model must be haven-labelled with a variable label
+#' and value labels; otherwise an error is thrown.
 #'
+#' @param model The fitted regression model the importance was computed for.
+#'   Used for the variable labels, the outcome and the number of
+#'   respondents.
+#' @param importance_obj An importance object, i.e. the output of
+#'   [kda_importance_domir()], [kda_importance_jrw()] or
+#'   [kda_importance_sumOfCoefficients()].
+#' @param color A single string: the color of the bars. Defaults to YouGov
+#'   red (`yougov_colors[["Red 1"]]`).
+#' @param label_size A single number: the size of the labels on the bars.
+#'   Defaults to 3.
+#'
+#' @returns A list with the elements:
+#'   * `d`: tibble with the plot data: the element `out` of `importance_obj`
+#'     with the variable labels of the predictors (`label`,
+#'     `label_withPred`) and the bar labels (`label_geomLabel`).
+#'   * `p`: the ggplot2 object.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' imp_plot <- kda_importance_barPlot(m, kda_importance_domir(m))
+#' imp_plot$p
+#'
+#' # Other importance measure and color
+#' kda_importance_barPlot(
+#'   m,
+#'   kda_importance_sumOfCoefficients(m),
+#'   color = yougov_colors[["Teal 1"]]
+#' )$p
 kda_importance_barPlot <- function(
   model,
   importance_obj,
@@ -593,6 +1001,16 @@ kda_importance_barPlot <- function(
     cli::cli_abort(
       "Data used in the model does not have complete haven labels."
     )
+  }
+
+  # Total R2: the sum of the importances for R2-based methods, the R2 of the
+  # model for the sum of coefficients
+  is_sum_of_coefficients <- attr(importance_obj$out, "importance_type") ==
+    "Sum of Coefficients"
+  total_r2 <- if (is_sum_of_coefficients) {
+    as.numeric(performance::r2(model)[[1]])
+  } else {
+    sum(importance_obj$out$Importance_Raw)
   }
 
   # Data for plot
@@ -638,7 +1056,7 @@ kda_importance_barPlot <- function(
       ),
       subtitle = paste0(
         ifelse(
-          attr(importance_obj$out, "importance_type") == "Sum of Coefficients",
+          is_sum_of_coefficients,
           paste0(
             "Sum of Coefficients = ",
             ya_format_numeric(sum(importance_obj$out$Importance_Raw)),
@@ -647,7 +1065,7 @@ kda_importance_barPlot <- function(
           ""
         ),
         "Total R\u00b2 = ",
-        ya_format_numeric(sum(importance_obj$out$Importance_Raw) * 100),
+        ya_format_numeric(total_r2 * 100),
         "%; N = ",
         nrow(data)
       ),
@@ -674,20 +1092,42 @@ kda_importance_barPlot <- function(
   ))
 }
 
-#' Create a KDA performance bar plot
+#' Bar plot of the predictor performance
 #'
 #' @description
-#' A short description...
+#' Plots the performance of each predictor (its mean rescaled to the range of
+#' the scale, see [kda_performance()]) as horizontal bars, sorted by
+#' performance and labelled with the variable labels of the predictors.
 #'
-#' @param model A model object.
-#' @param performance_obj A performance object, i.e., the output from [YouAnalyser::kda_performance()].
-#' @param color Optional. A single string specifying the bar color.
-#' @param label_size Optional. A numeric value specifying the size of the labels on the bars. Defaults to 3.
+#' @details
+#' Each bar is labelled with the performance in percent of the maximum
+#' possible score and the mean on the original scale. The subtitle reports
+#' the mean performance across all predictors and the number of respondents,
+#' the caption the variable label of the outcome.
 #'
-#' @returns
-#' A list with two elements: `d`, a data frame containing the plot data, and `p`, a ggplot2 object.
+#' All variables of the model must be haven-labelled with a variable label
+#' and value labels; otherwise an error is thrown.
 #'
+#' @param model The fitted regression model the performance was computed for.
+#'   Used for the variable labels, the outcome and the number of
+#'   respondents.
+#' @param performance_obj A performance object, i.e. the output of
+#'   [kda_performance()].
+#' @inheritParams kda_importance_barPlot
+#'
+#' @returns A list with the elements:
+#'   * `d`: tibble with the plot data: the element `out` of
+#'     `performance_obj` with the variable labels of the predictors (`label`,
+#'     `label_withPred`) and the bar labels (`label_geomLabel`).
+#'   * `p`: the ggplot2 object.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+#'
+#' perf_plot <- kda_performance_barPlot(m, kda_performance(m))
+#' perf_plot$p
 kda_performance_barPlot <- function(
   model,
   performance_obj,
@@ -761,34 +1201,60 @@ kda_performance_barPlot <- function(
   ))
 }
 
-#' Create an Importance-Performance Matrix Analysis scatter plot
+#' IPMA scatter plot
 #'
 #' @description
-#' A short description...
+#' Plots the Importance-Performance Matrix Analysis ([kda_ipma()]): each
+#' predictor is a point with its importance on the x-axis and its
+#' performance on the y-axis, colored by its quadrant (recommendation). This
+#' is the main output of a KDA.
 #'
-#' @param model A fitted model object.
-#' @param ipma_obj An IPMA results object, i.e., the output from [YouAnalyser::kda_ipma()].
-#' @param show_labels Optional. A logical indicating whether to display predictor labels on the plot. Defaults to `TRUE`.
-#' @param quadrant_colors Optional. A named character vector of colors for the four quadrants. Defaults to a set of predefined colors.
-#' @param geom_point_size Optional. A numeric value specifying the size of the points on the scatter plot. Defaults to 8.
+#' @details
+#' The grey lines mark the mean importance and the mean performance, which
+#' define the four quadrants (see [kda_ipma()]). The points are numbered in
+#' the order of the predictors in the model and, with `show_labels = TRUE`,
+#' labelled with the variable labels of the predictors. The subtitle reports
+#' the mean importance, the mean performance, the \eqn{R^2} of the model
+#' (Tjur's \eqn{R^2} for logistic regression models) and the number of
+#' respondents, the caption the variable label of the outcome.
 #'
-#' @returns
-#' A list containing:
-#' - `d`: A data frame with the plot data
-#' - `p`: A ggplot2 plot object
+#' All variables of the model must be haven-labelled with a variable label
+#' and value labels; otherwise an error is thrown.
 #'
+#' The element `d` of the output can be written into the KDA Excel chart
+#' template with [kda_save_data_for_chart()].
+#'
+#' @param model The fitted regression model the IPMA was computed for. Used
+#'   for the variable labels, the outcome, the \eqn{R^2} and the number of
+#'   respondents.
+#' @param ipma_obj An IPMA object, i.e. the output of [kda_ipma()].
+#' @param show_labels Logical. Whether to label the points with the variable
+#'   labels of the predictors. Defaults to `TRUE`.
+#' @param quadrant_colors A named character vector with the colors of the
+#'   four quadrants; the names must be the recommendations
+#'   (`"Concentrate here"`, `"Keep up the good work"`, `"Possible overkill"`
+#'   and `"Low priority"`). Defaults to YouGov red, purple, teal and blue.
+#' @param geom_point_size A single number: the size of the points. The
+#'   numbers in the points are 2 smaller. Defaults to 6.
+#'
+#' @returns A list with the elements:
+#'   * `d`: tibble with the plot data: `predictor_nr` (the number shown in
+#'     the point), `predictor`, `label` (variable label), `recommendation`
+#'     and the `Importance_*` and `Performance_*` columns.
+#'   * `p`: the ggplot2 object.
+#'
+#' @family key driver analysis
 #' @export
 #' @examples
-#' # Fit a model
 #' m <- lm(F600 ~ ., data = bkw_processed)
-#' # Fit importance and performance objects
-#' importance_obj <- kda_importance_jrw(m)
-#' performance_obj <- kda_performance(m)
-#' ipma_obj <- kda_ipma(importance_obj, performance_obj)
-#' # Create IPMA scatter plot
-#' ipma_plot <- kda_ipma_scatterPlot(m, ipma_obj)
-#' # Access IPMA plot
-#' print(ipma_plot$p)
+#'
+#' ipma <- kda_ipma(kda_importance_jrw(m), kda_performance(m))
+#' ipma_plot <- kda_ipma_scatterPlot(m, ipma)
+#' ipma_plot$p
+#' ipma_plot$d
+#'
+#' # Without labels, with smaller points
+#' kda_ipma_scatterPlot(m, ipma, show_labels = FALSE, geom_point_size = 5)$p
 kda_ipma_scatterPlot <- function(
   model,
   ipma_obj,
@@ -896,8 +1362,8 @@ kda_ipma_scatterPlot <- function(
       predictor,
       label,
       recommendation,
-      starts_with("Importance"),
-      starts_with("Performance")
+      dplyr::starts_with("Importance"),
+      dplyr::starts_with("Performance")
     )
 
   return(list(
@@ -908,25 +1374,138 @@ kda_ipma_scatterPlot <- function(
 
 # ---- KDA Main Function -------------------------------------------------------
 
-#' Conduct KDA regression analysis
+#' Key Driver Analysis (KDA)
 #'
 #' @description
-#' A short description...
+#' Runs a complete Key Driver Analysis: fits a regression model of the
+#' outcome on the predictors (drivers), computes the importance and the
+#' performance of each predictor, combines them into an
+#' Importance-Performance Matrix Analysis (IPMA) and creates all plots. This
+#' is the main function of the KDA module; the steps are also available as
+#' separate functions (see "Details").
 #'
-#' @param data A data frame containing the outcome and predictors. Optional if `model` is provided.
-#' @param outcome A single string naming the outcome variable. Optional if `model` is provided.
-#' @param predictors A character vector of predictor variable names. Optional if `model` is provided.
-#' @param model A fitted regression model object. Optional if `data`, `outcome`, and `predictors` are provided.
-#' @param diagnostics A logical indicating whether to compute model diagnostics. Defaults to `FALSE`. If `TRUE`, see [here](https://easystats.github.io/performance/articles/check_model.html#linear-models-are-all-assumptions-for-linear-models-met) for interpretation and possible solutions.
-#' @param importance_method One of `"auto"`, `"domir"`, `"jrw"`, or `"sumOfCoefficients"`. Defaults to `"auto"`.
-#' @param importance_barPlot_args Optional. A list of additional arguments passed to the importance bar plot function. See [YouAnalyser::kda_importance_barPlot()] for details..
-#' @param performance_barPlot_args Optional. A list of additional arguments passed to the performance bar plot function. See [YouAnalyser::kda_performance_barPlot()] for details..
-#' @param ipma_scatterPlot_args Optional. A list of additional arguments passed to the IPMA scatter plot function. See [YouAnalyser::kda_ipma_scatterPlot()] for details..
+#' @details
+#' The analysis consists of the following steps:
 #'
-#' @returns
-#' A list containing model results, importance measures, performance metrics, IPMA analysis, and associated plots. Errors if neither `model` nor all of `data`, `outcome`, and `predictors` are provided.
+#' 1. **Model.** If `data`, `outcome` and `predictors` are supplied, a linear
+#'    regression model (`lm()`) is fitted, or a logistic regression model
+#'    (`glm(family = binomial())`) if the outcome has exactly two distinct
+#'    values (which must then be coded 0 and 1). Alternatively, an already
+#'    fitted model can be supplied with `model`. The coefficients are shown
+#'    in a forest plot ([kda_forestPlot()]).
+#' 2. **Diagnostics** (optional, `diagnostics = TRUE`). The correlations
+#'    between all variables of the model ([eda_correlation()]) and the
+#'    checks of the model assumptions ([performance::check_model()]).
+#' 3. **Importance** of each predictor, with the method chosen by
+#'    `importance_method`:
+#'    * `"auto"` (default): dominance analysis for models with up to 15
+#'      predictors, Johnson's relative weights for more predictors.
+#'    * `"domir"`: dominance analysis ([kda_importance_domir()]), the most
+#'      accurate decomposition of \eqn{R^2}, but slow for many predictors.
+#'    * `"jrw"`: Johnson's relative weights ([kda_importance_jrw()]), a fast
+#'      approximation of dominance analysis.
+#'    * `"sumOfCoefficients"`: absolute standardized coefficients
+#'      ([kda_importance_sumOfCoefficients()]); does not account for
+#'      correlated predictors.
+#' 4. **Performance** of each predictor: its mean rescaled to the range of
+#'    its value labels ([kda_performance()]).
+#' 5. **IPMA**: each predictor is assigned to a quadrant by comparing its
+#'    importance and performance with the mean importance and performance
+#'    ([kda_ipma()], [kda_ipma_scatterPlot()]).
 #'
+#' All variables of the model must be haven-labelled with a variable label
+#' and value labels (e.g. read with [haven::read_sav()]), as the labels are
+#' used in the plots and the value labels define the range of the scales.
+#' If `data` is supplied, *all* of its columns must be haven-labelled, so
+#' select the outcome and predictors first. Missing values are excluded
+#' listwise by `lm()`/`glm()`; use [kda_regression_with_imputation()] to
+#' impute them instead.
+#'
+#' For a guided workflow including the export to PowerPoint, see
+#' [kda_interactive_workflow()] and `vignette("kda", package =
+#' "YouAnalyser")`.
+#'
+#' @param data A data frame with the outcome and the predictors, all
+#'   haven-labelled. Required unless `model` is supplied.
+#' @param outcome A single string: the name of the outcome variable.
+#'   Required unless `model` is supplied.
+#' @param predictors A character vector with the names of the predictors.
+#'   Required unless `model` is supplied.
+#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
+#'   binomial())`) regression model, fitted on haven-labelled data. If
+#'   supplied, `data`, `outcome` and `predictors` are ignored for the model
+#'   (but `data` is still checked for labels if supplied).
+#' @param diagnostics Logical. Whether to compute the model diagnostics
+#'   (correlation matrix and [performance::check_model()]). Defaults to
+#'   `FALSE`. See the
+#'   [performance documentation](https://easystats.github.io/performance/articles/check_model.html)
+#'   for the interpretation of the checks and possible solutions.
+#' @param importance_method The importance measure: one of `"auto"`
+#'   (default), `"domir"`, `"jrw"` or `"sumOfCoefficients"` (see "Details").
+#' @param importance_barPlot_args A list of further arguments passed to
+#'   [kda_importance_barPlot()], e.g. `list(color = "black")`.
+#' @param performance_barPlot_args A list of further arguments passed to
+#'   [kda_performance_barPlot()].
+#' @param ipma_scatterPlot_args A list of further arguments passed to
+#'   [kda_ipma_scatterPlot()], e.g. `list(show_labels = FALSE)`.
+#'
+#' @returns A list with the elements:
+#'   * `model`: list with the fitted `model` and its `parameters` (the
+#'     parameters table of [parameters::model_parameters()] with the
+#'     variable label of each predictor in `Label`).
+#'   * `importance`: the importance object (see [kda_importance_domir()],
+#'     [kda_importance_jrw()] or [kda_importance_sumOfCoefficients()]).
+#'   * `performance`: the performance object (see [kda_performance()]).
+#'   * `ipma`: the IPMA object (see [kda_ipma()]).
+#'   * `plots`: list of the plots, each a list with the plot data `d` and
+#'     the ggplot2 object `p`:
+#'     * `diagnostics_correlation`: correlation matrix ([eda_correlation()];
+#'       `NULL` unless `diagnostics = TRUE`).
+#'     * `diagnostics_model`: the output of [performance::check_model()],
+#'       which can be plotted with `plot()` (`NULL` unless
+#'       `diagnostics = TRUE`).
+#'     * `model_forestPlot`: forest plot of the coefficients
+#'       ([kda_forestPlot()]).
+#'     * `importance_barPlot`: bar plot of the importance
+#'       ([kda_importance_barPlot()]).
+#'     * `performance_barPlot`: bar plot of the performance
+#'       ([kda_performance_barPlot()]).
+#'     * `ipma_scatterPlot`: IPMA scatter plot ([kda_ipma_scatterPlot()]),
+#'       the main output.
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' kda <- kda_regression(
+#'   bkw_processed,
+#'   outcome = "F600",
+#'   predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
+#' )
+#' kda$plots$ipma_scatterPlot$p
+#' kda$ipma$out
+#'
+#' # All 14 predictors with Johnson's relative weights and model diagnostics
+#' kda_all <- kda_regression(
+#'   bkw_processed,
+#'   outcome = "F600",
+#'   predictors = paste0("F800_", 1:14),
+#'   importance_method = "jrw",
+#'   diagnostics = TRUE,
+#'   ipma_scatterPlot_args = list(show_labels = FALSE)
+#' )
+#' kda_all$plots$importance_barPlot$p
+#'
+#' # Binary outcome (logistic regression)
+#' kda_bin <- kda_regression(
+#'   bkw_bin_outcome,
+#'   outcome = "F600",
+#'   predictors = c("F800_1", "F800_2", "F800_3")
+#' )
+#' kda_bin$plots$model_forestPlot$p
+#'
+#' # Supply a fitted model
+#' m <- lm(F600 ~ F800_1 + F800_2 + F800_3, data = bkw_processed)
+#' kda_regression(model = m)$importance$out
 kda_regression <- function(
   data = NULL,
   outcome = NULL,
@@ -1000,11 +1579,11 @@ kda_regression <- function(
       correlation_type = "auto"
     )
     p_model_diagnostics <- performance::check_model(model)
-    diagnostics_corelation <- p_correlation
+    diagnostics_correlation <- p_correlation
     diagnostics_model <- p_model_diagnostics
     diagnostics_model$p <- diagnostics_model
   } else {
-    diagnostics_corelation <- NULL
+    diagnostics_correlation <- NULL
     diagnostics_model <- NULL
   }
 
@@ -1058,7 +1637,7 @@ kda_regression <- function(
     performance = perf_obj,
     ipma = ipma_obj,
     plots = list(
-      diagnostics_corelation = diagnostics_corelation,
+      diagnostics_correlation = diagnostics_correlation,
       diagnostics_model = diagnostics_model,
       model_forestPlot = p_forestPlot,
       importance_barPlot = p_imp,
@@ -1068,20 +1647,74 @@ kda_regression <- function(
   ))
 }
 
-#' Conduct an interactive KDA workflow in the console
+#' Interactive KDA workflow in the console
 #'
-#' @description This function guides the user through an interactive Key Driver Analysis (KDA) workflow in the console, including exploratory data analysis (EDA), and KDA execution.
-#' Note that the function expects to be called within a project set up using `ya_setup_folder_structure()` with `template = "kda"`.
+#' @description
+#' Guides the user through a complete Key Driver Analysis in the console:
+#' data import, exploratory data analysis (EDA) with checks of the data,
+#' [kda_regression()], checks of the results, export of all plots and,
+#' optionally, the preparation of the PowerPoint report. The function is
+#' meant to be run from the template script of a KDA project created with
+#' `ya_setup_folder_structure(template = "kda")`, with the working directory
+#' set to the project folder.
 #'
-#' @param path_to_data A string specifying the file path to the SPSS data file (a .sav file). The data will be copied to the project folder and read from there.
-#' @param outcome A string specifying the outcome variable for the KDA.
-#' @param predictors A character vector specifying the predictor variables for the KDA.
-#' @param preparePPTX A logical value indicating whether to prepare a PowerPoint presentation with the results. Defaults to `FALSE`.
-#' @param importance_method One of `"auto"`, `"domir"`, `"jrw"`, or `"sumOfCoefficients"`. Defaults to `"auto"`. This argument is passed to the KDA function to specify the method for calculating variable importance.
+#' @details
+#' The workflow consists of the following steps:
 #'
-#' @returns NULL (invisible) after guiding the user through the workflow and saving the results. The function will open the EDA summary in the browser and display the correlation matrix as a plot. After confirmation, it will run the KDA and save all generated plots to the project folder.
+#' 1. **Import.** The SPSS file is copied to `./01_input/data/raw/` and read
+#'    with [haven::read_sav()] (user-defined missing values become `NA`).
+#'    Only `outcome` and `predictors` are kept.
+#' 2. **EDA.** [eda_summary()] opens a summary of the data in the browser and
+#'    [eda_correlation()] shows the correlation matrix as an image. The
+#'    workflow stops with an error if a variable has missing values or a
+#'    predictor correlates negatively with the outcome. You are then asked
+#'    to confirm that the data is fine (no unexpected values such as `99`,
+#'    all predictors positively correlated with the outcome).
+#' 3. **KDA.** [kda_regression()] is run with `diagnostics = TRUE`. The
+#'    \eqn{R^2} of the model is reported with a rating (low < 0.2, moderate
+#'    < 0.4, high), and significant negative coefficients are flagged.
+#' 4. **Export.** All plots of [kda_regression()] are saved as JPEG files
+#'    (30 x 20 cm) to `./03_output/plots/`, and the IPMA plot is printed.
+#' 5. **PowerPoint** (optional, `preparePPTX = TRUE`). You are asked for a
+#'    file name; the IPMA data is written to `./03_output/data/<name>.xlsx`
+#'    ([kda_save_data_for_chart()]) and the PowerPoint template is copied to
+#'    `./03_output/reports/<name>.pptx` ([kda_copy_pptx_template()]).
 #'
+#' The function requires an interactive session ([utils::menu()] and
+#' [readline()]).
+#'
+#' @param path_to_data A single string: the path to the SPSS data file
+#'   (`.sav`). The file is copied into the project folder and read from
+#'   there.
+#' @param outcome A single string: the name of the outcome variable.
+#' @param predictors A character vector with the names of the predictors.
+#' @param preparePPTX Logical. Whether to prepare the PowerPoint report (step
+#'   5). Defaults to `FALSE`.
+#' @inheritParams kda_regression
+#'
+#' @returns `NULL`, invisibly. Called for its side effects: the messages and
+#'   checks in the console and the files saved to the project folder.
+#'
+#' @family key driver analysis
 #' @export
+#' @examplesIf interactive()
+#' # Set up a KDA project in a temporary folder
+#' ya_setup_folder_structure("my_kda", base_path = tempdir(), template = "kda")
+#' project <- file.path(tempdir(), "my_kda")
+#'
+#' # Write example data as SPSS file
+#' path_sav <- file.path(tempdir(), "bkw.sav")
+#' haven::write_sav(bkw_processed, path_sav)
+#'
+#' # Run the workflow from the project folder
+#' old_wd <- setwd(project)
+#' kda_interactive_workflow(
+#'   path_to_data = path_sav,
+#'   outcome = "F600",
+#'   predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5"),
+#'   preparePPTX = TRUE
+#' )
+#' setwd(old_wd)
 kda_interactive_workflow <- function(
   path_to_data,
   outcome,
@@ -1134,8 +1767,8 @@ kda_interactive_workflow <- function(
   # Read in data, select only outcome and predictors
   data <- haven::read_sav(new_path_to_data) |>
     dplyr::select(
-      all_of(outcome),
-      all_of(predictors)
+      dplyr::all_of(outcome),
+      dplyr::all_of(predictors)
     )
 
   #---- 2. EDA -----------------------------------------------------------------
@@ -1155,7 +1788,7 @@ kda_interactive_workflow <- function(
     height = 20,
     verbose = FALSE
   )
-  browseURL(tmp_file)
+  utils::browseURL(tmp_file)
 
   # Systematic checking
   cols_with_missing <- names(data)[vapply(data, \(x) any(is.na(x)), logical(1))]
@@ -1200,7 +1833,7 @@ kda_interactive_workflow <- function(
   cli::cli_end()
 
   # Ask for confirmation
-  run_kda <- menu(
+  run_kda <- utils::menu(
     choices = c("Yes!", "No, I need to work on my data again."),
     title = "\nCould you confirm the above points? Are you ready to run the KDA?"
   )
@@ -1381,24 +2014,135 @@ kda_interactive_workflow <- function(
   )
   cli::cli_text()
   cli::cli_rule()
+
+  invisible(NULL)
 }
 
 
-#' Conduct KDA with imputation of missing values
+#' Key Driver Analysis with multiple imputation of missing values
 #'
-#' @param data A data frame with missing data containing the outcome and predictors. Optional if model is provided.
-#' @param outcome A single string naming the outcome variable. Optional if model is provided.
-#' @param predictors A character vector of predictor variable names. Optional if model is provided.
-#' @param model A fitted regression model object. Optional if data, outcome, and predictors are provided.
-#' @param imputation_args A list of arguments passed to the mice function for imputation. Defaults to `list(m = 100, method = "pmm", seed = 123, printFlag = FALSE)`, which translates to 100 imputations with the predictive mean matching method and a seed of 123 for reproducibility. See [mice::mice()] for details.
-#' @param importance_method A string specifying the method for calculating variable importance. Options are 'auto', 'domir', 'jrw', or 'sumOfCoefficients'. Defaults to 'auto'.
-#' @param show_progress A logical indicating whether to show progress during the application of the different kda functions to the imputed datasets. Defaults to TRUE.
-#' @param imputation_aggregation_function A string specifying the function to aggregate imputed values. Defaults to 'median' but could also be set to 'mean'.
-#' @param display_imputation_info A logical indicating whether to display information about the imputation parameters in the subtitle of plots. Defaults to TRUE.
+#' @description
+#' Runs a Key Driver Analysis like [kda_regression()] on data with missing
+#' values. Instead of excluding respondents with missing values, the missing
+#' values are imputed several times with multiple imputation by chained
+#' equations ([mice::mice()], van Buuren & Groothuis-Oudshoorn, 2011), the
+#' KDA is run on each imputed dataset, and the importance, performance and
+#' IPMA results are aggregated across the imputed datasets.
 #'
-#' @returns A list containing model results, importance measures, performance metrics, IPMA analysis, and associated plots. Errors if neither model nor all of data, outcome, and predictors are provided.
+#' @details
+#' The analysis consists of the following steps:
 #'
+#' 1. **Imputation.** The labels are removed (mice does not handle them),
+#'    `data` is imputed `m` times with [mice::mice()] (by default 100 times
+#'    with predictive mean matching, which only imputes values observed in
+#'    the data), and the labels are restored on the completed datasets.
+#'    *All* columns of `data` are imputed and used to predict the missing
+#'    values, so `data` should only contain the outcome, the predictors and
+#'    optionally further variables that help to predict the missing values.
+#' 2. **KDA per imputed dataset.** On each completed dataset, the model is
+#'    fitted (`lm()`, or `glm(family = binomial())` if the outcome has
+#'    exactly two distinct values), and the importance
+#'    (`importance_method`, as in [kda_regression()]), the performance
+#'    ([kda_performance()]) and the IPMA ([kda_ipma()]) are computed.
+#' 3. **Aggregation.** For each predictor, the `Importance_*` and
+#'    `Performance_*` columns are aggregated across the imputed datasets
+#'    with `imputation_aggregation_function` (by default the median, which
+#'    is robust to single extreme imputations). The quadrants of the IPMA are
+#'    then determined from the aggregated importance and performance ratios.
+#' 4. **Plots.** The importance and performance bar plots and the IPMA
+#'    scatter plot are created from the aggregated results. Labels, the
+#'    number of respondents and the \eqn{R^2} in the subtitles are taken from
+#'    the model fitted on the first imputed dataset. Two diagnostic plots
+#'    show the distribution of the importance and performance ratios of each
+#'    predictor across the imputed datasets: wide distributions indicate
+#'    that the results depend on the imputation.
+#'
+#' Note that the aggregated ranks (`Importance_Rank`, `Performance_Rank`)
+#' are aggregated like the other columns and may therefore not be whole
+#' numbers. All columns of `data` must be haven-labelled.
+#'
+#' @param data A data frame with missing values, containing the outcome and
+#'   the predictors, all haven-labelled. Required; all of its columns are
+#'   used for the imputation.
+#' @param outcome A single string: the name of the outcome variable.
+#'   Required unless `model` is supplied.
+#' @param predictors A character vector with the names of the predictors.
+#'   Required unless `model` is supplied.
+#' @param model A fitted regression model whose formula is used instead of
+#'   `outcome` and `predictors`. Only the formula is used: the model is
+#'   refitted on each imputed dataset (as `lm()` or logistic `glm()`,
+#'   depending on the outcome).
+#' @param imputation_args A list of arguments passed to [mice::mice()].
+#'   Defaults to `list(m = 100, method = "pmm", seed = 123, printFlag =
+#'   FALSE)`: 100 imputations with predictive mean matching, a seed of 123
+#'   for reproducibility, and no printed iteration history. A supplied list
+#'   replaces the default list as a whole, so include `m` and `seed`.
+#' @param importance_method The importance measure: one of `"auto"`
+#'   (default), `"domir"`, `"jrw"` or `"sumOfCoefficients"` (see
+#'   [kda_regression()]).
+#' @param show_progress Logical. Whether to show progress bars while the
+#'   importance, performance and IPMA are computed on the imputed datasets.
+#'   Defaults to `TRUE`.
+#' @param imputation_aggregation_function A single string: the name of the
+#'   function used to aggregate the results across the imputed datasets,
+#'   `"median"` (default) or `"mean"`.
+#' @param display_imputation_info Logical. Whether to add the number of rows
+#'   with missing values, the number of imputations and the aggregation
+#'   function to the subtitles of the plots. Defaults to `TRUE`.
+#'
+#' @returns A list with the elements:
+#'   * `imputation_objects`: list with
+#'     * `missings_pattern`: a function without arguments that plots the
+#'       missing data pattern of `data` ([mice::md.pattern()]).
+#'     * `imp`: the `mids` object of [mice::mice()].
+#'     * `cpl`: tibble with all completed datasets in long format (with the
+#'       columns `.imp` and `.id`), labelled.
+#'     * `res_grid`: tibble with one row per imputed dataset (`.imp`) and
+#'       list columns with the completed `data`, the fitted `model`, and the
+#'       importance (`imp_obj`), performance (`perf_obj`) and IPMA
+#'       (`ipma_obj`) objects.
+#'   * `importance`: list with `out`, the aggregated importance per
+#'     predictor (attribute `importance_type` as in the importance object),
+#'     and `data_long`, the importance of each predictor in each imputed
+#'     dataset.
+#'   * `performance`: list with `out`, the aggregated performance per
+#'     predictor, and `data_long`, the performance of each predictor in each
+#'     imputed dataset.
+#'   * `ipma`: list with `out`, the aggregated importance and performance
+#'     with the `recommendation`, `data_long`, and `means`, the mean
+#'     importance and performance ratios that define the quadrants (as in
+#'     [kda_ipma()]).
+#'   * `plots`: list with
+#'     * `diagnostics_importance`, `diagnostics_performance`: ggplot2
+#'       objects with the distribution of the importance and performance
+#'       ratios across the imputed datasets.
+#'     * `importance_barPlot`, `performance_barPlot`, `ipma_scatterPlot`:
+#'       lists with the plot data `d` and the ggplot2 object `p` (see
+#'       [kda_importance_barPlot()], [kda_performance_barPlot()] and
+#'       [kda_ipma_scatterPlot()]).
+#'
+#' @references
+#' van Buuren, S. and Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+#' imputation by chained equations in R. *Journal of Statistical Software,
+#' 45*(3), 1-67. \doi{10.18637/jss.v045.i03}
+#'
+#' @family key driver analysis
 #' @export
+#' @examples
+#' d <- bkw_missings[, c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5")]
+#'
+#' # 5 imputations to keep the example fast; use more (e.g. the default 100)
+#' # in practice
+#' kda_imp <- kda_regression_with_imputation(
+#'   d,
+#'   outcome = "F600",
+#'   predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5"),
+#'   imputation_args = list(m = 5, method = "pmm", seed = 123, printFlag = FALSE),
+#'   show_progress = FALSE
+#' )
+#' kda_imp$plots$ipma_scatterPlot$p
+#' kda_imp$plots$diagnostics_importance
+#' kda_imp$ipma$out
 kda_regression_with_imputation <- function(
   data,
   outcome = NULL,
@@ -1510,7 +2254,7 @@ kda_regression_with_imputation <- function(
 
   # Get or define model
   if (!is.null(model)) {
-    formula_obj <- insight::find_formula(model)
+    formula_obj <- insight::find_formula(model)$conditional
   } else {
     formula_obj <- kda_formula(outcome, predictors)
   }
@@ -1519,12 +2263,12 @@ kda_regression_with_imputation <- function(
   f_importance <- function(model) {
     if (importance_method == "auto") {
       if (ncol(insight::get_predictors(model)) <= 15) {
-        kda_importance_domir(model, domir_args = list(.prg = FALSE))
+        kda_importance_domir(model)
       } else {
         kda_importance_jrw(model)
       }
     } else if (importance_method == "domir") {
-      kda_importance_domir(model, domir_args = list(.prg = FALSE))
+      kda_importance_domir(model)
     } else if (importance_method == "jrw") {
       kda_importance_jrw(model)
     } else if (importance_method == "sumOfCoefficients") {
@@ -1706,7 +2450,7 @@ kda_regression_with_imputation <- function(
     ggplot2::scale_x_continuous(labels = scales::label_percent()) +
     ggplot2::theme_classic() +
     ggplot2::labs(
-      title = "Variance In Perdictor Importance Due To Imputation",
+      title = "Variance In Predictor Importance Due To Imputation",
       subtitle = subtitle_imputation
     ) +
     ggplot2::theme(
@@ -1729,7 +2473,7 @@ kda_regression_with_imputation <- function(
     ggplot2::scale_x_continuous(labels = scales::label_percent()) +
     ggplot2::theme_classic() +
     ggplot2::labs(
-      title = "Variance In Perdictor Performance Due To Imputation",
+      title = "Variance In Predictor Performance Due To Imputation",
       subtitle = subtitle_imputation
     ) +
     ggplot2::theme(

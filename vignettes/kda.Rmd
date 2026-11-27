@@ -11,14 +11,13 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
-```
+<!-- kda.Rmd is generated from kda.Rmd.orig by vignettes/precompile.R:
+edit kda.Rmd.orig, not kda.Rmd, and rerun vignettes/precompile.R. -->
 
-```{r setup}
+
+
+
+``` r
 library(YouAnalyser)
 library(haven)
 ```
@@ -35,7 +34,8 @@ It is assumed that the data is already in a `haven::labelled()` format. If your 
 
 Use the following command to create and open a new R project with a suitable folder structure for your KDA:
 
-```{r basic-workflow-example, eval = FALSE}
+
+``` r
 # Step 1: Create a new project with a suitable folder structure for your KDA analysis:
 ya_setup_folder_structure(
   folder_name = "myKDAProject", # Chose a name for your project folder (no spaces or special characters)
@@ -73,7 +73,7 @@ You need to provide at least the following arguments to the `kda_regression()` f
 The `kda_regression()` function also has several other options. These have recommended default values and do not need to be changed in most cases:
 
 - `diagnostics = FALSE`: A logical indicating whether to compute model diagnostics. This is not necessary for the KDA itself, but can be useful for checking the assumptions of the regression model. If set to `TRUE`, diagnostic plots will be included in the output.
-- `importance_method = "auto"`: The method to calculate variable importance. The default "auto" will conduct a dominance analysis if the number of predictors is less than 15. Otherwise, it will use the "jrw" method, which is a computationally efficient method for calculating variable importance in larger models. See below for more information on the available variable importance methods.
+- `importance_method = "auto"`: The method to calculate variable importance. The default "auto" will conduct a dominance analysis if the model has up to 15 predictors. Otherwise, it will use the "jrw" method, which is a computationally efficient method for calculating variable importance in larger models. See below for more information on the available variable importance methods.
 - `importance_barPlots_args = list()`: A list of additional arguments passed to the importance bar plot function. See `kda_importance_barPlot()` for details.
 - `performance_barPlot_args = list()`: A list of additional arguments passed to the performance bar plot function. See `kda_performance_barPlot()` for details.
 - `ipma_scatterPlot_args = list()`: A list of additional arguments passed to the IPMA scatter plot function. See `kda_ipma_scatterPlot()` for details.
@@ -84,7 +84,8 @@ Regarding the `_args` arguments, you can use these to customize the appearance o
 
 We will use the `bkw_processed` dataset, a synthetically generated dataset based on the structure of real study (call `?bkw_processed` for more information). We want to predict the outcome variable `F600` (BKW employer attractiveness) using the 14 predictor variables `F800_1` to `F800_14` (various aspects of factors thought to affect employer attractiveness). We will use JRW method to save compute time. We will also set `diagnostics = TRUE` to include diagnostic plots in the output. Finally, we do not want to show variable labels in the final plot, so we will set `show_labels = FALSE` in the `ipma_scatterPlot_args` argument.
 
-```{r kda_regression-example, eval = TRUE}
+
+``` r
 kda <- kda_regression(
   data = bkw_processed,
   outcome = "F600",
@@ -99,13 +100,20 @@ kda <- kda_regression(
 
 We can access the IPMA plot using:
 
-```{r kda_regression-ipmaPlot, fig.width=12, fig.height=12, out.width="100%"}
+
+``` r
 kda$plots$ipma_scatterPlot$p
 ```
 
+<div class="figure">
+<img src="fig/kda-kda_regression-ipmaPlot-1.png" alt="plot of chunk kda_regression-ipmaPlot" width="100%" />
+<p class="caption">plot of chunk kda_regression-ipmaPlot</p>
+</div>
+
 This is a `ggplot` object, so you can further customize it using `ggplot2` functions. For example, to apply the `ggplot2::theme_bw()` theme, keep the legend at the bottom, don't show major and minor grids, remove the x- and y-axis ticks, labels, and titles, you can do:
 
-```{r kda_regression-ipmaPlot-custom, fig.width=12, fig.height=12, out.width="100%"}
+
+``` r
 my_ipma_plot <- kda$plots$ipma_scatterPlot$p +
   ggplot2::theme_bw() +
   ggplot2::theme(
@@ -119,9 +127,15 @@ my_ipma_plot <- kda$plots$ipma_scatterPlot$p +
 print(my_ipma_plot)
 ```
 
+<div class="figure">
+<img src="fig/kda-kda_regression-ipmaPlot-custom-1.png" alt="plot of chunk kda_regression-ipmaPlot-custom" width="100%" />
+<p class="caption">plot of chunk kda_regression-ipmaPlot-custom</p>
+</div>
+
 You can save this plot using the convenience function `YouAnalyser::ya_save_plot()`. This function allows you to save a plot to a specified file path, with options to set the width and height (in centimeters) of the saved plot. If you want to choose the file path interactively, you can use the `YouAnalyser::ya_choose_file_path()` function, which will open a dialog box that allows you to choose a directory where you would like to save the plot. You only need to additionally provide a file name (`"ipma_plot.jpeg"` in the example below), and the function will take care of the rest.
 
-```{r save-ipma-plot, eval = FALSE}
+
+``` r
 file_path <- ya_choose_file_path("ipma_plot.jpeg")
 ya_save_plot(
   plot = my_ipma_plot,
@@ -133,24 +147,7 @@ ya_save_plot(
 
 If you saved all the plots generated by our call to `kda_regression()` above, these would look like this:
 
-```{r save-available-kda-plots, include = FALSE, eval = FALSE}
-purrr::iwalk(
-  .x = kda$plots,
-  .f = \(x, name) {
-    ya_save_plot(
-      plot = x$p,
-      file_path = paste0(
-        "./vignettes/fig/",
-        name,
-        ".jpeg"
-      ),
-      width = 30,
-      height = 20,
-      verbose = FALSE
-    )
-  }
-)
-```
+
 
 `kda$plots$diagnostics_correlation`
 
@@ -180,17 +177,66 @@ It is also possible to conduct a KDA with a binary outcome variable using the `k
 
 Let's have a look at the example data with a binary outcome variable ("F600") and the first three predictor variables ("F800_1" to "F800_3"):
 
-```{r eda-binary-outcome, warning = FALSE}
+
+``` r
 eda_summary(
   data = bkw_bin_outcome,
   variables = c("F600", paste0("F800_", 1:3)),
   browser_output = FALSE
 )
+#> 
+#> ── Data Frame Summary
+#> Data Frame Summary  
+#> data  
+#> Dimensions: 1104 x 4  
+#> Duplicates: 908  
+#> 
+#> --------------------------------------------------------------------------------------------------------------------------------------------------------
+#> Variable           Label                                     Stats / Values                 Freqs (% of Valid)   Graph              Valid      Missing  
+#> ------------------ ----------------------------------------- ------------------------------ -------------------- ------------------ ---------- ---------
+#> F600               Wie attraktiv finden Sie die BKW als      1. [0] Nicht attraktiv         218 (19.7%)          III                1104       0        
+#> [haven_labelled,   Arbeitgeberin?                            2. [1] Attraktiv               886 (80.3%)          IIIIIIIIIIIIIIII   (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                                                                                                             
+#> double]                                                                                                                                                 
+#> 
+#> F800_1             Sicherheit und langfristige Stabilität    1. [1] Überhaupt nicht gut      11 ( 1.0%)                             1104       0        
+#> [haven_labelled,   des Arbeitgebers                          2. [2] 2                        21 ( 1.9%)                             (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                  3. [3] 3                        65 ( 5.9%)          I                                      
+#> double]                                                      4. [4] 4                       295 (26.7%)          IIIII                                  
+#>                                                              5. [5] 5                       256 (23.2%)          IIII                                   
+#>                                                              6. [6] 6                       300 (27.2%)          IIIII                                  
+#>                                                              7. [7] Sehr gut  7             156 (14.1%)          II                                     
+#> 
+#> F800_2             Karriere- und Entwicklungsmöglichkeiten   1. [1] Überhaupt nicht gut      11 ( 1.0%)                             1104       0        
+#> [haven_labelled,                                             2. [2] 2                        33 ( 3.0%)                             (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                  3. [3] 3                        69 ( 6.2%)          I                                      
+#> double]                                                      4. [4] 4                       405 (36.7%)          IIIIIII                                
+#>                                                              5. [5] 5                       300 (27.2%)          IIIII                                  
+#>                                                              6. [6] 6                       209 (18.9%)          III                                    
+#>                                                              7. [7] Sehr gut  7              77 ( 7.0%)          I                                      
+#> 
+#> F800_3             Sinnvolle Tätigkeit und                   1. [1] Überhaupt nicht gut      12 ( 1.1%)                             1104       0        
+#> [haven_labelled,   gesellschaftlicher Beitrag                2. [2] 2                        27 ( 2.4%)                             (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                  3. [3] 3                        87 ( 7.9%)          I                                      
+#> double]                                                      4. [4] 4                       348 (31.5%)          IIIIII                                 
+#>                                                              5. [5] 5                       289 (26.2%)          IIIII                                  
+#>                                                              6. [6] 6                       238 (21.6%)          IIII                                   
+#>                                                              7. [7] Sehr gut  7             103 ( 9.3%)          I                                      
+#> --------------------------------------------------------------------------------------------------------------------------------------------------------
+#> 
+#> ── Descriptive Statistics
+#> Variable | Mean |   SD |        Range |  Quartiles | Skewness | Kurtosis |    n | n_Missing
+#> -------------------------------------------------------------------------------------------
+#> F600     | 0.80 | 0.40 | [0.00, 1.00] | 1.00, 1.00 |    -1.52 |     0.32 | 1104 |         0
+#> F800_1   | 5.07 | 1.29 | [1.00, 7.00] | 4.00, 6.00 |    -0.40 |    -0.10 | 1104 |         0
+#> F800_2   | 4.71 | 1.20 | [1.00, 7.00] | 4.00, 6.00 |    -0.17 |     0.23 | 1104 |         0
+#> F800_3   | 4.81 | 1.26 | [1.00, 7.00] | 4.00, 6.00 |    -0.22 |    -0.03 | 1104 |         0
 ```
 
 We can run the KDA with the binary outcome variable in the same way as before, just with a different dataset. Note that estimating a KDA for a binary outcome variable can take a bit longer than for a continuous outcome variable, especially if you have many predictors, because logistic regression models are more computationally intensive to fit than linear regression models. This is especially the case if you use the "domir" method for calculating variable importance, which is why we will use the "jrw" method in this example.
 
-```{r kda-binary-outcome}
+
+``` r
 kda_bin <- kda_regression(
   data = bkw_bin_outcome,
   outcome = "F600",
@@ -206,24 +252,7 @@ We get essentially the same plots as for the KDA with the continuous outcome var
 * The `kda_bin$plots$model_forestPlot` now shows the Log-Odds. Negative Log-Odds indicate that higher values of the predictor are associated with lower probabilities of the outcome being 1 (i.e., the event of interest), while positive Log-Odds indicate that higher values of the predictor are associated with higher probabilities of the outcome being 1. The further away from zero, the stronger the association between the predictor and the outcome.
 * $R^2$ values in the `kda_bin$plots$importance_barPlot`, `kda_bin$plots$performance_barPlot`, and `kda_bin$plots$ipma_scatterPlot` now refer to $R^2_{Tjur}$, which is a pseudo-$R^2$ measure that is commonly used for logistic regression models. The same rules for interpretation apply as for the $R^2$ values in the KDA with a continuous outcome variable.
 
-```{r save-available-kda-plots-bin, include = FALSE, eval = FALSE}
-purrr::iwalk(
-  .x = kda_bin$plots,
-  .f = \(x, name) {
-    ya_save_plot(
-      plot = x$p,
-      file_path = paste0(
-        "./vignettes/fig/bin_",
-        name,
-        ".jpeg"
-      ),
-      width = 30,
-      height = 20,
-      verbose = FALSE
-    )
-  }
-)
-```
+
 
 `kda_bin$plots$diagnostics_correlation`
 
@@ -251,12 +280,18 @@ purrr::iwalk(
 
 Pro tip: If you prefer to get the forest plot in a Odds-Ratio format instead of Log-Odds, you can use:
 
-```{r kda-bin-odds-ratio-forest-plot, fig.width=12, fig.height=12, out.width="100%"}
+
+``` r
 kda_forestPlot(
   model = kda_bin$model$model,
   model_parameters_args = list(exponentiate = TRUE)
 )$p
 ```
+
+<div class="figure">
+<img src="fig/kda-kda-bin-odds-ratio-forest-plot-1.png" alt="plot of chunk kda-bin-odds-ratio-forest-plot" width="100%" />
+<p class="caption">plot of chunk kda-bin-odds-ratio-forest-plot</p>
+</div>
 
 In this case, the interpretation of the forest plot changes slightly. An Odds-Ratio greater than 1 indicates that higher values of the predictor are associated with higher odds of the outcome being 1 (i.e., the event of interest), while an Odds-Ratio less than 1 indicates that higher values of the predictor are associated with lower odds of the outcome being 1. An Odds-Ratio of exactly 1 indicates no association between the predictor and the outcome. For example, an Odds-Ratio of 1.5 would indicate that a one-unit increase in the predictor is associated with a 50% increase in the odds of the outcome being 1, while an Odds-Ratio of 0.7 would indicate that a one-unit increase in the predictor is associated with a 30% decrease in the odds of the outcome being 1.
 
@@ -266,7 +301,8 @@ In this case, the interpretation of the forest plot changes slightly. An Odds-Ra
 
 First, we need to save the IPMA plot data in an Excel file with the right structure for reporting. We can do this using the `kda_save_data_for_chart()` function, which takes the IPMA scatter plot data and saves it to an Excel file. You can choose the file path interactively using the `ya_choose_file_path()` function.
 
-```{r export-ipma-data, eval = FALSE}
+
+``` r
 file_path <- ya_choose_file_path("ipma_data.xlsx")
 kda_save_data_for_chart(
   ipma_scatterPlot_data = kda$plots$ipma_scatterPlot$d,
@@ -280,7 +316,8 @@ This will result in a file that looks like this when opened in Excel:
 
 This file has the right structure and contains all the information needed to update a pre-formatted PowerPoint template that you can use for reporting. You can copy the PowerPoint template to your desired location using the `kda_copy_pptx_template()` function:
 
-```{r copy-pptx-template, eval = FALSE}
+
+``` r
 file_path <- ya_choose_file_path("ipma_chart.pptx")
 kda_copy_pptx_template(file_path)
 ```
@@ -307,7 +344,7 @@ There are three methods available for calculating variable importance in the `kd
 2. `"jrw"` **Johnson Relative Weights**: Similarly to dominance analysis, this method decomposes the R-squared of the regression model into contributions from each predictor variable. However, it does so using a heuristic method that is computationally more efficient and can handle models with a larger number of predictors.
 3. `"sumOfCoefficients"` **Sum of Absolute (Standardized) Coefficients**: This method calculates variable importance by taking the sum of the absolute values of the (standardized) regression coefficients for each predictor variable. This is a simpler and more computationally efficient method, but it does not account for the intercorrelations between predictors and may not provide as accurate a measure of variable importance as the other two methods. It is included for legacy reasons and is not recommended for use in most cases.
 
-Note that the default method is set to `"auto"`, which will automatically choose between `"domir"` and `"jrw"` based on the number of predictors in the model. If you have fewer than 15 predictors, it will use `"domir"`. If you have 15 or more predictors, it will use `"jrw"`. Set the `importance_method` argument to one of the three methods above to override the default behavior and specify a method directly.
+Note that the default method is set to `"auto"`, which will automatically choose between `"domir"` and `"jrw"` based on the number of predictors in the model. If you have up to 15 predictors, it will use `"domir"`. If you have more than 15 predictors, it will use `"jrw"`. Set the `importance_method` argument to one of the three methods above to override the default behavior and specify a method directly.
 
 For an extended discussion of the **Dominance Analysis** and **Johnson Relative Weights** methods, please refer to the subsections at the end of this vignette. They are inteded for interested readers or as a reference if clients want to know more about the methods used in the KDA. For additional ressources, please refer to the following resources:
 
@@ -319,15 +356,25 @@ For an extended discussion of the **Dominance Analysis** and **Johnson Relative 
 
 A short note on model diagnostics. The plot `kda$plots$diagnostics_model`can also be computed like this:
 
-```{r model-diagnostics, fig.width=12, fig.height=8, out.width="100%"}
+
+``` r
 diagnostics <- performance::check_model(kda$model$model)
 print(diagnostics)
 ```
 
+<div class="figure">
+<img src="fig/kda-model-diagnostics-1.png" alt="plot of chunk model-diagnostics" width="100%" />
+<p class="caption">plot of chunk model-diagnostics</p>
+</div>
+
 This gives you the advantage that you can also access infomation that can be helpful to interpret the plot, e.g.:
 
-```{r check-outliers}
+
+``` r
 diagnostics$OUTLIERS
+#> OK: No outliers detected.
+#> - Based on the following method and threshold: cook (1).
+#> - For variable: (Whole model)
 ```
 
 Please refer to the following documentation for more information on how to interpret the diagnostic plots and what you can do if the assumptions underlying the regression model are violated: [Checking model assumption - linear models](https://easystats.github.io/performance/articles/check_model.html#linear-models-are-all-assumptions-for-linear-models-met).
@@ -340,13 +387,34 @@ Let's suppose our participants belong to different segments defined beforehand, 
 
 In the `bkw_synthetic` dataset, we have a variable called `cluster`that contains the segment membership of each participant:
 
-```{r example-data-with-segments}
+
+``` r
 # Inspect the value labels of the variable "cluster"
 sjlabelled::get_labels(bkw_synthetic$cluster) |>
   tibble::enframe(name = "value", value = "label")
+#> # A tibble: 6 × 2
+#>   value label                                                                   
+#>   <int> <chr>                                                                   
+#> 1     1 Cluster 1: Betrieb, Installation & Instandhaltung von Anlagen und Netzen
+#> 2     2 Cluster 2: Planung, Projektierung, Engineering, Architektur & Bauplanung
+#> 3     3 Cluster 3: Energie-, Finanz- & Commodity-Handel / Trading & Marktsteuer…
+#> 4     4 Cluster 4: IT, Software, Daten & digitale Lösungen                      
+#> 5     5 Cluster 5: Support- & Querschnittsfunktionen                            
+#> 6     6 Cluster 6: Early Careers
 
 # Inspect the distribution of participants across segments:
 datawizard::data_tabulate(bkw_synthetic$cluster, remove_na = TRUE)
+#> Cluster (bkw_synthetic$cluster) <numeric>
+#> # total N=1216 valid N=1216
+#> 
+#> Value |   N | Raw % | Valid % | Cumulative %
+#> ------+-----+-------+---------+-------------
+#> 1     | 146 | 12.01 |   12.01 |        12.01
+#> 2     | 202 | 16.61 |   16.61 |        28.62
+#> 3     |  98 |  8.06 |    8.06 |        36.68
+#> 4     | 270 | 22.20 |   22.20 |        58.88
+#> 5     | 229 | 18.83 |   18.83 |        77.71
+#> 6     | 271 | 22.29 |   22.29 |       100.00
 
 # Note: there is also a variable "country". We can use datawizard::data_tabulate()
 # to quickly inspect cross-tabulations:
@@ -355,11 +423,22 @@ datawizard::data_tabulate(
   by = bkw_synthetic$country,
   remove_na = TRUE
 )
+#> bkw_synthetic$cluster |  CH |  DE | Total
+#> ----------------------+-----+-----+------
+#> 1                     | 117 |  29 |   146
+#> 2                     | 141 |  61 |   202
+#> 3                     |  74 |  24 |    98
+#> 4                     | 177 |  93 |   270
+#> 5                     | 195 |  34 |   229
+#> 6                     | 151 | 120 |   271
+#> ----------------------+-----+-----+------
+#> Total                 | 855 | 361 |  1216
 ```
 
 The trick is now to devide the data into smaller subsets for each segment using `tidyr::nest()`, which creates a list-column containing the data frames for each segment. We can then apply the `kda_regression()` function to each data frame in the list using `tidyr::map()`. Here's how to do this:
 
-```{r kda_multiple_groups}
+
+``` r
 # Split the data into a list of data frames, one for each segment.
 bkw_by_segment <- bkw_synthetic |>
   tidyr::nest(.by = cluster) |>
@@ -368,6 +447,15 @@ bkw_by_segment <- bkw_synthetic |>
 #  Note how "data" now in each row contains an entire data frame for the
 # respective segment:
 print(bkw_by_segment)
+#> # A tibble: 6 × 2
+#>   cluster                                                               data    
+#>   <dbl+lbl>                                                             <list>  
+#> 1 1 [Cluster 1: Betrieb, Installation & Instandhaltung von Anlagen und… <tibble>
+#> 2 2 [Cluster 2: Planung, Projektierung, Engineering, Architektur & Bau… <tibble>
+#> 3 3 [Cluster 3: Energie-, Finanz- & Commodity-Handel / Trading & Markt… <tibble>
+#> 4 4 [Cluster 4: IT, Software, Daten & digitale Lösungen]                <tibble>
+#> 5 5 [Cluster 5: Support- & Querschnittsfunktionen]                      <tibble>
+#> 6 6 [Cluster 6: Early Careers]                                          <tibble>
 
 # purrr::map() applies a function to each element of a list. In this case, we
 # apply the kda_regression() function with a specific set of arguments to each
@@ -396,11 +484,21 @@ bkw_kda_by_segment <- bkw_by_segment |>
 # Note how we added the column "kda_result" which now contains the KDA results
 # for each segment:
 print(bkw_kda_by_segment)
+#> # A tibble: 6 × 3
+#>   cluster                                                  data     kda_result  
+#>   <dbl+lbl>                                                <list>   <list>      
+#> 1 1 [Cluster 1: Betrieb, Installation & Instandhaltung vo… <tibble> <named list>
+#> 2 2 [Cluster 2: Planung, Projektierung, Engineering, Arch… <tibble> <named list>
+#> 3 3 [Cluster 3: Energie-, Finanz- & Commodity-Handel / Tr… <tibble> <named list>
+#> 4 4 [Cluster 4: IT, Software, Daten & digitale Lösungen]   <tibble> <named list>
+#> 5 5 [Cluster 5: Support- & Querschnittsfunktionen]         <tibble> <named list>
+#> 6 6 [Cluster 6: Early Careers]                             <tibble> <named list>
 ```
 
 All results for each segment are now stored in the `kda_result` column of the `bkw_kda_by_segment` data frame. You can access the results for each segment using `dplyr::filter()`, `dplyr::select()` and `purrr::pluck()`. For example, to access the KDA results for the sixth segment, you can do:
 
-```{r extract-kda-results-for-second-segment, fig.width=12, fig.height=8, out.width="100%"}
+
+``` r
 cluster6_ipma_ScatterPlot <- bkw_kda_by_segment |>
   dplyr::filter(cluster == 6) |>
   dplyr::select(kda_result) |>
@@ -408,9 +506,15 @@ cluster6_ipma_ScatterPlot <- bkw_kda_by_segment |>
 print(cluster6_ipma_ScatterPlot)
 ```
 
+<div class="figure">
+<img src="fig/kda-extract-kda-results-for-second-segment-1.png" alt="plot of chunk extract-kda-results-for-second-segment" width="100%" />
+<p class="caption">plot of chunk extract-kda-results-for-second-segment</p>
+</div>
+
 If you would like to save all IPMA scatter plots for each segment, you can do this using `purrr::iwalk()`, which allows you to iterate over the rows of the `bkw_kda_by_segment` data frame and save the IPMA scatter plot for each segment using the `ya_save_plot()` function. Here's how to do this:
 
-```{r save-ipma-plots-for-all-segments, eval = FALSE}
+
+``` r
 # Choose the output folder interactively. You can also specify a path directly
 # as a string, e.g. "C:/Users/YourAbbreviation/Downloads/"
 my_output_folder <- tcltk::tk_choose.dir()
@@ -452,14 +556,248 @@ Before running the `kda_regression_with_imputation()` function, make sure that t
 
 For demonstration purposes, a version of the `bkw_processed` dataset with missing values has been created and is available as `bkw_missings`. Let's have a look at the distribution of missing values in this dataset:
 
-```{r, summary-bkw_missings, warning = FALSE}
+
+``` r
 eda_summary(bkw_missings, console_output = TRUE, browser_output = FALSE)
+#> 
+#> ── Data Frame Summary
+#> Data Frame Summary  
+#> data  
+#> Dimensions: 1216 x 18  
+#> Duplicates: 0  
+#> 
+#> --------------------------------------------------------------------------------------------------------------------------------------------------------------
+#> Variable           Label                                      Stats / Values                 Freqs (% of Valid)     Graph                 Valid      Missing  
+#> ------------------ ------------------------------------------ ------------------------------ ---------------------- --------------------- ---------- ---------
+#> id                 Unique Identifier                          Mean (sd) : 608.5 (351.2)      1216 distinct values   : : : : : : : : : :   1216       0        
+#> [haven_labelled,                                              min < med < max:                                      : : : : : : : : : :   (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                   1 < 608.5 < 1216                                      : : : : : : : : : :                       
+#> double]                                                       IQR (CV) : 607.5 (0.6)                                : : : : : : : : : :                       
+#>                                                                                                                     : : : : : : : : : :                       
+#> 
+#> country            Land                                       1. [1] CH                      855 (70.3%)            IIIIIIIIIIIIII        1216       0        
+#> [haven_labelled,                                              2. [2] DE                      361 (29.7%)            IIIII                 (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                                                                                                                   
+#> double]                                                                                                                                                       
+#> 
+#> cluster            Cluster                                    1. [1] Cluster 1: Betrieb, I   146 (12.0%)            II                    1216       0        
+#> [haven_labelled,                                              2. [2] Cluster 2: Planung, P   202 (16.6%)            III                   (100.0%)   (0.0%)   
+#> vctrs_vctr,                                                   3. [3] Cluster 3: Energie-,     98 ( 8.1%)            I                                         
+#> double]                                                       4. [4] Cluster 4: IT, Softwa   270 (22.2%)            IIII                                      
+#>                                                               5. [5] Cluster 5: Support- &   229 (18.8%)            III                                       
+#>                                                               6. [6] Cluster 6: Early Care   271 (22.3%)            IIII                                      
+#> 
+#> F600               Wie attraktiv finden Sie die BKW als       1. [1] 1 - Überhaupt nicht a    44 ( 3.6%)                                  1211       5        
+#> [haven_labelled,   Arbeitgeberin?                             2. [2] 2                        50 ( 4.1%)                                  (99.6%)    (0.4%)   
+#> vctrs_vctr,                                                   3. [3] 3                       132 (10.9%)            II                                        
+#> double]                                                       4. [4] 4                       472 (39.0%)            IIIIIII                                   
+#>                                                               5. [5] 5                       312 (25.8%)            IIIII                                     
+#>                                                               6. [6] 6                       117 ( 9.7%)            I                                         
+#>                                                               7. [7] 7 - Sehr attraktiv       84 ( 6.9%)            I                                         
+#> 
+#> F800_1             Sicherheit und langfristige Stabilität     1. [1] Überhaupt nicht gut      11 ( 0.9%)                                  1210       6        
+#> [haven_labelled,   des Arbeitgebers                           2. [2] 2                        21 ( 1.7%)                                  (99.5%)    (0.5%)   
+#> vctrs_vctr,                                                   3. [3] 3                        67 ( 5.5%)            I                                         
+#> double]                                                       4. [4] 4                       303 (25.0%)            IIIII                                     
+#>                                                               5. [5] 5                       276 (22.8%)            IIII                                      
+#>                                                               6. [6] 6                       338 (27.9%)            IIIII                                     
+#>                                                               7. [7] Sehr gut  7             194 (16.0%)            III                                       
+#> 
+#> F800_2             Karriere- und Entwicklungsmöglichkeiten    1. [1] Überhaupt nicht gut      11 ( 0.9%)                                  1204       12       
+#> [haven_labelled,                                              2. [2] 2                        34 ( 2.8%)                                  (99.0%)    (1.0%)   
+#> vctrs_vctr,                                                   3. [3] 3                        70 ( 5.8%)            I                                         
+#> double]                                                       4. [4] 4                       418 (34.7%)            IIIIII                                    
+#>                                                               5. [5] 5                       330 (27.4%)            IIIII                                     
+#>                                                               6. [6] 6                       244 (20.3%)            IIII                                      
+#>                                                               7. [7] Sehr gut  7              97 ( 8.1%)            I                                         
+#> 
+#> F800_3             Sinnvolle Tätigkeit und                    1. [1] Überhaupt nicht gut      12 ( 1.0%)                                  1207       9        
+#> [haven_labelled,   gesellschaftlicher Beitrag                 2. [2] 2                        27 ( 2.2%)                                  (99.3%)    (0.7%)   
+#> vctrs_vctr,                                                   3. [3] 3                        91 ( 7.5%)            I                                         
+#> double]                                                       4. [4] 4                       363 (30.1%)            IIIIII                                    
+#>                                                               5. [5] 5                       313 (25.9%)            IIIII                                     
+#>                                                               6. [6] 6                       270 (22.4%)            IIII                                      
+#>                                                               7. [7] Sehr gut  7             131 (10.9%)            II                                        
+#> 
+#> F800_4             Gute Zusammenarbeit und Teamkultur         1. [1] Überhaupt nicht gut      13 ( 1.1%)                                  1209       7        
+#> [haven_labelled,                                              2. [2] 2                        21 ( 1.7%)                                  (99.4%)    (0.6%)   
+#> vctrs_vctr,                                                   3. [3] 3                        82 ( 6.8%)            I                                         
+#> double]                                                       4. [4] 4                       466 (38.5%)            IIIIIII                                   
+#>                                                               5. [5] 5                       335 (27.7%)            IIIII                                     
+#>                                                               6. [6] 6                       207 (17.1%)            III                                       
+#>                                                               7. [7] Sehr gut  7              85 ( 7.0%)            I                                         
+#> 
+#> F800_5             Vereinbarkeit von Beruf und Privatleben    1. [1] Überhaupt nicht gut      14 ( 1.2%)                                  1208       8        
+#> [haven_labelled,                                              2. [2] 2                        28 ( 2.3%)                                  (99.3%)    (0.7%)   
+#> vctrs_vctr,                                                   3. [3] 3                       107 ( 8.9%)            I                                         
+#> double]                                                       4. [4] 4                       448 (37.1%)            IIIIIII                                   
+#>                                                               5. [5] 5                       315 (26.1%)            IIIII                                     
+#>                                                               6. [6] 6                       191 (15.8%)            III                                       
+#>                                                               7. [7] Sehr gut  7             105 ( 8.7%)            I                                         
+#> 
+#> F800_6             Moderne Arbeitsumgebung und Technologien   1. [1] Überhaupt nicht gut      14 ( 1.2%)                                  1209       7        
+#> [haven_labelled,                                              2. [2] 2                        26 ( 2.2%)                                  (99.4%)    (0.6%)   
+#> vctrs_vctr,                                                   3. [3] 3                        67 ( 5.5%)            I                                         
+#> double]                                                       4. [4] 4                       325 (26.9%)            IIIII                                     
+#>                                                               5. [5] 5                       340 (28.1%)            IIIII                                     
+#>                                                               6. [6] 6                       285 (23.6%)            IIII                                      
+#>                                                               7. [7] Sehr gut  7             152 (12.6%)            II                                        
+#> 
+#> F800_7             Attraktive Vergütung und                   1. [1] Überhaupt nicht gut      13 ( 1.1%)                                  1206       10       
+#> [haven_labelled,   Zusatzleistungen                           2. [2] 2                        18 ( 1.5%)                                  (99.2%)    (0.8%)   
+#> vctrs_vctr,                                                   3. [3] 3                        82 ( 6.8%)            I                                         
+#> double]                                                       4. [4] 4                       443 (36.7%)            IIIIIII                                   
+#>                                                               5. [5] 5                       292 (24.2%)            IIII                                      
+#>                                                               6. [6] 6                       239 (19.8%)            III                                       
+#>                                                               7. [7] Sehr gut  7             119 ( 9.9%)            I                                         
+#> 
+#> F800_8             Gute Führung und wertschätzende            1. [1] Überhaupt nicht gut      16 ( 1.3%)                                  1207       9        
+#> [haven_labelled,   Unternehmenskultur                         2. [2] 2                        32 ( 2.7%)                                  (99.3%)    (0.7%)   
+#> vctrs_vctr,                                                   3. [3] 3                        98 ( 8.1%)            I                                         
+#> double]                                                       4. [4] 4                       472 (39.1%)            IIIIIII                                   
+#>                                                               5. [5] 5                       310 (25.7%)            IIIII                                     
+#>                                                               6. [6] 6                       187 (15.5%)            III                                       
+#>                                                               7. [7] Sehr gut  7              92 ( 7.6%)            I                                         
+#> 
+#> F800_9             Verantwortung und Gestaltungsspielraum     1. [1] Überhaupt nicht gut      22 ( 1.8%)                                  1209       7        
+#> [haven_labelled,                                              2. [2] 2                        19 ( 1.6%)                                  (99.4%)    (0.6%)   
+#> vctrs_vctr,                                                   3. [3] 3                       120 ( 9.9%)            I                                         
+#> double]                                                       4. [4] 4                       457 (37.8%)            IIIIIII                                   
+#>                                                               5. [5] 5                       304 (25.1%)            IIIII                                     
+#>                                                               6. [6] 6                       190 (15.7%)            III                                       
+#>                                                               7. [7] Sehr gut  7              97 ( 8.0%)            I                                         
+#> 
+#> F800_10            Zukunftsorientierung und Nachhaltigkeit    1. [1] Überhaupt nicht gut      22 ( 1.8%)                                  1207       9        
+#> [haven_labelled,   des Unternehmens                           2. [2] 2                        20 ( 1.7%)                                  (99.3%)    (0.7%)   
+#> vctrs_vctr,                                                   3. [3] 3                        66 ( 5.5%)            I                                         
+#> double]                                                       4. [4] 4                       325 (26.9%)            IIIII                                     
+#>                                                               5. [5] 5                       330 (27.3%)            IIIII                                     
+#>                                                               6. [6] 6                       322 (26.7%)            IIIII                                     
+#>                                                               7. [7] Sehr gut  7             122 (10.1%)            II                                        
+#> 
+#> F800_11            Internationales Arbeitsumfeld und          1. [1] Überhaupt nicht gut      27 ( 2.2%)                                  1213       3        
+#> [haven_labelled,   kulturelle Vielfalt                        2. [2] 2                        75 ( 6.2%)            I                     (99.8%)    (0.2%)   
+#> vctrs_vctr,                                                   3. [3] 3                       156 (12.9%)            II                                        
+#> double]                                                       4. [4] 4                       394 (32.5%)            IIIIII                                    
+#>                                                               5. [5] 5                       266 (21.9%)            IIII                                      
+#>                                                               6. [6] 6                       193 (15.9%)            III                                       
+#>                                                               7. [7] Sehr gut  7             102 ( 8.4%)            I                                         
+#> 
+#> F800_12            Innovationskultur und                      1. [1] Überhaupt nicht gut      18 ( 1.5%)                                  1210       6        
+#> [haven_labelled,   Veränderungsbereitschaft des               2. [2] 2                        27 ( 2.2%)                                  (99.5%)    (0.5%)   
+#> vctrs_vctr,        Unternehmens                               3. [3] 3                       116 ( 9.6%)            I                                         
+#> double]                                                       4. [4] 4                       413 (34.1%)            IIIIII                                    
+#>                                                               5. [5] 5                       331 (27.4%)            IIIII                                     
+#>                                                               6. [6] 6                       210 (17.4%)            III                                       
+#>                                                               7. [7] Sehr gut  7              95 ( 7.9%)            I                                         
+#> 
+#> F800_13            Arbeitszeit- und Arbeitsortflexibilität    1. [1] Überhaupt nicht gut      12 ( 1.0%)                                  1208       8        
+#> [haven_labelled,                                              2. [2] 2                        32 ( 2.6%)                                  (99.3%)    (0.7%)   
+#> vctrs_vctr,                                                   3. [3] 3                       114 ( 9.4%)            I                                         
+#> double]                                                       4. [4] 4                       424 (35.1%)            IIIIIII                                   
+#>                                                               5. [5] 5                       332 (27.5%)            IIIII                                     
+#>                                                               6. [6] 6                       199 (16.5%)            III                                       
+#>                                                               7. [7] Sehr gut  7              95 ( 7.9%)            I                                         
+#> 
+#> F800_14            Diversität, Gleichstellung und Inklusion   1. [1] Überhaupt nicht gut      34 ( 2.8%)                                  1210       6        
+#> [haven_labelled,                                              2. [2] 2                        47 ( 3.9%)                                  (99.5%)    (0.5%)   
+#> vctrs_vctr,                                                   3. [3] 3                        94 ( 7.8%)            I                                         
+#> double]                                                       4. [4] 4                       470 (38.8%)            IIIIIII                                   
+#>                                                               5. [5] 5                       328 (27.1%)            IIIII                                     
+#>                                                               6. [6] 6                       168 (13.9%)            II                                        
+#>                                                               7. [7] Sehr gut  7              69 ( 5.7%)            I                                         
+#> --------------------------------------------------------------------------------------------------------------------------------------------------------------
+#> 
+#> ── Descriptive Statistics
+#> Variable |   Mean |     SD |           Range |      Quartiles | Skewness
+#> ------------------------------------------------------------------------
+#> id       | 608.50 | 351.17 | [1.00, 1216.00] | 304.75, 912.25 |     0.00
+#> country  |   1.30 |   0.46 |    [1.00, 2.00] |     1.00, 2.00 |     0.89
+#> cluster  |   3.86 |   1.70 |    [1.00, 6.00] |     2.00, 5.00 |    -0.30
+#> F600     |   4.36 |   1.32 |    [1.00, 7.00] |     4.00, 5.00 |    -0.19
+#> F800_1   |   5.15 |   1.29 |    [1.00, 7.00] |     4.00, 6.00 |    -0.44
+#> F800_2   |   4.78 |   1.21 |    [1.00, 7.00] |     4.00, 6.00 |    -0.19
+#> F800_3   |   4.88 |   1.27 |    [1.00, 7.00] |     4.00, 6.00 |    -0.24
+#> F800_4   |   4.70 |   1.16 |    [1.00, 7.00] |     4.00, 5.00 |    -0.06
+#> F800_5   |   4.67 |   1.23 |    [1.00, 7.00] |     4.00, 5.00 |    -0.03
+#> F800_6   |   5.00 |   1.27 |    [1.00, 7.00] |     4.00, 6.00 |    -0.38
+#> F800_7   |   4.80 |   1.23 |    [1.00, 7.00] |     4.00, 6.00 |    -0.07
+#> F800_8   |   4.62 |   1.22 |    [1.00, 7.00] |     4.00, 5.00 |    -0.06
+#> F800_9   |   4.62 |   1.24 |    [1.00, 7.00] |     4.00, 5.00 |    -0.08
+#> F800_10  |   4.97 |   1.26 |    [1.00, 7.00] |     4.00, 6.00 |    -0.54
+#> F800_11  |   4.47 |   1.40 |    [1.00, 7.00] |     4.00, 5.00 |    -0.12
+#> F800_12  |   4.67 |   1.24 |    [1.00, 7.00] |     4.00, 6.00 |    -0.16
+#> F800_13  |   4.66 |   1.22 |    [1.00, 7.00] |     4.00, 5.00 |    -0.06
+#> F800_14  |   4.48 |   1.26 |    [1.00, 7.00] |     4.00, 5.00 |    -0.32
+#> 
+#> Variable | Kurtosis |    n | n_Missing
+#> --------------------------------------
+#> id       |    -1.20 | 1216 |         0
+#> country  |    -1.21 | 1216 |         0
+#> cluster  |    -1.19 | 1216 |         0
+#> F600     |     0.44 | 1211 |         5
+#> F800_1   |    -0.11 | 1210 |         6
+#> F800_2   |     0.15 | 1204 |        12
+#> F800_3   |    -0.10 | 1207 |         9
+#> F800_4   |     0.35 | 1209 |         7
+#> F800_5   |     0.10 | 1208 |         8
+#> F800_6   |     0.14 | 1209 |         7
+#> F800_7   | 4.11e-03 | 1206 |        10
+#> F800_8   |     0.26 | 1207 |         9
+#> F800_9   |     0.27 | 1209 |         7
+#> F800_10  |     0.48 | 1207 |         9
+#> F800_11  |    -0.29 | 1213 |         3
+#> F800_12  |     0.16 | 1210 |         6
+#> F800_13  |     0.06 | 1208 |         8
+#> F800_14  |     0.56 | 1210 |         6
 ```
 
 We already see that there are some missing values in outcome as well as in the predictor variables. A more detailed overview of the missing values can be obtained by running the following code.
 
-```{r missing-values-overview}
+
+``` r
 mice::md.pattern(bkw_missings, rotate.names = TRUE)
+```
+
+![plot of chunk missing-values-overview](fig/kda-missing-values-overview-1.png)
+
+```
+#>      id country cluster F800_11 F600 F800_1 F800_12 F800_14 F800_4 F800_6
+#> 1104  1       1       1       1    1      1       1       1      1      1
+#> 12    1       1       1       1    1      1       1       1      1      1
+#> 10    1       1       1       1    1      1       1       1      1      1
+#> 9     1       1       1       1    1      1       1       1      1      1
+#> 9     1       1       1       1    1      1       1       1      1      1
+#> 9     1       1       1       1    1      1       1       1      1      1
+#> 8     1       1       1       1    1      1       1       1      1      1
+#> 8     1       1       1       1    1      1       1       1      1      1
+#> 7     1       1       1       1    1      1       1       1      1      1
+#> 7     1       1       1       1    1      1       1       1      1      0
+#> 7     1       1       1       1    1      1       1       1      0      1
+#> 6     1       1       1       1    1      1       1       0      1      1
+#> 6     1       1       1       1    1      1       0       1      1      1
+#> 6     1       1       1       1    1      0       1       1      1      1
+#> 5     1       1       1       1    0      1       1       1      1      1
+#> 3     1       1       1       0    1      1       1       1      1      1
+#>       0       0       0       3    5      6       6       6      7      7
+#>      F800_9 F800_5 F800_13 F800_3 F800_8 F800_10 F800_7 F800_2    
+#> 1104      1      1       1      1      1       1      1      1   0
+#> 12        1      1       1      1      1       1      1      0   1
+#> 10        1      1       1      1      1       1      0      1   1
+#> 9         1      1       1      1      1       0      1      1   1
+#> 9         1      1       1      1      0       1      1      1   1
+#> 9         1      1       1      0      1       1      1      1   1
+#> 8         1      1       0      1      1       1      1      1   1
+#> 8         1      0       1      1      1       1      1      1   1
+#> 7         0      1       1      1      1       1      1      1   1
+#> 7         1      1       1      1      1       1      1      1   1
+#> 7         1      1       1      1      1       1      1      1   1
+#> 6         1      1       1      1      1       1      1      1   1
+#> 6         1      1       1      1      1       1      1      1   1
+#> 6         1      1       1      1      1       1      1      1   1
+#> 5         1      1       1      1      1       1      1      1   1
+#> 3         1      1       1      1      1       1      1      1   1
+#>           7      8       8      9      9       9     10     12 112
 ```
 
 These outputs can be interpreted as follows:
@@ -472,23 +810,8 @@ These outputs can be interpreted as follows:
 
 Let's apply the `kda_regression_with_imputation()` function to the `bkw_missings` dataset. We will use the default arguments for the imputation process, but we will set `importance_method = "jrw"` to save compute time. These default settings will run `m = 100` imputations using the predictive mean matching method (`method = "pmm"`) and a seed of `seed = 123` for reproducibility. You can change these settings by providing a list of imputation arguments to the `imputation_args` argument of the `kda_regression_with_imputation()` function. For more information on the available imputation arguments, please refer to the documentation of the `mice::mice` package. **Be aware that code execution will take a while (some minutes)**. If it takes too long for your use case, consider lowering m to, e.g. `m = 20`.
 
-```{r run-kda_regression_with_imputation_dontshow, eval = TRUE, include = FALSE}
-if (FALSE) {
-  res_imp <- kda_regression_with_imputation(
-    data = bkw_missings |>
-      # Select only  the relevant variables for the imputation and KDA
-      dplyr::select(country, cluster, F600, paste0("F800_", 1:14)),
-    outcome = "F600",
-    predictors = paste0("F800_", 1:14),
-    importance_method = "jrw"
-  )
-  saveRDS(res_imp, "./vignettes/kda_res_imp.rds")
-} else {
-  res_imp <- readRDS("./kda_res_imp.rds")
-}
-```
 
-```{r run-kda_regression_with_imputation_show, eval = FALSE}
+``` r
 res_imp <- kda_regression_with_imputation(
   data = bkw_missings |>
     # Select only  the relevant variables for the imputation and KDA
@@ -501,21 +824,39 @@ res_imp <- kda_regression_with_imputation(
 
 The output is essentially the same as for the usual `kda_regression()` function, but the results are now based on the imputed data. You can access the plots and other outputs in the same way as for the usual `kda_regression()` function, e.g., `res_imp$plots$ipma_scatterPlot$p` to access the IPMA scatter plot. Note that there is an additional line in the subtitle, indicating that the results are based on imputed data (number of missing values, number of imputations, and method of aggregating the results across imputations).
 
-```{r kda_regression_with_imputation-ipmaPlot, fig.width=10, fig.height=8, out.width="100%"}
+
+``` r
 res_imp$plots$ipma_scatterPlot$p
 ```
+
+<div class="figure">
+<img src="fig/kda-kda_regression_with_imputation-ipmaPlot-1.png" alt="plot of chunk kda_regression_with_imputation-ipmaPlot" width="100%" />
+<p class="caption">plot of chunk kda_regression_with_imputation-ipmaPlot</p>
+</div>
 
 Two plots are different from the regular `kda_regression()` function: `res_imp$plots$diagnostics_importance` and `res_imp$plots$diagnostics_performance` shows the distribution of variable importance and performance across the imputations.The plots show histograms (background) and the points with intervals at the bottom. The points indicate the median, the bolder inner line contains 66% (2/3) of the probability density and the thinner outer line contains 95% of the probability density.
 
 Imputation worked well if the distribution of variable importance and performance across the imputations is relatively narrow, i.e., if the points are close together and the intervals are not too wide. If the distribution is very wide, this may indicate that the results are not stable across the imputations and should be interpreted with caution. The examples below show very good imputation diagnostics (narrow distributions).
 
-```{r kda_regression_with_imputation-diagnostics-importance, fig.width=14, fig.height=8, out.width="100%"}
+
+``` r
 res_imp$plots$diagnostics_importance
 ```
 
-```{r kda_regression_with_imputation-diagnostics-performance, fig.width=14, fig.height=8, out.width="100%"}
+<div class="figure">
+<img src="fig/kda-kda_regression_with_imputation-diagnostics-importance-1.png" alt="plot of chunk kda_regression_with_imputation-diagnostics-importance" width="100%" />
+<p class="caption">plot of chunk kda_regression_with_imputation-diagnostics-importance</p>
+</div>
+
+
+``` r
 res_imp$plots$diagnostics_performance
 ```
+
+<div class="figure">
+<img src="fig/kda-kda_regression_with_imputation-diagnostics-performance-1.png" alt="plot of chunk kda_regression_with_imputation-diagnostics-performance" width="100%" />
+<p class="caption">plot of chunk kda_regression_with_imputation-diagnostics-performance</p>
+</div>
 
 ---
 

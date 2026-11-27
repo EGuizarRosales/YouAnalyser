@@ -1,3 +1,49 @@
+# YouAnalyser 0.9.4
+
+## Key Driver Analysis (KDA)
+
+* Completed the documentation of all `kda_` functions: every function now has a description, details on the method (sum of standardized coefficients, dominance analysis, Johnson's relative weights, rescaled performance, the IPMA quadrants), a full description of the returned objects, references, and runnable examples on the bundled `bkw_` data. The functions are linked as one family ("key driver analysis").
+* `kda_save_data_for_chart()` and `kda_copy_pptx_template()` now create the target directory if it does not exist.
+* Fixed `kda_importance_domir()` (and thus `kda_regression()` with `importance_method = "auto"` or `"domir"`) for binary outcomes: the dominance analysis of logistic regression models failed, because `performance::r2()` returns Tjur's R² under another name. Logistic models are now decomposed on Tjur's R².
+* Fixed `kda_importance_sumOfCoefficients()`: `standardize = TRUE` was not recognized by `parameters::model_parameters()`, so the importance was based on unstandardized coefficients. `TRUE` now refits the model on standardized data (`standardize = "refit"`); a string is passed on as is.
+* Fixed `kda_importance_barPlot()` for `kda_importance_sumOfCoefficients()`: the subtitle reported the sum of the coefficients as "Total R²". It now reports the R² of the model.
+* Fixed `kda_performance()` for predictors without an underscore in their name (e.g. `age`), which failed.
+* Fixed `kda_regression_with_imputation()`:
+  * Supplying `model` failed, as the formula of the model was not extracted correctly.
+  * Dominance analysis passed the unused argument `.prg` to `lm()`/`glm()`, which produced a warning for every submodel and imputed dataset.
+* Renamed the element `plots$diagnostics_corelation` of `kda_regression()` to `plots$diagnostics_correlation` (as already used in the KDA vignette). `kda_interactive_workflow()` accordingly saves the plot as `diagnostics_correlation.jpeg`.
+* Fixed the typo "Perdictor" in the titles of the imputation diagnostic plots of `kda_regression_with_imputation()`.
+* `kda_importance_jrw()` (and thus `kda_regression()` with `importance_method = "jrw"` or `"auto"` with more than 15 predictors) no longer prints the messages of `rwa::rwa()` ("Parsing `F600` as a non-binary variable.", "Applying multiple regression to calculate relative weights...").
+
+## Other changes
+
+* Fixed the NOTEs of `R CMD check`:
+  * `psych`, which is required by `correlation` for tetrachoric and polychoric correlations (e.g. `eda_correlation(correlation_type = "tetrachoric")`), is now explicitly imported.
+  * Functions from `stats`, `utils`, `grDevices` and `tidyselect` are now called with their namespace (e.g. `stats::lm()`), and the column names used with data masking are declared as global variables. Models fitted by `kda_regression()` therefore show `stats::lm(...)` / `stats::glm(...)` as call.
+  * Wrapped example lines wider than 100 characters in the documentation of `dp_convert_to_labelled()`, `eda_summary()` and `eda_correlation()`.
+* The vignettes "4. Key Driver Analysis" (`kda`) and "5. Segmentation" (`seg`) are now pre-computed, which makes `R CMD check` and the installation with `build_vignettes = TRUE` several minutes faster. Their content is unchanged for users. The KDA vignette no longer needs the cached results of the imputation example (`vignettes/kda_res_imp.rds`, 33 MB), and the unused `vignettes/kda_dominanceAnalysis.rds` was removed, which makes the package about 35 MB smaller.
+
+## For package developers: pre-computed vignettes
+
+These instructions are also in the new `CLAUDE.md` in the package root (excluded from the package build), so that Claude Code follows them when it changes the package.
+
+The R code of the `kda` and `seg` vignettes is no longer run when the package is checked or built. Instead:
+
+* The source of these vignettes is `vignettes/kda.Rmd.orig` and `vignettes/seg.Rmd.orig`. **Edit these files, never `vignettes/kda.Rmd` or `vignettes/seg.Rmd`**: the latter are generated (plain Markdown with the printed output) and are overwritten.
+* After editing a `.Rmd.orig` file, **or after changing a function whose output is shown in one of these vignettes**, regenerate them from the package root (e.g. the YouAnalyser R project):
+
+  ```r
+  source("vignettes/precompile.R")   # both vignettes, takes about 5 minutes
+  precompile_vignettes("seg")        # once sourced: a single vignette
+  ```
+
+  From the terminal, the environment variable `PRECOMPILE_VIGNETTES` selects the vignettes, e.g. `PRECOMPILE_VIGNETTES=kda Rscript -e 'source("vignettes/precompile.R")'`.
+
+  The script loads the current development version of the package with `pkgload::load_all()`, knits each `.Rmd.orig` into the `.Rmd`, and writes the figures to `vignettes/fig/<vignette>-*.png` (old figures of that vignette are deleted first).
+* Check the result (e.g. `devtools::build_rmd("vignettes/seg.Rmd")` or `devtools::build_vignettes()`), then commit the `.Rmd.orig`, the generated `.Rmd` and the changed files in `vignettes/fig/` together.
+* `R CMD check` no longer detects errors in the code of these vignettes, so run `vignettes/precompile.R` before every release.
+* The other vignettes (`dp`, `eda`, `psm`) are fast and still run normally. To pre-compute a new long-running vignette, save it as `vignettes/<name>.Rmd.orig`, add `fig.path = "fig/<name>-"` to its `knitr::opts_chunk$set()`, and add `"<name>"` to the default of `precompile_vignettes()`. The `.Rmd.orig` files and `precompile.R` are excluded from the package build in `.Rbuildignore`.
+
 # YouAnalyser 0.9.3
 
 * Started a Segmentation (cluster analysis) module:

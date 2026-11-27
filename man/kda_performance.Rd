@@ -2,16 +2,80 @@
 % Please edit documentation in R/kda.R
 \name{kda_performance}
 \alias{kda_performance}
-\title{Calculate KDA performance}
+\title{Predictor performance as rescaled means}
 \usage{
 kda_performance(model)
 }
 \arguments{
-\item{model}{A fitted model object.}
+\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model, fitted on haven-labelled data.}
 }
 \value{
-A list with two elements: \code{out}, a data frame with performance metrics for each predictor, and \code{perf}, a data frame with detailed performance statistics.
+A list with the elements:
+\itemize{
+\item \code{out}: tibble with one row per predictor and the columns \code{predictor},
+\code{Performance_Raw}, \code{Performance_Ratio}, \code{Performance_Percent} and
+\code{Performance_Rank} (see "Details").
+\item \code{perf}: tibble with descriptive statistics of each predictor on the
+original scale: \code{mean}, \code{sd}, \code{n}, standard error \code{se} and 95\%
+confidence interval (\code{ciLower}, \code{ciUpper}, based on the
+t-distribution).
+}
 }
 \description{
-A short description...
+Computes the performance of each predictor of a model, i.e. how well the
+brand (or product, employer, ...) performs on each driver, as the mean of
+the predictor rescaled to its theoretical range. Together with the
+importance (e.g. \code{\link[=kda_importance_domir]{kda_importance_domir()}}), the performance forms the
+Importance-Performance Matrix Analysis (\code{\link[=kda_ipma]{kda_ipma()}}).
 }
+\details{
+The theoretical minimum and maximum of each predictor are taken from its
+value labels (the smallest and largest labelled value), and the mean is
+rescaled to this range:
+\deqn{Performance_j = (\bar{x}_j - min_j) / (max_j - min_j)}{Performance_j = (mean_j - min_j) / (max_j - min_j)}
+A performance of 0 means that all respondents chose the lowest, 1 that all
+respondents chose the highest scale point. This makes the performance of
+predictors measured on different scales comparable.
+
+The value labels must therefore cover exactly the valid scale: remove the
+value labels of codes such as "don't know" (e.g. \code{99}) before the
+analysis, otherwise they are taken as the maximum of the scale. All
+predictors of the model must be haven-labelled with a variable label and
+value labels (e.g. read with \code{\link[haven:read_sav]{haven::read_sav()}}); otherwise an error is
+thrown.
+
+For each predictor:
+\itemize{
+\item \code{Performance_Raw}: the mean on the original scale.
+\item \code{Performance_Ratio}: the rescaled mean (0 to 1).
+\item \code{Performance_Percent}: \code{Performance_Ratio * 100}.
+\item \code{Performance_Rank}: the rank of the predictor (1 = best performance).
+}
+
+The statistics are computed on the respondents used to fit the model
+(model frame, i.e. complete cases).
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+perf <- kda_performance(m)
+perf$out
+perf$perf
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

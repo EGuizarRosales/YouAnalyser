@@ -21,7 +21,8 @@ Convert a data frame to a labelled data frame using a codebook
 # `data` should be a unlabelled data frame
 head(bkw_unlabelled, 5)
 
-# `codebook` should be a data frame with columns "variable", "variable_label", "value", and "value_label" in *long* format
+# `codebook` should be a data frame with the columns "variable",
+# "variable_label", "value" and "value_label" in *long* format
 head(bkw_labels, 3*7)
 
 # Convert the unlabelled data to a labelled data frame using the codebook

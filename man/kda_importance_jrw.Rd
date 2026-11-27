@@ -2,30 +2,95 @@
 % Please edit documentation in R/kda.R
 \name{kda_importance_jrw}
 \alias{kda_importance_jrw}
-\title{Calculate Importance using Johnson's Relative Weights}
+\title{Predictor importance with Johnson's relative weights}
 \usage{
 kda_importance_jrw(model)
 }
 \arguments{
-\item{model}{A model object.}
+\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model.}
 }
 \value{
-A list containing:
+A list with the elements:
 \itemize{
-\item \code{out}: A tibble with predictor importance metrics (raw, ratio, percent, and rank).
-\item \code{jrw}: The Johnson's Relative Weights object computed using \code{\link[rwa:rwa]{rwa::rwa()}}.
+\item \code{out}: tibble with one row per predictor (sorted by importance) and the
+columns of \code{rwa::rwa()$result} (\code{predictor}, \code{Raw.RelWeight},
+\code{Rescaled.RelWeight}, \code{Sign}) as well as \code{Importance_Raw},
+\code{Importance_Ratio}, \code{Importance_Percent} and \code{Importance_Rank} (see
+"Details"). The attribute \code{importance_type} is \code{"R²"}.
+\item \code{jrw}: the object returned by \code{\link[rwa:rwa]{rwa::rwa()}}.
 }
 }
 \description{
-This function is a more efficient, though less precise, alternative to
-\code{\link[=kda_importance_domir]{kda_importance_domir()}}. While \code{\link[=kda_importance_domir]{kda_importance_domir()}} can become computationally intensive with
-more than ~15 predictors, this function scales better to larger models.
+Computes the importance of each predictor with Johnson's relative weights
+(Johnson, 2000), using \code{\link[rwa:rwa]{rwa::rwa()}}. Like \code{\link[=kda_importance_domir]{kda_importance_domir()}}, the
+explained variance (\eqn{R^2}) of the model is decomposed into the
+contributions of the individual predictors, taking the correlations
+between the predictors into account. Relative weights closely approximate
+the general dominance statistics, but are computed in a single step and
+therefore scale to many predictors. This is the default importance measure
+of \code{\link[=kda_regression]{kda_regression()}} for models with more than 15 predictors.
+}
+\details{
+The predictors are transformed into a set of uncorrelated variables that
+are as close as possible to the original predictors. The outcome is
+regressed on these uncorrelated variables, and their contributions to
+\eqn{R^2} are allocated back to the original predictors according to how
+strongly each predictor is related to them. The raw relative weights sum to
+the \eqn{R^2} of the model.
 
-For linear regression models, relative importance is computed from each
-predictor's contribution to model $(R^2)$. For logistic regression models,
-relative importance is computed from each predictor's contribution to
-pseudo-$(R^2)$.
+For a binary outcome, \code{\link[rwa:rwa]{rwa::rwa()}} automatically uses the extension to
+logistic regression (Tonidandel & LeBreton, 2010), which decomposes a
+pseudo-\eqn{R^2}.
+
+For each predictor:
+\itemize{
+\item \code{Importance_Raw}: the raw relative weight (share of \eqn{R^2}).
+\item \code{Importance_Ratio}: the raw relative weight divided by the sum of all
+raw relative weights, i.e. the importances sum to 1.
+\item \code{Importance_Percent}: \code{Importance_Ratio * 100}.
+\item \code{Importance_Rank}: the rank of the predictor (1 = most important).
+}
+
+Only the variables of the model are used (from the model frame, i.e.
+complete cases). No bootstrap confidence intervals are computed.
+}
+\examples{
+m <- lm(F600 ~ ., data = bkw_processed)
+
+imp <- kda_importance_jrw(m)
+imp$out
+
+# Compare with dominance analysis (on fewer predictors, as it is slower)
+m_small <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+kda_importance_jrw(m_small)$out[, c("predictor", "Importance_Raw")]
+kda_importance_domir(m_small)$out[, c("predictor", "Importance_Raw")]
+}
+\references{
+Johnson, J. W. (2000). A heuristic method for estimating the relative
+weight of predictor variables in multiple regression. \emph{Multivariate
+Behavioral Research, 35}(1), 1-19. \doi{10.1207/S15327906MBR3501_1}
+
+Tonidandel, S. and LeBreton, J. M. (2010). Determining the relative
+importance of predictors in logistic regression: An extension of relative
+weight analysis. \emph{Organizational Research Methods, 13}(4), 767-781.
+\doi{10.1177/1094428109341993}
 }
 \seealso{
-\code{\link[=kda_importance_domir]{kda_importance_domir()}}, \code{\link[rwa:rwa]{rwa::rwa()}}
+\code{\link[rwa:rwa]{rwa::rwa()}}
+
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
 }
+\concept{key driver analysis}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_regression_with_imputation}
 \alias{kda_regression_with_imputation}
-\title{Conduct KDA with imputation of missing values}
+\title{Key Driver Analysis with multiple imputation of missing values}
 \usage{
 kda_regression_with_imputation(
   data,
@@ -17,27 +17,156 @@ kda_regression_with_imputation(
 )
 }
 \arguments{
-\item{data}{A data frame with missing data containing the outcome and predictors. Optional if model is provided.}
+\item{data}{A data frame with missing values, containing the outcome and
+the predictors, all haven-labelled. Required; all of its columns are
+used for the imputation.}
 
-\item{outcome}{A single string naming the outcome variable. Optional if model is provided.}
+\item{outcome}{A single string: the name of the outcome variable.
+Required unless \code{model} is supplied.}
 
-\item{predictors}{A character vector of predictor variable names. Optional if model is provided.}
+\item{predictors}{A character vector with the names of the predictors.
+Required unless \code{model} is supplied.}
 
-\item{model}{A fitted regression model object. Optional if data, outcome, and predictors are provided.}
+\item{model}{A fitted regression model whose formula is used instead of
+\code{outcome} and \code{predictors}. Only the formula is used: the model is
+refitted on each imputed dataset (as \code{lm()} or logistic \code{glm()},
+depending on the outcome).}
 
-\item{imputation_args}{A list of arguments passed to the mice function for imputation. Defaults to \code{list(m = 100, method = "pmm", seed = 123, printFlag = FALSE)}, which translates to 100 imputations with the predictive mean matching method and a seed of 123 for reproducibility. See \code{\link[mice:mice]{mice::mice()}} for details.}
+\item{imputation_args}{A list of arguments passed to \code{\link[mice:mice]{mice::mice()}}.
+Defaults to \code{list(m = 100, method = "pmm", seed = 123, printFlag = FALSE)}: 100 imputations with predictive mean matching, a seed of 123
+for reproducibility, and no printed iteration history. A supplied list
+replaces the default list as a whole, so include \code{m} and \code{seed}.}
 
-\item{importance_method}{A string specifying the method for calculating variable importance. Options are 'auto', 'domir', 'jrw', or 'sumOfCoefficients'. Defaults to 'auto'.}
+\item{importance_method}{The importance measure: one of \code{"auto"}
+(default), \code{"domir"}, \code{"jrw"} or \code{"sumOfCoefficients"} (see
+\code{\link[=kda_regression]{kda_regression()}}).}
 
-\item{show_progress}{A logical indicating whether to show progress during the application of the different kda functions to the imputed datasets. Defaults to TRUE.}
+\item{show_progress}{Logical. Whether to show progress bars while the
+importance, performance and IPMA are computed on the imputed datasets.
+Defaults to \code{TRUE}.}
 
-\item{imputation_aggregation_function}{A string specifying the function to aggregate imputed values. Defaults to 'median' but could also be set to 'mean'.}
+\item{imputation_aggregation_function}{A single string: the name of the
+function used to aggregate the results across the imputed datasets,
+\code{"median"} (default) or \code{"mean"}.}
 
-\item{display_imputation_info}{A logical indicating whether to display information about the imputation parameters in the subtitle of plots. Defaults to TRUE.}
+\item{display_imputation_info}{Logical. Whether to add the number of rows
+with missing values, the number of imputations and the aggregation
+function to the subtitles of the plots. Defaults to \code{TRUE}.}
 }
 \value{
-A list containing model results, importance measures, performance metrics, IPMA analysis, and associated plots. Errors if neither model nor all of data, outcome, and predictors are provided.
+A list with the elements:
+\itemize{
+\item \code{imputation_objects}: list with
+\itemize{
+\item \code{missings_pattern}: a function without arguments that plots the
+missing data pattern of \code{data} (\code{\link[mice:md.pattern]{mice::md.pattern()}}).
+\item \code{imp}: the \code{mids} object of \code{\link[mice:mice]{mice::mice()}}.
+\item \code{cpl}: tibble with all completed datasets in long format (with the
+columns \code{.imp} and \code{.id}), labelled.
+\item \code{res_grid}: tibble with one row per imputed dataset (\code{.imp}) and
+list columns with the completed \code{data}, the fitted \code{model}, and the
+importance (\code{imp_obj}), performance (\code{perf_obj}) and IPMA
+(\code{ipma_obj}) objects.
+}
+\item \code{importance}: list with \code{out}, the aggregated importance per
+predictor (attribute \code{importance_type} as in the importance object),
+and \code{data_long}, the importance of each predictor in each imputed
+dataset.
+\item \code{performance}: list with \code{out}, the aggregated performance per
+predictor, and \code{data_long}, the performance of each predictor in each
+imputed dataset.
+\item \code{ipma}: list with \code{out}, the aggregated importance and performance
+with the \code{recommendation}, \code{data_long}, and \code{means}, the mean
+importance and performance ratios that define the quadrants (as in
+\code{\link[=kda_ipma]{kda_ipma()}}).
+\item \code{plots}: list with
+\itemize{
+\item \code{diagnostics_importance}, \code{diagnostics_performance}: ggplot2
+objects with the distribution of the importance and performance
+ratios across the imputed datasets.
+\item \code{importance_barPlot}, \code{performance_barPlot}, \code{ipma_scatterPlot}:
+lists with the plot data \code{d} and the ggplot2 object \code{p} (see
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}}, \code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}} and
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}).
+}
+}
 }
 \description{
-Conduct KDA with imputation of missing values
+Runs a Key Driver Analysis like \code{\link[=kda_regression]{kda_regression()}} on data with missing
+values. Instead of excluding respondents with missing values, the missing
+values are imputed several times with multiple imputation by chained
+equations (\code{\link[mice:mice]{mice::mice()}}, van Buuren & Groothuis-Oudshoorn, 2011), the
+KDA is run on each imputed dataset, and the importance, performance and
+IPMA results are aggregated across the imputed datasets.
 }
+\details{
+The analysis consists of the following steps:
+\enumerate{
+\item \strong{Imputation.} The labels are removed (mice does not handle them),
+\code{data} is imputed \code{m} times with \code{\link[mice:mice]{mice::mice()}} (by default 100 times
+with predictive mean matching, which only imputes values observed in
+the data), and the labels are restored on the completed datasets.
+\emph{All} columns of \code{data} are imputed and used to predict the missing
+values, so \code{data} should only contain the outcome, the predictors and
+optionally further variables that help to predict the missing values.
+\item \strong{KDA per imputed dataset.} On each completed dataset, the model is
+fitted (\code{lm()}, or \code{glm(family = binomial())} if the outcome has
+exactly two distinct values), and the importance
+(\code{importance_method}, as in \code{\link[=kda_regression]{kda_regression()}}), the performance
+(\code{\link[=kda_performance]{kda_performance()}}) and the IPMA (\code{\link[=kda_ipma]{kda_ipma()}}) are computed.
+\item \strong{Aggregation.} For each predictor, the \verb{Importance_*} and
+\verb{Performance_*} columns are aggregated across the imputed datasets
+with \code{imputation_aggregation_function} (by default the median, which
+is robust to single extreme imputations). The quadrants of the IPMA are
+then determined from the aggregated importance and performance ratios.
+\item \strong{Plots.} The importance and performance bar plots and the IPMA
+scatter plot are created from the aggregated results. Labels, the
+number of respondents and the \eqn{R^2} in the subtitles are taken from
+the model fitted on the first imputed dataset. Two diagnostic plots
+show the distribution of the importance and performance ratios of each
+predictor across the imputed datasets: wide distributions indicate
+that the results depend on the imputation.
+}
+
+Note that the aggregated ranks (\code{Importance_Rank}, \code{Performance_Rank})
+are aggregated like the other columns and may therefore not be whole
+numbers. All columns of \code{data} must be haven-labelled.
+}
+\examples{
+d <- bkw_missings[, c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5")]
+
+# 5 imputations to keep the example fast; use more (e.g. the default 100)
+# in practice
+kda_imp <- kda_regression_with_imputation(
+  d,
+  outcome = "F600",
+  predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5"),
+  imputation_args = list(m = 5, method = "pmm", seed = 123, printFlag = FALSE),
+  show_progress = FALSE
+)
+kda_imp$plots$ipma_scatterPlot$p
+kda_imp$plots$diagnostics_importance
+kda_imp$ipma$out
+}
+\references{
+van Buuren, S. and Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+imputation by chained equations in R. \emph{Journal of Statistical Software,
+45}(3), 1-67. \doi{10.18637/jss.v045.i03}
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

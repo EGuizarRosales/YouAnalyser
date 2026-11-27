@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_regression}
 \alias{kda_regression}
-\title{Conduct KDA regression analysis}
+\title{Key Driver Analysis (KDA)}
 \usage{
 kda_regression(
   data = NULL,
@@ -17,27 +17,163 @@ kda_regression(
 )
 }
 \arguments{
-\item{data}{A data frame containing the outcome and predictors. Optional if \code{model} is provided.}
+\item{data}{A data frame with the outcome and the predictors, all
+haven-labelled. Required unless \code{model} is supplied.}
 
-\item{outcome}{A single string naming the outcome variable. Optional if \code{model} is provided.}
+\item{outcome}{A single string: the name of the outcome variable.
+Required unless \code{model} is supplied.}
 
-\item{predictors}{A character vector of predictor variable names. Optional if \code{model} is provided.}
+\item{predictors}{A character vector with the names of the predictors.
+Required unless \code{model} is supplied.}
 
-\item{model}{A fitted regression model object. Optional if \code{data}, \code{outcome}, and \code{predictors} are provided.}
+\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model, fitted on haven-labelled data. If
+supplied, \code{data}, \code{outcome} and \code{predictors} are ignored for the model
+(but \code{data} is still checked for labels if supplied).}
 
-\item{diagnostics}{A logical indicating whether to compute model diagnostics. Defaults to \code{FALSE}. If \code{TRUE}, see \href{https://easystats.github.io/performance/articles/check_model.html#linear-models-are-all-assumptions-for-linear-models-met}{here} for interpretation and possible solutions.}
+\item{diagnostics}{Logical. Whether to compute the model diagnostics
+(correlation matrix and \code{\link[performance:check_model]{performance::check_model()}}). Defaults to
+\code{FALSE}. See the
+\href{https://easystats.github.io/performance/articles/check_model.html}{performance documentation}
+for the interpretation of the checks and possible solutions.}
 
-\item{importance_method}{One of \code{"auto"}, \code{"domir"}, \code{"jrw"}, or \code{"sumOfCoefficients"}. Defaults to \code{"auto"}.}
+\item{importance_method}{The importance measure: one of \code{"auto"}
+(default), \code{"domir"}, \code{"jrw"} or \code{"sumOfCoefficients"} (see "Details").}
 
-\item{importance_barPlot_args}{Optional. A list of additional arguments passed to the importance bar plot function. See \code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}} for details..}
+\item{importance_barPlot_args}{A list of further arguments passed to
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}}, e.g. \code{list(color = "black")}.}
 
-\item{performance_barPlot_args}{Optional. A list of additional arguments passed to the performance bar plot function. See \code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}} for details..}
+\item{performance_barPlot_args}{A list of further arguments passed to
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}}.}
 
-\item{ipma_scatterPlot_args}{Optional. A list of additional arguments passed to the IPMA scatter plot function. See \code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}} for details..}
+\item{ipma_scatterPlot_args}{A list of further arguments passed to
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}, e.g. \code{list(show_labels = FALSE)}.}
 }
 \value{
-A list containing model results, importance measures, performance metrics, IPMA analysis, and associated plots. Errors if neither \code{model} nor all of \code{data}, \code{outcome}, and \code{predictors} are provided.
+A list with the elements:
+\itemize{
+\item \code{model}: list with the fitted \code{model} and its \code{parameters} (the
+parameters table of \code{\link[parameters:model_parameters]{parameters::model_parameters()}} with the
+variable label of each predictor in \code{Label}).
+\item \code{importance}: the importance object (see \code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}} or \code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}}).
+\item \code{performance}: the performance object (see \code{\link[=kda_performance]{kda_performance()}}).
+\item \code{ipma}: the IPMA object (see \code{\link[=kda_ipma]{kda_ipma()}}).
+\item \code{plots}: list of the plots, each a list with the plot data \code{d} and
+the ggplot2 object \code{p}:
+\itemize{
+\item \code{diagnostics_correlation}: correlation matrix (\code{\link[=eda_correlation]{eda_correlation()}};
+\code{NULL} unless \code{diagnostics = TRUE}).
+\item \code{diagnostics_model}: the output of \code{\link[performance:check_model]{performance::check_model()}},
+which can be plotted with \code{plot()} (\code{NULL} unless
+\code{diagnostics = TRUE}).
+\item \code{model_forestPlot}: forest plot of the coefficients
+(\code{\link[=kda_forestPlot]{kda_forestPlot()}}).
+\item \code{importance_barPlot}: bar plot of the importance
+(\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}}).
+\item \code{performance_barPlot}: bar plot of the performance
+(\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}}).
+\item \code{ipma_scatterPlot}: IPMA scatter plot (\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}),
+the main output.
+}
+}
 }
 \description{
-A short description...
+Runs a complete Key Driver Analysis: fits a regression model of the
+outcome on the predictors (drivers), computes the importance and the
+performance of each predictor, combines them into an
+Importance-Performance Matrix Analysis (IPMA) and creates all plots. This
+is the main function of the KDA module; the steps are also available as
+separate functions (see "Details").
 }
+\details{
+The analysis consists of the following steps:
+\enumerate{
+\item \strong{Model.} If \code{data}, \code{outcome} and \code{predictors} are supplied, a linear
+regression model (\code{lm()}) is fitted, or a logistic regression model
+(\code{glm(family = binomial())}) if the outcome has exactly two distinct
+values (which must then be coded 0 and 1). Alternatively, an already
+fitted model can be supplied with \code{model}. The coefficients are shown
+in a forest plot (\code{\link[=kda_forestPlot]{kda_forestPlot()}}).
+\item \strong{Diagnostics} (optional, \code{diagnostics = TRUE}). The correlations
+between all variables of the model (\code{\link[=eda_correlation]{eda_correlation()}}) and the
+checks of the model assumptions (\code{\link[performance:check_model]{performance::check_model()}}).
+\item \strong{Importance} of each predictor, with the method chosen by
+\code{importance_method}:
+\itemize{
+\item \code{"auto"} (default): dominance analysis for models with up to 15
+predictors, Johnson's relative weights for more predictors.
+\item \code{"domir"}: dominance analysis (\code{\link[=kda_importance_domir]{kda_importance_domir()}}), the most
+accurate decomposition of \eqn{R^2}, but slow for many predictors.
+\item \code{"jrw"}: Johnson's relative weights (\code{\link[=kda_importance_jrw]{kda_importance_jrw()}}), a fast
+approximation of dominance analysis.
+\item \code{"sumOfCoefficients"}: absolute standardized coefficients
+(\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}}); does not account for
+correlated predictors.
+}
+\item \strong{Performance} of each predictor: its mean rescaled to the range of
+its value labels (\code{\link[=kda_performance]{kda_performance()}}).
+\item \strong{IPMA}: each predictor is assigned to a quadrant by comparing its
+importance and performance with the mean importance and performance
+(\code{\link[=kda_ipma]{kda_ipma()}}, \code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}).
+}
+
+All variables of the model must be haven-labelled with a variable label
+and value labels (e.g. read with \code{\link[haven:read_sav]{haven::read_sav()}}), as the labels are
+used in the plots and the value labels define the range of the scales.
+If \code{data} is supplied, \emph{all} of its columns must be haven-labelled, so
+select the outcome and predictors first. Missing values are excluded
+listwise by \code{lm()}/\code{glm()}; use \code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} to
+impute them instead.
+
+For a guided workflow including the export to PowerPoint, see
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}} and \code{vignette("kda", package = "YouAnalyser")}.
+}
+\examples{
+kda <- kda_regression(
+  bkw_processed,
+  outcome = "F600",
+  predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
+)
+kda$plots$ipma_scatterPlot$p
+kda$ipma$out
+
+# All 14 predictors with Johnson's relative weights and model diagnostics
+kda_all <- kda_regression(
+  bkw_processed,
+  outcome = "F600",
+  predictors = paste0("F800_", 1:14),
+  importance_method = "jrw",
+  diagnostics = TRUE,
+  ipma_scatterPlot_args = list(show_labels = FALSE)
+)
+kda_all$plots$importance_barPlot$p
+
+# Binary outcome (logistic regression)
+kda_bin <- kda_regression(
+  bkw_bin_outcome,
+  outcome = "F600",
+  predictors = c("F800_1", "F800_2", "F800_3")
+)
+kda_bin$plots$model_forestPlot$p
+
+# Supply a fitted model
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3, data = bkw_processed)
+kda_regression(model = m)$importance$out
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

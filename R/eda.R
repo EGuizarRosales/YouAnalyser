@@ -14,7 +14,12 @@
 #' @export
 #' @examplesIf requireNamespace("haven", quietly = TRUE)
 #' # Inspect a subset of variables in the data
-#' eda_summary(data = bkw_missings, variables = c("F600", "F800_1", "F800_2"), console_output = TRUE, browser_output = FALSE)
+#' eda_summary(
+#'   data = bkw_missings,
+#'   variables = c("F600", "F800_1", "F800_2"),
+#'   console_output = TRUE,
+#'   browser_output = FALSE
+#' )
 eda_summary <- function(
   data,
   variables = NULL,
@@ -76,7 +81,10 @@ eda_summary <- function(
 #' # Compute and visualize correlations for all variables in the data
 #' eda_correlation(bkw_processed)
 #' # Compute and visualize correlations for a subset of variables
-#' eda_correlation(bkw_processed, variables = c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5"))
+#' eda_correlation(
+#'   bkw_processed,
+#'   variables = c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
+#' )
 #' # Use e.g. `correlation_type = "tetrachoric"` if variables are binary
 #' eda_correlation(bkw_bin, correlation_type = "tetrachoric")
 eda_correlation <- function(

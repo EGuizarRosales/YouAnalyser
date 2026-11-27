@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_importance_domir}
 \alias{kda_importance_domir}
-\title{Perform KDA dominance analysis}
+\title{Predictor importance with dominance analysis}
 \usage{
 kda_importance_domir(
   model,
@@ -12,19 +12,113 @@ kda_importance_domir(
 )
 }
 \arguments{
-\item{model}{A fitted model object.}
+\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model.}
 
-\item{domir_args}{Optional. A list of arguments to pass to \code{\link[domir:domin]{domir::domin()}}.}
+\item{domir_args}{A list of further arguments passed to \code{\link[domir:domin]{domir::domin()}},
+e.g. \code{sets} (predictors that enter the submodels together) or \code{all}
+(predictors included in every submodel). A supplied list replaces the
+default list as a whole; arguments not supplied take the defaults of
+\code{\link[domir:domin]{domir::domin()}}. The default computes the general and conditional, but
+not the complete dominance statistics.}
 
-\item{verbose}{Logical. Whether to print messages to the console. Defaults to \code{FALSE}.}
+\item{verbose}{Logical. Whether to print the number of submodels before
+and a message after the dominance analysis. Defaults to \code{FALSE}.}
 }
 \value{
-A list containing:
+A list with the elements:
 \itemize{
-\item \code{out}: A tibble with predictor importance metrics (raw, ratio, percent, and rank).
-\item \code{da}: The raw dominance analysis object from \code{\link[domir:domin]{domir::domin()}}.
+\item \code{out}: tibble with one row per predictor and the columns \code{predictor},
+\code{Importance_Raw}, \code{Importance_Ratio}, \code{Importance_Percent} and
+\code{Importance_Rank} (see "Details"). The attribute \code{importance_type} is
+\code{"R²"}.
+\item \code{da}: the dominance analysis object returned by \code{\link[domir:domin]{domir::domin()}},
+including e.g. the conditional dominance statistics
+(\code{da$Conditional_Dominance}).
 }
 }
 \description{
-A short description...
+Computes the importance of each predictor with dominance analysis
+(Budescu, 1993; Azen & Budescu, 2003), using \code{\link[domir:domin]{domir::domin()}}. The
+explained variance (\eqn{R^2}) of the model is decomposed into the
+contributions of the individual predictors, taking the correlations
+between the predictors into account. This is the default importance
+measure of \code{\link[=kda_regression]{kda_regression()}} for models with up to 15 predictors.
 }
+\details{
+Dominance analysis fits the model for every subset of the predictors
+(\eqn{2^p - 1} submodels for \eqn{p} predictors) and records how much each
+predictor increases the \eqn{R^2} when it is added to each subset of the
+other predictors. The \emph{general dominance} of a predictor is its average
+increase in \eqn{R^2}, first averaged within each subset size and then
+across subset sizes. The general dominance statistics of all predictors
+sum to the \eqn{R^2} of the full model, so they can be read as the share
+of the explained variance attributable to each predictor.
+
+For linear regression models, the fit statistic is \eqn{R^2}; for
+logistic regression models, it is Tjur's \eqn{R^2} (Tjur, 2009), both
+computed with \code{\link[performance:r2]{performance::r2()}}.
+
+For each predictor:
+\itemize{
+\item \code{Importance_Raw}: the general dominance statistic (increase in
+\eqn{R^2}).
+\item \code{Importance_Ratio}: the general dominance divided by the \eqn{R^2} of
+the full model, i.e. the importances sum to 1.
+\item \code{Importance_Percent}: \code{Importance_Ratio * 100}.
+\item \code{Importance_Rank}: the rank of the predictor (1 = most important).
+}
+
+The number of submodels doubles with each additional predictor, so the
+computation becomes slow with more than about 15 predictors (32,767
+submodels), especially for logistic regression models. In this case, use
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}}, which approximates the general dominance
+statistics.
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+imp <- kda_importance_domir(m, verbose = TRUE)
+imp$out
+
+# The general dominance statistics sum to the R2 of the model
+sum(imp$out$Importance_Raw)
+
+# Logistic regression (binary outcome): decomposition of Tjur's R2
+m_bin <- glm(
+  F600 ~ F800_1 + F800_2 + F800_3,
+  data = bkw_bin_outcome,
+  family = binomial()
+)
+kda_importance_domir(m_bin)$out
+}
+\references{
+Azen, R. and Budescu, D. V. (2003). The dominance analysis approach for
+comparing predictors in multiple regression. \emph{Psychological Methods,
+8}(2), 129-148. \doi{10.1037/1082-989X.8.2.129}
+
+Budescu, D. V. (1993). Dominance analysis: A new approach to the problem
+of relative importance of predictors in multiple regression.
+\emph{Psychological Bulletin, 114}(3), 542-551.
+\doi{10.1037/0033-2909.114.3.542}
+
+Tjur, T. (2009). Coefficients of determination in logistic regression
+models - A new proposal: The coefficient of discrimination. \emph{The American
+Statistician, 63}(4), 366-372. \doi{10.1198/tast.2009.08210}
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

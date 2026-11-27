@@ -2,18 +2,64 @@
 % Please edit documentation in R/kda.R
 \name{kda_save_data_for_chart}
 \alias{kda_save_data_for_chart}
-\title{Save KDA data for chart in Excel template}
+\title{Save the IPMA data into the KDA Excel chart template}
 \usage{
 kda_save_data_for_chart(ipma_scatterPlot_data, file_path)
 }
 \arguments{
-\item{ipma_scatterPlot_data}{The data frame containing the data used for the IPMA scatter plot. This should be the output of the \code{ipma_scatterPlot} element in the list returned by \code{kda_regression()}.}
+\item{ipma_scatterPlot_data}{A data frame with the data of the IPMA scatter
+plot, i.e. the element \code{d} of the output of \code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}
+(\code{kda_regression(...)$plots$ipma_scatterPlot$d}). It must contain the
+columns \code{predictor_nr}, \code{label}, \code{Importance_Ratio} and
+\code{Performance_Ratio}.}
 
-\item{file_path}{A single string specifying the file path where the Excel file will be saved.}
+\item{file_path}{A single string: the path of the Excel file (\code{.xlsx}) to
+create. The directory is created if it does not exist.}
 }
 \value{
-NULL, invisibly. The data is saved to an Excel file at the specified path, using a predefined template. If the directory does not exist, it is created.
+\code{NULL}, invisibly. Called for its side effect of writing the Excel
+file.
 }
 \description{
-Save KDA data for chart in Excel template
+Writes the data of the IPMA scatter plot into a copy of the Excel template
+that belongs to the KDA PowerPoint template (see
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}}). The data can then be copied from the Excel
+file into the chart of the PowerPoint template ("Edit Data" > "Edit Data in
+Excel"), so that the IPMA plot is charted natively in PowerPoint.
 }
+\details{
+The columns \code{predictor_nr}, \code{label}, \code{Importance_Ratio} and
+\code{Performance_Ratio} are written into \code{Sheet1} of the template, starting in
+row 5 (without column names). The template is shipped with the package
+(\code{ya_example("kda_template.xlsx")}). An existing file at \code{file_path} is
+overwritten.
+}
+\examples{
+kda <- kda_regression(
+  bkw_processed,
+  outcome = "F600",
+  predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
+)
+
+file_xlsx <- file.path(tempdir(), "kda_report", "ipma_data.xlsx")
+kda_save_data_for_chart(kda$plots$ipma_scatterPlot$d, file_xlsx)
+
+unlink(file.path(tempdir(), "kda_report"), recursive = TRUE)
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}}
+}
+\concept{key driver analysis}

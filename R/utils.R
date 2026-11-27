@@ -205,7 +205,7 @@ ya_save_plot <- function(
   }
 
   # Save the plot
-  jpeg(
+  grDevices::jpeg(
     filename = file_path,
     width = width,
     height = height,
@@ -213,7 +213,7 @@ ya_save_plot <- function(
     res = resolution
   )
   plot(plot)
-  invisible(dev.off())
+  invisible(grDevices::dev.off())
 
   if (verbose) {
     cli::cli_inform(

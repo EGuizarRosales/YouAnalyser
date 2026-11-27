@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_interactive_workflow}
 \alias{kda_interactive_workflow}
-\title{Conduct an interactive KDA workflow in the console}
+\title{Interactive KDA workflow in the console}
 \usage{
 kda_interactive_workflow(
   path_to_data,
@@ -13,20 +13,94 @@ kda_interactive_workflow(
 )
 }
 \arguments{
-\item{path_to_data}{A string specifying the file path to the SPSS data file (a .sav file). The data will be copied to the project folder and read from there.}
+\item{path_to_data}{A single string: the path to the SPSS data file
+(\code{.sav}). The file is copied into the project folder and read from
+there.}
 
-\item{outcome}{A string specifying the outcome variable for the KDA.}
+\item{outcome}{A single string: the name of the outcome variable.}
 
-\item{predictors}{A character vector specifying the predictor variables for the KDA.}
+\item{predictors}{A character vector with the names of the predictors.}
 
-\item{preparePPTX}{A logical value indicating whether to prepare a PowerPoint presentation with the results. Defaults to \code{FALSE}.}
+\item{preparePPTX}{Logical. Whether to prepare the PowerPoint report (step
+5). Defaults to \code{FALSE}.}
 
-\item{importance_method}{One of \code{"auto"}, \code{"domir"}, \code{"jrw"}, or \code{"sumOfCoefficients"}. Defaults to \code{"auto"}. This argument is passed to the KDA function to specify the method for calculating variable importance.}
+\item{importance_method}{The importance measure: one of \code{"auto"}
+(default), \code{"domir"}, \code{"jrw"} or \code{"sumOfCoefficients"} (see "Details").}
 }
 \value{
-NULL (invisible) after guiding the user through the workflow and saving the results. The function will open the EDA summary in the browser and display the correlation matrix as a plot. After confirmation, it will run the KDA and save all generated plots to the project folder.
+\code{NULL}, invisibly. Called for its side effects: the messages and
+checks in the console and the files saved to the project folder.
 }
 \description{
-This function guides the user through an interactive Key Driver Analysis (KDA) workflow in the console, including exploratory data analysis (EDA), and KDA execution.
-Note that the function expects to be called within a project set up using \code{ya_setup_folder_structure()} with \code{template = "kda"}.
+Guides the user through a complete Key Driver Analysis in the console:
+data import, exploratory data analysis (EDA) with checks of the data,
+\code{\link[=kda_regression]{kda_regression()}}, checks of the results, export of all plots and,
+optionally, the preparation of the PowerPoint report. The function is
+meant to be run from the template script of a KDA project created with
+\code{ya_setup_folder_structure(template = "kda")}, with the working directory
+set to the project folder.
 }
+\details{
+The workflow consists of the following steps:
+\enumerate{
+\item \strong{Import.} The SPSS file is copied to \verb{./01_input/data/raw/} and read
+with \code{\link[haven:read_sav]{haven::read_sav()}} (user-defined missing values become \code{NA}).
+Only \code{outcome} and \code{predictors} are kept.
+\item \strong{EDA.} \code{\link[=eda_summary]{eda_summary()}} opens a summary of the data in the browser and
+\code{\link[=eda_correlation]{eda_correlation()}} shows the correlation matrix as an image. The
+workflow stops with an error if a variable has missing values or a
+predictor correlates negatively with the outcome. You are then asked
+to confirm that the data is fine (no unexpected values such as \code{99},
+all predictors positively correlated with the outcome).
+\item \strong{KDA.} \code{\link[=kda_regression]{kda_regression()}} is run with \code{diagnostics = TRUE}. The
+\eqn{R^2} of the model is reported with a rating (low < 0.2, moderate
+< 0.4, high), and significant negative coefficients are flagged.
+\item \strong{Export.} All plots of \code{\link[=kda_regression]{kda_regression()}} are saved as JPEG files
+(30 x 20 cm) to \verb{./03_output/plots/}, and the IPMA plot is printed.
+\item \strong{PowerPoint} (optional, \code{preparePPTX = TRUE}). You are asked for a
+file name; the IPMA data is written to \verb{./03_output/data/<name>.xlsx}
+(\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}) and the PowerPoint template is copied to
+\verb{./03_output/reports/<name>.pptx} (\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}}).
+}
+
+The function requires an interactive session (\code{\link[utils:menu]{utils::menu()}} and
+\code{\link[=readline]{readline()}}).
+}
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Set up a KDA project in a temporary folder
+ya_setup_folder_structure("my_kda", base_path = tempdir(), template = "kda")
+project <- file.path(tempdir(), "my_kda")
+
+# Write example data as SPSS file
+path_sav <- file.path(tempdir(), "bkw.sav")
+haven::write_sav(bkw_processed, path_sav)
+
+# Run the workflow from the project folder
+old_wd <- setwd(project)
+kda_interactive_workflow(
+  path_to_data = path_sav,
+  outcome = "F600",
+  predictors = c("F800_1", "F800_2", "F800_3", "F800_4", "F800_5"),
+  preparePPTX = TRUE
+)
+setwd(old_wd)
+\dontshow{\}) # examplesIf}
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_performance_barPlot}
 \alias{kda_performance_barPlot}
-\title{Create a KDA performance bar plot}
+\title{Bar plot of the predictor performance}
 \usage{
 kda_performance_barPlot(
   model,
@@ -12,17 +12,62 @@ kda_performance_barPlot(
 )
 }
 \arguments{
-\item{model}{A model object.}
+\item{model}{The fitted regression model the performance was computed for.
+Used for the variable labels, the outcome and the number of
+respondents.}
 
-\item{performance_obj}{A performance object, i.e., the output from \code{\link[=kda_performance]{kda_performance()}}.}
+\item{performance_obj}{A performance object, i.e. the output of
+\code{\link[=kda_performance]{kda_performance()}}.}
 
-\item{color}{Optional. A single string specifying the bar color.}
+\item{color}{A single string: the color of the bars. Defaults to YouGov
+red (\code{yougov_colors[["Red 1"]]}).}
 
-\item{label_size}{Optional. A numeric value specifying the size of the labels on the bars. Defaults to 3.}
+\item{label_size}{A single number: the size of the labels on the bars.
+Defaults to 3.}
 }
 \value{
-A list with two elements: \code{d}, a data frame containing the plot data, and \code{p}, a ggplot2 object.
+A list with the elements:
+\itemize{
+\item \code{d}: tibble with the plot data: the element \code{out} of
+\code{performance_obj} with the variable labels of the predictors (\code{label},
+\code{label_withPred}) and the bar labels (\code{label_geomLabel}).
+\item \code{p}: the ggplot2 object.
+}
 }
 \description{
-A short description...
+Plots the performance of each predictor (its mean rescaled to the range of
+the scale, see \code{\link[=kda_performance]{kda_performance()}}) as horizontal bars, sorted by
+performance and labelled with the variable labels of the predictors.
 }
+\details{
+Each bar is labelled with the performance in percent of the maximum
+possible score and the mean on the original scale. The subtitle reports
+the mean performance across all predictors and the number of respondents,
+the caption the variable label of the outcome.
+
+All variables of the model must be haven-labelled with a variable label
+and value labels; otherwise an error is thrown.
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+perf_plot <- kda_performance_barPlot(m, kda_performance(m))
+perf_plot$p
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

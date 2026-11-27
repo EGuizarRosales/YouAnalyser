@@ -1,6 +1,6 @@
 Package: YouAnalyser
 Title: Provide Standardized Analytics Products for YouGov DACH
-Version: 0.9.3
+Version: 0.9.4
 Authors@R: 
     person(
         "Emmanuel", "Guizar Rosales",
@@ -81,5 +81,5 @@ Suggests:
     usethis
 VignetteBuilder: knitr
 Config/Needs/website: rmarkdown
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3

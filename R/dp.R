@@ -43,7 +43,8 @@ dp_copy_codebook_template <- function(file_path) {
 #' # `data` should be a unlabelled data frame
 #' head(bkw_unlabelled, 5)
 #'
-#' # `codebook` should be a data frame with columns "variable", "variable_label", "value", and "value_label" in *long* format
+#' # `codebook` should be a data frame with the columns "variable",
+#' # "variable_label", "value" and "value_label" in *long* format
 #' head(bkw_labels, 3*7)
 #'
 #' # Convert the unlabelled data to a labelled data frame using the codebook
@@ -56,7 +57,7 @@ dp_convert_to_labelled <- function(data, codebook) {
     dplyr::mutate(
       haven_labels = purrr::map(
         haven_labels,
-        \(x) setNames(x$value, x$value_label)
+        \(x) stats::setNames(x$value, x$value_label)
       )
     )
 

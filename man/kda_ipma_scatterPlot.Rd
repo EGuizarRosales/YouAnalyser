@@ -2,7 +2,7 @@
 % Please edit documentation in R/kda.R
 \name{kda_ipma_scatterPlot}
 \alias{kda_ipma_scatterPlot}
-\title{Create an Importance-Performance Matrix Analysis scatter plot}
+\title{IPMA scatter plot}
 \usage{
 kda_ipma_scatterPlot(
   model,
@@ -15,35 +15,78 @@ kda_ipma_scatterPlot(
 )
 }
 \arguments{
-\item{model}{A fitted model object.}
+\item{model}{The fitted regression model the IPMA was computed for. Used
+for the variable labels, the outcome, the \eqn{R^2} and the number of
+respondents.}
 
-\item{ipma_obj}{An IPMA results object, i.e., the output from \code{\link[=kda_ipma]{kda_ipma()}}.}
+\item{ipma_obj}{An IPMA object, i.e. the output of \code{\link[=kda_ipma]{kda_ipma()}}.}
 
-\item{show_labels}{Optional. A logical indicating whether to display predictor labels on the plot. Defaults to \code{TRUE}.}
+\item{show_labels}{Logical. Whether to label the points with the variable
+labels of the predictors. Defaults to \code{TRUE}.}
 
-\item{quadrant_colors}{Optional. A named character vector of colors for the four quadrants. Defaults to a set of predefined colors.}
+\item{quadrant_colors}{A named character vector with the colors of the
+four quadrants; the names must be the recommendations
+(\code{"Concentrate here"}, \code{"Keep up the good work"}, \code{"Possible overkill"}
+and \code{"Low priority"}). Defaults to YouGov red, purple, teal and blue.}
 
-\item{geom_point_size}{Optional. A numeric value specifying the size of the points on the scatter plot. Defaults to 8.}
+\item{geom_point_size}{A single number: the size of the points. The
+numbers in the points are 2 smaller. Defaults to 6.}
 }
 \value{
-A list containing:
+A list with the elements:
 \itemize{
-\item \code{d}: A data frame with the plot data
-\item \code{p}: A ggplot2 plot object
+\item \code{d}: tibble with the plot data: \code{predictor_nr} (the number shown in
+the point), \code{predictor}, \code{label} (variable label), \code{recommendation}
+and the \verb{Importance_*} and \verb{Performance_*} columns.
+\item \code{p}: the ggplot2 object.
 }
 }
 \description{
-A short description...
+Plots the Importance-Performance Matrix Analysis (\code{\link[=kda_ipma]{kda_ipma()}}): each
+predictor is a point with its importance on the x-axis and its
+performance on the y-axis, colored by its quadrant (recommendation). This
+is the main output of a KDA.
+}
+\details{
+The grey lines mark the mean importance and the mean performance, which
+define the four quadrants (see \code{\link[=kda_ipma]{kda_ipma()}}). The points are numbered in
+the order of the predictors in the model and, with \code{show_labels = TRUE},
+labelled with the variable labels of the predictors. The subtitle reports
+the mean importance, the mean performance, the \eqn{R^2} of the model
+(Tjur's \eqn{R^2} for logistic regression models) and the number of
+respondents, the caption the variable label of the outcome.
+
+All variables of the model must be haven-labelled with a variable label
+and value labels; otherwise an error is thrown.
+
+The element \code{d} of the output can be written into the KDA Excel chart
+template with \code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}.
 }
 \examples{
-# Fit a model
 m <- lm(F600 ~ ., data = bkw_processed)
-# Fit importance and performance objects
-importance_obj <- kda_importance_jrw(m)
-performance_obj <- kda_performance(m)
-ipma_obj <- kda_ipma(importance_obj, performance_obj)
-# Create IPMA scatter plot
-ipma_plot <- kda_ipma_scatterPlot(m, ipma_obj)
-# Access IPMA plot
-print(ipma_plot$p)
+
+ipma <- kda_ipma(kda_importance_jrw(m), kda_performance(m))
+ipma_plot <- kda_ipma_scatterPlot(m, ipma)
+ipma_plot$p
+ipma_plot$d
+
+# Without labels, with smaller points
+kda_ipma_scatterPlot(m, ipma, show_labels = FALSE, geom_point_size = 5)$p
 }
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

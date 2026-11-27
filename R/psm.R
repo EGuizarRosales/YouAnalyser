@@ -121,7 +121,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggrepel::geom_label_repel(
       data = data.frame(
         x = output_psm$idp,
-        y = approx(
+        y = stats::approx(
           x = output_psm$data_vanwestendorp$price,
           y = output_psm$data_vanwestendorp$ecdf_not_cheap,
           xout = output_psm$idp
@@ -138,7 +138,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggplot2::annotate(
       geom = "point",
       x = output_psm$idp,
-      y = approx(
+      y = stats::approx(
         x = output_psm$data_vanwestendorp$price,
         y = output_psm$data_vanwestendorp$ecdf_not_cheap,
         xout = output_psm$idp
@@ -153,7 +153,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggrepel::geom_label_repel(
       data = data.frame(
         x = output_psm$opp,
-        y = approx(
+        y = stats::approx(
           x = output_psm$data_vanwestendorp$price,
           y = output_psm$data_vanwestendorp$ecdf_toocheap,
           xout = output_psm$opp
@@ -170,7 +170,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggplot2::annotate(
       geom = "point",
       x = output_psm$opp,
-      y = approx(
+      y = stats::approx(
         x = output_psm$data_vanwestendorp$price,
         y = output_psm$data_vanwestendorp$ecdf_toocheap,
         xout = output_psm$opp
@@ -185,7 +185,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggrepel::geom_label_repel(
       data = data.frame(
         x = output_psm$pricerange_lower,
-        y = approx(
+        y = stats::approx(
           x = output_psm$data_vanwestendorp$price,
           y = output_psm$data_vanwestendorp$ecdf_toocheap,
           xout = output_psm$pricerange_lower
@@ -202,7 +202,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggplot2::annotate(
       geom = "point",
       x = output_psm$pricerange_lower,
-      y = approx(
+      y = stats::approx(
         x = output_psm$data_vanwestendorp$price,
         y = output_psm$data_vanwestendorp$ecdf_toocheap,
         xout = output_psm$pricerange_lower
@@ -217,7 +217,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggrepel::geom_label_repel(
       data = data.frame(
         x = output_psm$pricerange_upper,
-        y = approx(
+        y = stats::approx(
           x = output_psm$data_vanwestendorp$price,
           y = output_psm$data_vanwestendorp$ecdf_tooexpensive,
           xout = output_psm$pricerange_upper
@@ -234,7 +234,7 @@ psm_plot <- function(output_psm, xlim = NULL, currency_prefix = "CHF ") {
     ggplot2::annotate(
       geom = "point",
       x = output_psm$pricerange_upper,
-      y = approx(
+      y = stats::approx(
         x = output_psm$data_vanwestendorp$price,
         y = output_psm$data_vanwestendorp$ecdf_tooexpensive,
         xout = output_psm$pricerange_upper

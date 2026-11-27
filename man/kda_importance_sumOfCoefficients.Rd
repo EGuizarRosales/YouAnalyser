@@ -2,19 +2,82 @@
 % Please edit documentation in R/kda.R
 \name{kda_importance_sumOfCoefficients}
 \alias{kda_importance_sumOfCoefficients}
-\title{Calculate feature importance using sum of coefficients}
+\title{Predictor importance from the (standardized) regression coefficients}
 \usage{
 kda_importance_sumOfCoefficients(model, standardize = TRUE)
 }
 \arguments{
-\item{model}{A fitted model object.}
+\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model.}
 
-\item{standardize}{Logical. Whether to standardize the coefficients before calculating importance. Defaults to \code{TRUE}.}
+\item{standardize}{Whether to standardize the coefficients. \code{TRUE}
+(default) refits the model on standardized data, \code{FALSE} uses the
+unstandardized coefficients. A string (e.g. \code{"basic"}) is passed to the
+\code{standardize} argument of \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
 }
 \value{
-A list with two elements: \code{out}, a tibble with predictor names and importance
-metrics (raw, ratio, percent, and rank), and \code{coef}, the model parameters table.
+A list with the elements:
+\itemize{
+\item \code{out}: tibble with one row per predictor and the columns \code{predictor},
+\code{Importance_Raw}, \code{Importance_Ratio}, \code{Importance_Percent} and
+\code{Importance_Rank} (see "Details"). The attribute \code{importance_type} is
+\code{"Sum of Coefficients"}.
+\item \code{coef}: the parameters table of \code{\link[parameters:model_parameters]{parameters::model_parameters()}},
+including the intercept.
+}
 }
 \description{
-A short description...
+Computes the importance of each predictor as the absolute value of its
+(by default standardized) regression coefficient, expressed as a share of
+the sum of all absolute coefficients. This is the simplest and fastest
+importance measure, but, unlike \code{\link[=kda_importance_domir]{kda_importance_domir()}} and
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}}, it does not account for the correlations between
+the predictors.
 }
+\details{
+With \code{standardize = TRUE}, the model is refitted on standardized data
+(\code{parameters::model_parameters(model, standardize = "refit")}), so that the
+coefficients of predictors measured on different scales are comparable.
+For logistic regression models, only the predictors are standardized and
+the coefficients are log-odds.
+
+For each predictor (the intercept is dropped):
+\itemize{
+\item \code{Importance_Raw}: the absolute coefficient \eqn{|b_j|}.
+\item \code{Importance_Ratio}: \eqn{|b_j| / \sum_k |b_k|}, i.e. the importances sum
+to 1.
+\item \code{Importance_Percent}: \code{Importance_Ratio * 100}.
+\item \code{Importance_Rank}: the rank of the predictor (1 = most important).
+}
+
+As the absolute values are used, a negative coefficient counts as
+important as a positive one of the same size. With correlated predictors
+(multicollinearity), coefficients can be unstable or even change their
+sign; prefer \code{\link[=kda_importance_domir]{kda_importance_domir()}} or \code{\link[=kda_importance_jrw]{kda_importance_jrw()}} in this
+case.
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+imp <- kda_importance_sumOfCoefficients(m)
+imp$out
+
+# Unstandardized coefficients
+kda_importance_sumOfCoefficients(m, standardize = FALSE)$out
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_forestPlot]{kda_forestPlot()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

@@ -2,18 +2,80 @@
 % Please edit documentation in R/kda.R
 \name{kda_forestPlot}
 \alias{kda_forestPlot}
-\title{Create a forest plot for model coefficients}
+\title{Forest plot of the regression coefficients}
 \usage{
 kda_forestPlot(model, model_parameters_args = list())
 }
 \arguments{
-\item{model}{A fitted regression model.}
+\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model, fitted on haven-labelled data.}
 
-\item{model_parameters_args}{Optional. A list of additional arguments passed to \code{\link[parameters:model_parameters]{parameters::model_parameters()}}.}
+\item{model_parameters_args}{A list of further arguments passed to
+\code{\link[parameters:model_parameters]{parameters::model_parameters()}}. Defaults to \code{list()}.}
 }
 \value{
-A list with elements \code{d} (a data frame of plot data) and \code{p} (a ggplot2 object).
+A list with the elements:
+\itemize{
+\item \code{d}: tibble with the plot data: the parameters table of
+\code{\link[parameters:model_parameters]{parameters::model_parameters()}} without the intercept, with the
+formatted coefficient (\code{coeff_label}) and the variable labels of the
+predictors (\code{label}, \code{label_withPred}).
+\item \code{p}: the ggplot2 object.
+}
 }
 \description{
-A short description...
+Plots the coefficients of a KDA regression model with their 95\%
+confidence intervals. The predictors are labelled with their variable
+labels and sorted by the size of their coefficient.
 }
+\details{
+Points are colored by the direction of the effect (positive or negative)
+and shown transparent if the coefficient is not significant
+(\eqn{p \geq .05}{p >= .05}). Each coefficient and its confidence interval
+are printed on the right. The dotted line marks no effect (0, or 1 for
+exponentiated coefficients such as odds ratios). The subtitle reports the
+\eqn{R^2} of the model (Tjur's \eqn{R^2} for logistic regression models)
+and the number of respondents, the caption the variable label of the
+outcome.
+
+The coefficients are computed with \code{\link[parameters:model_parameters]{parameters::model_parameters()}}; use
+\code{model_parameters_args} to e.g. show standardized coefficients
+(\code{list(standardize = "refit")}) or odds ratios for logistic regression
+models (\code{list(exponentiate = TRUE)}).
+
+All variables of the model must be haven-labelled with a variable label
+and value labels; otherwise an error is thrown.
+}
+\examples{
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3 + F800_4 + F800_5, data = bkw_processed)
+
+fp <- kda_forestPlot(m)
+fp$p
+
+# Standardized coefficients
+kda_forestPlot(m, model_parameters_args = list(standardize = "refit"))$p
+
+# Odds ratios of a logistic regression model
+m_bin <- glm(
+  F600 ~ F800_1 + F800_2 + F800_3,
+  data = bkw_bin_outcome,
+  family = binomial()
+)
+kda_forestPlot(m_bin, model_parameters_args = list(exponentiate = TRUE))$p
+}
+\seealso{
+Other key driver analysis:
+\code{\link[=kda_copy_pptx_template]{kda_copy_pptx_template()}},
+\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}},
+\code{\link[=kda_importance_domir]{kda_importance_domir()}},
+\code{\link[=kda_importance_jrw]{kda_importance_jrw()}},
+\code{\link[=kda_importance_sumOfCoefficients]{kda_importance_sumOfCoefficients()}},
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}},
+\code{\link[=kda_ipma]{kda_ipma()}},
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}},
+\code{\link[=kda_performance]{kda_performance()}},
+\code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}},
+\code{\link[=kda_regression]{kda_regression()}},
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}
+}
+\concept{key driver analysis}

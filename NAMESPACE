@@ -82,6 +82,7 @@ importFrom(pricesensitivitymeter,
   psm_analysis,
   psm_analysis_weighted
 )
+importFrom(psych,tetrachoric)
 importFrom(rlang,
   "%||%",
   ":=",
