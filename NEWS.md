@@ -35,6 +35,11 @@
   * All plots are now created when the vignette is pre-computed; the manually saved figures (`vignettes/fig/*.jpeg`) were removed. The vignette refers to the correct template path (`02_scripts/kda.R`) and argument name (`importance_barPlot_args`).
 * `kda_interactive_workflow()` now asks for confirmation, asks for the file name and opens the correlation matrix through small internal helper functions, so that the workflow can be run non-interactively in the tests and in the KDA vignette. The behaviour is unchanged. New tests of the workflow (`withr` was added to the suggested packages).
 
+## Exploratory data analysis (EDA)
+
+* Rewrote the EDA vignette (`vignette("eda")`) in the style of the KDA and segmentation vignettes. It starts with an introduction (purpose of EDA, overview of the `eda_` functions with the questions they answer and when they are most useful, notes on labelled data and user-defined missing values, example data) and now covers all `eda_` functions in detail with examples on `sm_synthetic` and the `bkw_` data: `eda_summary()` (reading the summary, customizing the statistics), `eda_correlation()` (checking for multicollinearity and redundant items, choosing the correlation type), `eda_describe()` (numeric vs. categorical variables, weights and effective sample size, groups), `eda_test()` (omnibus tests, effect sizes, the four references of the comparisons, parametric vs. nonparametric tests, limitations), `eda_plot()` (bar charts, significance triangles and letters, boxplots, stacked bars, saving), `eda_plot_detail()` (test types, display options) and `eda_explore()` (with a screenshot of the app). The section "Going Further" (GGally, Positron) was removed.
+* `eda_summary()` no longer triggers datawizard's deprecation warnings for the arguments `iqr` and `quartiles`. The default of `describe_distribution_args` now selects the statistics with the new argument `indices` of `datawizard::describe_distribution()` (same output as before), and datawizard (>= 1.5.0) is required.
+
 ## Other changes
 
 * YouAnalyser now loads the namespace of haven when it is loaded. Previously, once vctrs was loaded (e.g. by a dplyr-based function) but haven was not, arithmetic on haven-labelled data failed, e.g. `lm()` or `performance::r2()` on the bundled `bkw_` data stopped with "<haven_labelled> - <haven_labelled> is not permitted".

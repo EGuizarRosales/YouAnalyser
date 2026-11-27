@@ -9,7 +9,8 @@ eda_summary(
   variables = NULL,
   console_output = TRUE,
   browser_output = TRUE,
-  describe_distribution_args = list(iqr = FALSE, quartiles = TRUE, by = NULL)
+  describe_distribution_args = list(indices = c("dispersion", "range", "quartiles",
+    "skewness", "kurtosis"))
 )
 }
 \arguments{
@@ -21,7 +22,11 @@ eda_summary(
 
 \item{browser_output}{A logical value indicating whether to display the summary table in the browser. Defaults to TRUE.}
 
-\item{describe_distribution_args}{A list of additional arguments passed to \code{\link[datawizard:describe_distribution]{datawizard::describe_distribution()}}.}
+\item{describe_distribution_args}{A list of additional arguments passed to
+\code{\link[datawizard:describe_distribution]{datawizard::describe_distribution()}}. The default reports the mean, standard
+deviation, range, quartiles, skewness and kurtosis. Use e.g.
+\code{list(centrality = "median", indices = c("iqr", "range"))} for the median and
+the interquartile range.}
 }
 \value{
 A temporary html summary table of the data, which is displayed in the browser.

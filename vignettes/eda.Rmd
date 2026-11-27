@@ -1,6 +1,9 @@
 ---
 title: "2. Exploratory Data Analysis (EDA)"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
 vignette: >
   %\VignetteIndexEntry{2. Exploratory Data Analysis (EDA)}
   %\VignetteEngine{knitr::rmarkdown}
@@ -10,78 +13,522 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 5,
+  out.width = "100%"
 )
+has_ggstatsplot <- requireNamespace("ggstatsplot", quietly = TRUE)
 ```
 
-```{r setup}
+```{r setup, message = FALSE}
 library(YouAnalyser)
-library(haven)
+library(dplyr)
 ```
 
-## 1. Overview and Descriptive Statistics
+# Introduction
 
-The `eda_summary()` function provides a comprehensive overview of your data:
+**Exploratory data analysis (EDA)** means getting to know a dataset before analysing it: *which variables are there, what do their distributions look like, where are missing values, how are the variables related, and how do groups of respondents differ?* The term goes back to Tukey (1977), who argued that looking at the data, mostly with simple statistics and plots, should come before testing hypotheses and fitting models.
 
-- It generates a data frame summary that displays for each variable the variable label, value labels, frquencies by values, a histogram, number of valid values and number of missing values.
-- It also computes descriptive statistics for each variable: Mean, Standard Deviation, Range, Quartiles, Skewness, and Kurtosis.
+In survey research, EDA serves two purposes:
 
-By default, `eda_summary()` opens a browser window to display the summary table and prints the descriptive statistics in the console. You can control this behavior with the `console_output` and `browser_output` arguments. 
+- **Checking the data.** Are all values within the range of the scale? Are codes such as 99 = "don't know" set as missing values, or do they distort the means? How many respondents did not answer a question? Are there variables with almost no variance, or with heavily skewed distributions? Errors found here are cheap to fix. Errors found after the KDA or the segmentation are not.
+- **Describing the data.** Many questions of a study are answered with descriptive statistics alone: how much do respondents agree with a statement, and do women, older respondents or the members of a segment agree more than others? These results are often the core of a report.
 
-```{r eda_summary_example}
-# Provide summary in console only:
+EDA is also the first step of the more complex analyses of this package. A Key Driver Analysis (`vignette("kda")`) assumes that the drivers are measured on the same scale, that the missing values were checked and that the drivers are not too highly correlated. A segmentation (`vignette("seg")`) needs carefully chosen clustering variables and ends with the description of the segments, which is again EDA.
+
+The EDA functions of YouAnalyser all start with `eda_` and are covered in the following sections:
+
+| Section | Question | Function | Most useful when |
+|---|---|---|---|
+| 1. First overview | What does each variable look like, and where are missing values? | `eda_summary()` | right after importing a new dataset |
+| 2. Correlations | How strongly are the variables related? | `eda_correlation()` | before a KDA or a segmentation, to check for redundant variables |
+| 3. Descriptive statistics | What are the means or distributions, overall or per group? | `eda_describe()` | for tables in reports, weighted and by group |
+| 4. Group differences | Do the groups differ significantly? | `eda_test()` | to find out which groups differ on which variables |
+| 5. Plots of several variables | How do the variables (and groups) compare at a glance? | `eda_plot()` | for charts of whole item batteries in reports |
+| 6. Detailed plot of one variable | What does the distribution of one variable look like in each group? | `eda_plot_detail()` | for a closer look at a single key variable |
+| 7. Interactive exploration | What is interesting in this dataset? | `eda_explore()` | to browse a dataset without writing code |
+
+Sections 1 and 2 are typically used to *check* the data, sections 3 to 6 to *describe* it. `eda_explore()` (section 7) combines the functions of sections 3 to 6 in an interactive app and generates the code to reproduce its results. The documentation of each function (e.g. `?eda_test`) contains further details and references.
+
+**A note on the data:** the EDA functions work best with *haven-labelled* data, i.e. data with variable labels and value labels as read from an SPSS file. The variable labels are used in tables and plots, and the value labels define the categories of categorical variables. Read SPSS files with `haven::read_sav(path, user_na = TRUE)`, so that user-defined missing values (e.g. 99 = "don't know") are kept as such. `eda_describe()`, `eda_test()`, `eda_plot()`, `eda_plot_detail()` and `eda_explore()` set them to `NA` before computing any statistic. `eda_summary()` and `eda_correlation()` do not: use them to *find* such codes, and recode them before the analysis. See `vignette("dp")` on data processing.
+
+## Example data
+
+We use the following datasets throughout this vignette:
+
+- **`sm_synthetic`**: synthetic data based on a real study about nutrition (Swissmilk "Milch & Umwelt" 2024, see `?sm_synthetic`), with 1,401 respondents. It contains 20 attitude statements towards nutrition (`F50_0_1` to `F50_0_20`, 1 = "Stimme überhaupt nicht zu" to 10 = "Stimme voll und ganz zu"), the consumption frequency of food groups (`F1_0_1` to `F1_0_10`, 1 = "mehrmals täglich" to 10 = "nie"), sociodemographics (`gender`, `age_group`, `region`, `education`), a survey weight (`weight`) and four nutrition types from the original study (`cluster_benchmark`). It is the main dataset of this vignette.
+- **`bkw_missings`**: synthetic data based on a real employer branding study (see `?bkw_synthetic`), with 1,216 respondents and missing values. The outcome `F600` is the attractiveness of the company as an employer (1 = "Überhaupt nicht attraktiv" to 7 = "Sehr attraktiv"), the 14 drivers `F800_1` to `F800_14` measure how well the company fits various aspects of an employer (1 = "Überhaupt nicht gut" to 7 = "Sehr gut").
+- **`bkw_processed`**: the same variables for 1,104 respondents without missing values.
+- **`bkw_bin`**: like `bkw_processed`, but with all variables dichotomized (0/1).
+
+For readability, we select a few statements of `sm_synthetic` on health, organic food, animal products, price and sustainability:
+
+```{r items}
+items <- paste0("F50_0_", c(7, 8, 9, 13, 16, 20))
+sjlabelled::get_label(sm_synthetic[items])
+```
+
+# 1. First overview: `eda_summary()`
+
+`eda_summary()` is the first function to run on a new dataset. For each variable, it shows
+
+- a **data frame summary** (from the summarytools package): the variable label, the type, the value labels with the frequency of each value, a small histogram, and the number of valid and missing values, and
+- **descriptive statistics** (from the datawizard package): mean, standard deviation, range, quartiles, skewness, kurtosis, and the number of valid and missing values.
+
+It is most useful right after the import, to answer questions such as:
+
+- Are all values within the range of the scale (*Range*)? A maximum of 99 on a 7-point scale means that "don't know" has not been set as missing.
+- How many values are missing (*Missing*, *n_Missing*), and are some variables affected much more than others?
+- Do all value labels exist and make sense (*Stats / Values*)? Are there categories without any respondents?
+- Are the distributions roughly symmetric, or heavily skewed? Skewness describes the asymmetry of a distribution (0 = symmetric, negative = most respondents at the upper end of the scale), kurtosis the weight of its tails (0 = like a normal distribution). A common rule of thumb is that an absolute skewness above 1 indicates a clearly skewed distribution. Strongly skewed variables carry little information (e.g. almost everybody agrees) and may call for nonparametric tests or medians instead of means.
+
+By default, the data frame summary opens in the browser, where it is much easier to read, and the descriptive statistics are printed in the console. `browser_output = FALSE` prints both in the console, `console_output = FALSE` only opens the browser. `variables` restricts the summary to some variables (by default, all variables are included):
+
+```{r eda-summary}
 eda_summary(
-  data = bkw_processed,
-  variables = c("F600", "F800_1", "F800_2"), # If NULL (default), all variables are included
-  console_output = TRUE,
+  data = bkw_missings,
+  variables = c("F600", "F800_1", "F800_2", "country"),
   browser_output = FALSE
 )
 ```
 
-If `browser_output` is set to `TRUE`, the summary table looks like this:
+The output tells us, among other things, that
 
-![Example summary table](fig/eda_dfSummary_html.png)
+- all ratings are within the range of their scale (1-7), so there are no codes for "don't know" left,
+- up to 1% of the values are missing per variable (e.g. 12 respondents did not rate `F800_2`), which has to be handled before a KDA (see `vignette("kda")`, section on missing data),
+- `country` is a categorical variable: its mean, skewness and kurtosis are meaningless. Only the frequencies (70% CH, 30% DE) are relevant.
 
-## 2. Variable Correlations
+In the browser, the data frame summary looks like this:
 
-The `eda_correlations()` function computes and visualizes the correlation matrix for a set of variables. It supports different correlation methods (e.g., Pearson, Spearman) and provides a heatmap visualization of the correlations.
+![Data frame summary of `eda_summary()` in the browser](fig/eda_dfSummary_html.png)
 
-```{r eda_correlations_example, fig.width = 8, fig.height = 8, out.width = "100%"}
+The descriptive statistics can be customized with `describe_distribution_args`, a list of arguments passed to `datawizard::describe_distribution()`. For example, the median and the interquartile range, which are more robust to outliers and skewed distributions:
+
+```{r eda-summary-median}
+eda_summary(
+  data = bkw_missings,
+  variables = c("F600", "F800_1", "F800_2"),
+  console_output = TRUE,
+  browser_output = FALSE,
+  describe_distribution_args = list(centrality = "median", indices = c("iqr", "range"))
+)
+```
+
+# 2. Correlations: `eda_correlation()`
+
+`eda_correlation()` computes the correlations between all pairs of variables (with the correlation package) and shows them as a heatmap (with `GGally::ggcorr()`). It returns a list with the correlations as a data frame (`d`), including confidence intervals and p-values, and the heatmap as a ggplot object (`p`).
+
+It is most useful
+
+- **before a KDA**, to check the correlations between the drivers. Highly correlated drivers (multicollinearity) make the regression coefficients unstable. A common rule of thumb is that absolute correlations above 0.7 are problematic (Dormann et al., 2013). Dominance analysis and Johnson's relative weights, the importance measures of `kda_regression()`, are designed for correlated drivers, but very high correlations still suggest that two drivers measure the same thing.
+- **before a segmentation**, to find redundant clustering variables. Several highly correlated items give their common theme more weight in the distances between respondents.
+- **to understand the structure of an item battery**: which items belong together, and which are unrelated or opposed?
+
+```{r eda-correlation, fig.width = 8, fig.height = 8}
 out <- eda_correlation(
   data = bkw_processed,
-  variables = c("F600", paste0("F800_", 1:8)), # If NULL (default), all variables are included
-  correlation_type = "pearson"
+  variables = c("F600", paste0("F800_", 1:14)) # If NULL (default), all variables are used
 )
 
-# Inspect pairwise correlations
-out$d
-
-# Display correlation heatmap
 out$p
 ```
 
-## 3. Going Further
+The heatmap shows positive correlations in red and negative ones in blue. All drivers are positively correlated with each other and with the outcome `F600`, which is typical for ratings of a single brand: respondents who like a brand tend to rate it well on all aspects (a "halo effect").
 
-If you need more sophisticated tools for EDA, I highly recommend the package `GGally`, especially the function `GGally::ggpairs()`, which allows you to create a matrix of scatterplots, histograms, and correlation coefficients for a set of variables. This can be particularly useful for visualizing relationships between variables in your survey data.
+With many variables, the data frame `d` is long (one row per pair of variables). It is easiest to sort it by the size of the correlations, e.g. to find the most strongly related pairs:
 
-```{r ggpairs-example, fig.width = 12, fig.height = 8, out.width = "100%"}
-# Create a dummy data set with a binary outcome variable coded as factor and three binary predictors
-binary_data_example <- bkw_bin_outcome |>
-  dplyr::select("F600", paste0("F800_", 1:3)) |>
-  dplyr::mutate(F600 = haven::as_factor(F600))
-
-# Visalize pairwise relationships with ggpairs.
-GGally::ggpairs(
-  data = binary_data_example,
-  mapping = ggplot2::aes(color = F600)
-) +
-  ggplot2::scale_colour_manual(
-    values = c("#ff412c", "#31caa8"),
-  ) +
-  ggplot2::scale_fill_manual(
-    values = c("#ff412c", "#31caa8"),
-  ) +
-  ggplot2::theme_bw()
+```{r eda-correlation-pairs}
+out$d |>
+  as_tibble() |>
+  arrange(desc(abs(r))) |>
+  select(Parameter1, Parameter2, r, CI_low, CI_high) |>
+  head(5)
 ```
 
-If you are using [Positron](https://positron.posit.co/) as your IDE -- which I cannot stress enough how much I recommend -- you can also use the built-in [Data Explorer](https://positron.posit.co/data-explorer.html), which provides a user-friendly interface for exploring your data, including summary statistics, visualizations, and the ability to filter and subset your data. Finally, also give the amazing [Databot](https://positron.posit.co/databot.html) a try! It is an AI assistant that can help you with data analysis tasks, including EDA, and can be a great companion for your data analysis workflow.
+No pair of drivers exceeds 0.7, so multicollinearity is not a concern for a KDA with these drivers. The strongest relationship is between `F800_4` and `F800_8`.
+
+## Choosing the correlation type
+
+`correlation_type` sets the method (passed to `correlation::correlation()`, see its argument `method` for all options):
+
+| `correlation_type` | Use for |
+|---|---|
+| `"pearson"` (default) | numeric variables, e.g. rating scales with 5 or more points. Measures linear relationships. |
+| `"spearman"` | ordinal variables or skewed distributions with outliers. Correlation of the ranks, measures monotonic relationships. |
+| `"polychoric"` | ordinal variables with few categories (e.g. a 4-point scale), assuming that they measure an underlying continuous variable. |
+| `"tetrachoric"` | binary variables (0/1), assuming that they measure an underlying continuous variable. |
+
+For binary variables, the Pearson correlation (phi coefficient) underestimates the relationship, especially if the categories are unequally frequent. The tetrachoric correlation estimates the correlation of the underlying continuous variables instead:
+
+```{r eda-correlation-tetrachoric, fig.width = 6, fig.height = 6}
+out_bin <- eda_correlation(
+  data = bkw_bin,
+  variables = c("F600", paste0("F800_", 1:5)),
+  correlation_type = "tetrachoric"
+)
+
+out_bin$p
+```
+
+Further arguments of `correlation::correlation()` can be passed with `correlation_args` (e.g. `list(p_adjust = "none")` for unadjusted p-values; by default, they are Holm-adjusted), and arguments of `GGally::ggcorr()` with `ggcorr_args` (e.g. to change the colours or the label size).
+
+# 3. Descriptive statistics: `eda_describe()`
+
+`eda_describe()` computes descriptive statistics for several variables at once, optionally **by group** and **weighted**. It is most useful for the tables of a report: the means of an item battery, the sociodemographic structure of the sample, or the profile of the members of a segment.
+
+## Numeric and categorical variables
+
+`eda_describe()` distinguishes two types of variables:
+
+- **Numeric** variables are summarized by the number of valid answers (`n`), missing values (`missing`), mean, standard deviation (`sd`), standard error (`se`), confidence interval (`ci_low`, `ci_high`), median, quartiles (`q1`, `q3`), minimum and maximum.
+- **Categorical** variables are summarized by the frequency (`n`), the weighted frequency (`n_weighted`) and the percentage (`percent`) of each category, among the valid answers.
+
+With `treat_as = "auto"` (default), a variable is treated as numeric if it has at least five value labels (e.g. a 5-point Likert scale), at least five distinct values (e.g. a 1-10 scale with labelled end points only), or no value labels at all. All other variables are treated as categorical. The threshold can be changed with `min_labels`, and `treat_as = "numeric"` or `"categorical"` treats all variables the same way.
+
+`vars` selects the variables with a character vector or a tidyselect expression, e.g. `starts_with("F50_0_")` for a whole item battery:
+
+```{r eda-describe}
+eda_describe(sm_synthetic, vars = all_of(items))
+```
+
+The printed tables are abbreviated. The result is a list with the tibbles `numeric` and `categorical`, which contain all columns and can be processed further, e.g. to sort the items by their mean or to export them with `writexl::write_xlsx()`:
+
+```{r eda-describe-sort}
+desc <- eda_describe(sm_synthetic, vars = starts_with("F50_0_"))
+desc$numeric |>
+  select(variable, label, n, mean, ci_low, ci_high) |>
+  arrange(desc(mean)) |>
+  head(5)
+```
+
+Respondents agree most with the statement on a healthy diet (`F50_0_7`, mean 7.7 on the 10-point scale).
+
+## Weights
+
+Survey data is usually weighted to correct for deviations of the sample from the population. With `weight`, all means, standard deviations, quantiles and percentages are weighted. The standard errors and confidence intervals are based on the **effective sample size** of Kish (1965), $n_{eff} = (\sum w)^2 / \sum w^2$, which accounts for the loss of precision due to weighting: the more the weights vary, the smaller $n_{eff}$ compared to $n$. The sociodemographics are categorical variables, so the percentages are reported:
+
+```{r eda-describe-weighted}
+eda_describe(
+  sm_synthetic,
+  vars = c("gender", "age_group", "region", "education"),
+  weight = "weight"
+)
+```
+
+## By group
+
+With `group`, the statistics are computed for each group, and `total = TRUE` adds the total sample as a further group for comparison. This is the typical table for comparing segments, age groups or regions:
+
+```{r eda-describe-group}
+desc_cl <- eda_describe(
+  sm_synthetic,
+  vars = all_of(items),
+  group = "cluster_benchmark",
+  weight = "weight",
+  total = TRUE
+)
+
+desc_cl$numeric |>
+  filter(variable == "F50_0_13") |>
+  select(group, n, n_eff, mean, ci_low, ci_high)
+```
+
+The "Nachhaltig-Ökologischer Geniesser" buy organic products whenever possible (`F50_0_13`, mean 8.5), the "Preisbewusster Carnivore" hardly ever (2.1). Respondents with a missing group are excluded.
+
+`eda_describe()` also accepts the output of `seg_cluster()` as `data`. Each cluster solution is then available as grouping variable (e.g. `cluster_k4`), together with all variables of the original data (see `vignette("seg")`, section 6). `test = TRUE` adds the tests of `eda_test()` to the result, described in the next section.
+
+# 4. Group differences: `eda_test()`
+
+The descriptive statistics show *how large* the differences between groups are, `eda_test()` shows *whether they are statistically significant*, i.e. larger than expected by chance in a sample of this size. It is most useful to find out which variables distinguish the groups (e.g. to describe and name segments), and which group differs from the others on a variable.
+
+For each variable, `eda_test()` computes
+
+- an **omnibus test** of whether the variable differs between *any* of the groups, with an effect size, and
+- for numeric variables, **comparisons** of single groups with a reference (by default, the total).
+
+```{r eda-test}
+tests <- eda_test(
+  sm_synthetic,
+  vars = all_of(c(items, "gender", "age_group")),
+  group = "cluster_benchmark",
+  weight = "weight"
+)
+tests
+```
+
+## Omnibus tests and effect sizes
+
+The omnibus tests (`tests$omnibus`) depend on the type of the variable:
+
+| Variable | Test | Effect size |
+|---|---|---|
+| numeric, `method = "parametric"` (default) | one-way ANOVA (F-test, weighted least squares if weighted) | $\eta^2$, the share of the variance explained by the groups |
+| numeric, `method = "nonparametric"` | Kruskal-Wallis test of the ranks (unweighted) | rank $\epsilon^2$ |
+| categorical | Pearson's chi-square test of independence | Cramér's V |
+
+With large samples, even tiny differences become significant. The **effect size** shows whether a difference is also relevant. Common guidelines (Cohen, 1988) are $\eta^2$ = 0.01 / 0.06 / 0.14 and Cramér's V = 0.1 / 0.3 / 0.5 (for two categories) for small / medium / large effects.
+
+```{r eda-test-omnibus}
+tests$omnibus |>
+  select(variable, test, statistic, p, effect, effect_size) |>
+  arrange(desc(effect_size))
+```
+
+The four nutrition types differ most in their attitude towards organic food (`F50_0_8`, `F50_0_13`, $\eta^2 \approx 0.57$) and sustainable nutrition (`F50_0_20`), which is not surprising, as they were defined on these statements. They also differ in their age structure (Cramér's V = 0.19), but hardly in their gender (p = 0.057).
+
+## Comparisons
+
+The comparisons (`tests$pairwise`) show which groups differ. They are linear contrasts of the group means of one linear model per variable, with heteroscedasticity-consistent (HC3) standard errors, so the groups may have different variances (Long & Ervin, 2000). The p-values are adjusted for the number of comparisons within each variable (`p_adjust`, default Holm, 1979). The reference of the comparisons is set with `reference`:
+
+| `reference` | Each group is compared with | Most useful when |
+|---|---|---|
+| `"total"` (default) | the (weighted) mean of all respondents, *including* the group | describing each group relative to the average respondent, e.g. "segment 2 agrees more than average". Matches the "Total" bar of `eda_plot()`. |
+| `"rest"` | the mean of all other respondents | reporting the difference "members vs. non-members". Same p-values as `"total"`, but larger differences. |
+| `"meandev"` | the unweighted mean of the group means | every group should count equally, regardless of its size. Equals `"total"` if all groups are of the same size. |
+| `"groups"` | every other group (all pairs) | there are only a few groups, or the question is which specific groups differ, e.g. "do the 50+ differ from the 35-49-year-olds?" |
+
+Comparing a group with the total is not the same as a two-sample test of the group against the total, because the group is part of the total. The contrasts account for this. See `?eda_test` for the formulas.
+
+```{r eda-test-pairwise}
+tests$pairwise |>
+  filter(variable == "F50_0_16") |>
+  select(variable, group1, group2, estimate1, estimate2, difference, direction, p_adj)
+```
+
+All four nutrition types differ significantly from the total in how important a low price is (`F50_0_16`): the "Preisbewusster Carnivore" agree most (+1.4 points), the "Nachhaltig-Ökologischer Geniesser" least (-1.2 points).
+
+To compare all pairs of groups, use `reference = "groups"`. For example, the importance of a low price by age group:
+
+```{r eda-test-groups}
+tests_age <- eda_test(
+  sm_synthetic,
+  vars = "F50_0_16",
+  group = "age_group",
+  reference = "groups"
+)
+tests_age$pairwise |>
+  select(group1, group2, estimate1, estimate2, difference, p_adj)
+```
+
+Respondents aged 50 and older find a low price less important than both younger age groups, while the two younger groups do not differ. Note the small effect size of this difference ($\eta^2$ = 0.02 in `tests_age$omnibus`): age explains only 2% of the variance.
+
+## Parametric or nonparametric?
+
+The parametric tests compare **means**. Thanks to the robust standard errors and the large samples of typical surveys, they are robust to non-normal distributions and different variances, and are the recommended default for rating scales. `method = "nonparametric"` compares the **ranks** instead (Kruskal-Wallis test and contrasts of the mean ranks, Conover & Iman, 1981). It is more appropriate for strongly skewed variables or variables with outliers (e.g. amounts spent or numbers of purchases). The estimates are then reported as medians, which are often equal on rating scales even if the groups differ in their mean ranks, and weights are ignored.
+
+## Limitations
+
+The weighted tests treat the weights as precision weights of a linear model. This is a good approximation for typical survey weights, but not a full design-based analysis (strata, clusters, calibration), for which the survey package is recommended. The p-values are only adjusted within each variable, not across variables: when testing many variables, some will be significant by chance. Interpret isolated significant results with caution and pay attention to the effect sizes.
+
+# 5. Plots of several variables: `eda_plot()`
+
+`eda_plot()` plots several variables in one plot, optionally by group and weighted. The variables are shown with their variable labels. It is most useful for the charts of a report, e.g. the means of an item battery, the profiles of the segments, or the distributions of the answers. It uses the same statistics as `eda_describe()` and the same tests as `eda_test()`.
+
+## Means with confidence intervals
+
+By default, numeric variables are shown as horizontal bar charts of the means with 95% confidence intervals:
+
+```{r eda-plot}
+eda_plot(sm_synthetic, vars = all_of(items), weight = "weight")
+```
+
+The error bars can be changed with `error` (`"ci"`, `"se"`, `"sd"` or `"none"`), the orientation with `orientation = "vertical"`, the labels with `axis_labels` (`"label"`, `"name"` or `"both"`) and `label_width`, and the number of decimals with `digits`. `show_values = FALSE` removes the values on the bars, and `title` adds a title.
+
+## By group, with significant differences
+
+With `group`, the means are shown per group, and `total = TRUE` adds the total as a further bar. `show_sig = TRUE` marks significant differences, based on the comparisons of `eda_test()`. With `reference = "total"` (default), `"rest"` or `"meandev"`, green triangles pointing up (red, pointing down) mark groups that are significantly higher (lower) than the reference:
+
+```{r eda-plot-group, fig.height = 9}
+eda_plot(
+  sm_synthetic,
+  vars = all_of(items),
+  group = "cluster_benchmark",
+  weight = "weight",
+  total = TRUE,
+  show_sig = TRUE
+)
+```
+
+The plot shows the profiles of the four nutrition types at a glance. For instance, the "Ausgewogener Omnivore" agree more than average with "Tierische Produkte gehören zu einer ausgewogenen Ernährung" and with eating healthily, but less than average with the statements on organic food, though much more than the "Preisbewusster Carnivore". The caption notes that the results are weighted.
+
+With `reference = "groups"`, each group gets a letter (A, B, C, ...), and each bar shows the letters of the groups it significantly exceeds. This is the notation of many market research tables and is easiest to read with few groups. Here with vertical bars and without error bars:
+
+```{r eda-plot-letters}
+eda_plot(
+  sm_synthetic,
+  vars = c("F50_0_7", "F50_0_9", "F50_0_16"),
+  group = "age_group",
+  weight = "weight",
+  show_sig = TRUE,
+  reference = "groups",
+  orientation = "vertical",
+  error = "none"
+)
+```
+
+The 16-34- and 35-49-year-olds (A, B) find a low price more important than the 50+ (C), as the letter "C" above their bars shows. Conversely, the 50+ agree more with eating healthily than both younger groups (letters "AB").
+
+## Boxplots
+
+`type = "box"` shows boxplots instead of means: the box spans the middle 50% of the answers (from the first to the third quartile), the line in the box marks the median and the diamond the mean. Boxplots show the **spread and the shape of the distributions**, which the means hide, e.g. whether respondents agree uniformly or are divided:
+
+```{r eda-plot-box}
+eda_plot(
+  sm_synthetic,
+  vars = all_of(items),
+  type = "box",
+  orientation = "vertical",
+  label_width = 20
+)
+```
+
+The statements on organic food (`F50_0_8`, `F50_0_13`) have the largest spread: respondents are divided on this topic, while most agree with the statement on a healthy diet (`F50_0_7`).
+
+## Distributions
+
+`type = "stacked"` shows the distribution of the answers as stacked bar chart (percentages of the valid answers). With `type = "auto"`, this is chosen automatically if not all variables are numeric, e.g. for sociodemographics:
+
+```{r eda-plot-stacked-socdem, fig.height = 7}
+eda_plot(
+  sm_synthetic,
+  vars = c("gender", "age_group", "region"),
+  group = "cluster_benchmark",
+  weight = "weight",
+  type = "stacked",
+  facet = TRUE
+)
+```
+
+`facet = TRUE` shows each variable in its own panel. This is necessary when the variables have different categories (as here) or, for bar charts, different scales.
+
+Stacked bars are also the better choice for numeric variables whose mean is hard to interpret. The consumption frequencies `F1_0_x` have ten value labels, so `eda_describe()` treats them as numeric, but a mean on a scale from "mehrmals täglich" to "nie" with unequal intervals is hard to interpret. The distribution is much more informative:
+
+```{r eda-plot-stacked-freq, fig.height = 6}
+eda_plot(
+  sm_synthetic,
+  vars = c("F1_0_1", "F1_0_2", "F1_0_3", "F1_0_4"),
+  weight = "weight",
+  type = "stacked"
+)
+```
+
+Conversely, `type = "bar"` or `"box"` treats all variables as numeric, e.g. to plot the mean of a 4-point scale.
+
+## Saving plots
+
+`eda_plot()` returns a ggplot object, which can be modified with ggplot2 functions and saved with `ya_save_plot()`:
+
+```{r eda-plot-save, eval = FALSE}
+p <- eda_plot(sm_synthetic, vars = all_of(items), group = "cluster_benchmark", show_sig = TRUE)
+ya_save_plot(p, file_path = "03_outputs/profiles.jpeg", width = 30, height = 20)
+```
+
+# 6. Detailed plot of one variable: `eda_plot_detail()`
+
+`eda_plot_detail()` shows the distribution of a **single variable by group** together with the results of statistical tests, using the ggstatsplot package (Patil, 2021) in the YouAnalyser style. It is most useful for a closer look at a key variable, e.g. to see the full distribution behind a difference in means, or to check a result with robust or Bayesian tests. It requires the ggstatsplot package.
+
+For a numeric variable, it shows a violin plot (the shape of the distribution), a boxplot and the individual answers per group, the mean of each group, the omnibus test in the subtitle and the significant pairwise comparisons as brackets:
+
+```{r eda-plot-detail, eval = has_ggstatsplot, fig.width = 9, fig.height = 6}
+eda_plot_detail(sm_synthetic, var = "F50_0_16", group = "age_group")
+```
+
+The tests are computed by ggstatsplot and differ from those of `eda_test()`. `type` selects them:
+
+| `type` | Omnibus test | Pairwise comparisons | Most useful when |
+|---|---|---|---|
+| `"parametric"` (default) | Welch's ANOVA | Games-Howell test | numeric variables such as rating scales |
+| `"nonparametric"` | Kruskal-Wallis test | Dunn's test | skewed variables or outliers |
+| `"robust"` | ANOVA of 20% trimmed means | Yuen's test | outliers that should not dominate the means |
+| `"bayes"` | Bayesian ANOVA (Bayes factor) | Bayesian t-tests | quantifying the evidence for (or against) a difference |
+
+The elements of the plot can be switched off (`violin`, `points`, `boxplot`, `centrality`), and `pairwise_display` shows `"significant"` (default), `"all"` or `"none"` of the pairwise comparisons. For example, only boxplots with nonparametric tests:
+
+```{r eda-plot-detail-np, eval = has_ggstatsplot, fig.width = 9, fig.height = 6}
+eda_plot_detail(
+  sm_synthetic,
+  var = "F50_0_16",
+  group = "age_group",
+  type = "nonparametric",
+  violin = FALSE,
+  points = FALSE,
+  pairwise_display = "all"
+)
+```
+
+For a categorical variable, it shows a stacked bar chart per group, with the chi-square test of independence in the subtitle. The tests above the bars check whether the categories are equally frequent *within* each group, not whether the groups differ:
+
+```{r eda-plot-detail-cat, eval = has_ggstatsplot, fig.width = 9, fig.height = 6}
+eda_plot_detail(sm_synthetic, var = "age_group", group = "cluster_benchmark")
+```
+
+Note that ggstatsplot does not support weights: the plot and the tests are always unweighted. If `weight` is given, the caption says so. For weighted results, use `eda_plot()` and `eda_test()`.
+
+# 7. Interactive exploration: `eda_explore()`
+
+`eda_explore()` opens an interactive app (a Shiny gadget) in the viewer pane of RStudio or Positron (or with `viewer = "browser"` in the browser). It combines `eda_plot()`, `eda_describe()`, `eda_test()` and `eda_plot_detail()` in one interface. It is most useful
+
+- to **browse a new dataset** without writing code, e.g. to find the variables on which segments or regions differ,
+- to **try out settings** (plot types, references, weights) and see their effect immediately,
+- as a **starting point for a script**: the app generates the code to reproduce its results.
+
+```{r eda-explore, eval = FALSE}
+eda_explore(sm_synthetic)
+```
+
+![The `eda_explore()` app with the first five statements of `sm_synthetic` by age group](fig/eda_explore_screenshot.png)
+
+In the sidebar, you select
+
+- the **dataset**: all data frames and `seg_cluster()` outputs of the global environment are available,
+- the **variables**, searchable by name and variable label, or by a regular expression such as `^F50_0_` for a whole item battery,
+- an optional **grouping variable** and **weight**,
+- the settings of the plot, the statistics and the detailed plot (collapsible panels at the bottom).
+
+The results are shown in tabs:
+
+| Tab | Content |
+|---|---|
+| Plot | the plot of `eda_plot()`, downloadable as JPEG (with `ya_save_plot()`, size in cm) |
+| Statistics | the descriptive statistics of `eda_describe()`, downloadable as Excel file |
+| Tests | the tests of group differences of `eda_test()` |
+| Detailed plot | the plot of `eda_plot_detail()` for one of the selected variables (if ggstatsplot is installed) |
+| Codebook | the variable and value labels of the selected variables |
+| Code | the R code to reproduce the plot and the statistics in a script |
+
+Click "Done" to close the app. It then returns (invisibly) a list with the `plot`, the `describe` output and the `code`, which can be assigned to an object:
+
+```{r eda-explore-result, eval = FALSE}
+res <- eda_explore(sm_synthetic)
+res$plot # the plot as ggplot object
+cat(res$code) # the code to reproduce it
+```
+
+`eda_explore()` is especially convenient for interpreting a segmentation: passed the output of `seg_cluster()`, every cluster solution is available as grouping variable (e.g. `cluster_k4`), together with all variables of the original data:
+
+```{r eda-explore-seg, eval = FALSE}
+prep <- seg_prep_data(sim_segments, vars = starts_with("item_"), verbose = FALSE)
+km <- seg_cluster(prep, k = 2:4, plots = FALSE, verbose = FALSE)
+eda_explore(km)
+```
+
+See `vignette("seg")`, section 6, for a complete example.
+
+# References
+
+Cohen, J. (1988). *Statistical power analysis for the behavioral sciences* (2nd ed.). Lawrence Erlbaum.
+
+Conover, W. J., & Iman, R. L. (1981). Rank transformations as a bridge between parametric and nonparametric statistics. *The American Statistician, 35*(3), 124-129. <https://doi.org/10.1080/00031305.1981.10479327>
+
+Dormann, C. F., Elith, J., Bacher, S., Buchmann, C., Carl, G., Carré, G., ... & Lautenbach, S. (2013). Collinearity: A review of methods to deal with it and a simulation study evaluating their performance. *Ecography, 36*(1), 27-46. <https://doi.org/10.1111/j.1600-0587.2012.07348.x>
+
+Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics, 6*(2), 65-70.
+
+Kish, L. (1965). *Survey sampling*. Wiley.
+
+Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent standard errors in the linear regression model. *The American Statistician, 54*(3), 217-224. <https://doi.org/10.1080/00031305.2000.10474549>
+
+Patil, I. (2021). Visualizations with statistical details: The 'ggstatsplot' approach. *Journal of Open Source Software, 6*(61), 3167. <https://doi.org/10.21105/joss.03167>
+
+Tukey, J. W. (1977). *Exploratory data analysis*. Addison-Wesley.

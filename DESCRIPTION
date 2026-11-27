@@ -24,7 +24,7 @@ Imports:
     cluster,
     clValid,
     correlation (>= 0.8.8),
-    datawizard (>= 1.3.0),
+    datawizard (>= 1.5.0),
     domir (>= 1.2.0),
     dplyr,
     effectsize,

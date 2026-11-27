@@ -7,7 +7,11 @@
 #' @param variables An optional vector of variable names to include in the inspection. If NULL, all variables are included.
 #' @param console_output A logical value indicating whether to print descriptive statistics in the console. Defaults to TRUE.
 #' @param browser_output A logical value indicating whether to display the summary table in the browser. Defaults to TRUE.
-#' @param describe_distribution_args A list of additional arguments passed to [datawizard::describe_distribution()].
+#' @param describe_distribution_args A list of additional arguments passed to
+#'   [datawizard::describe_distribution()]. The default reports the mean, standard
+#'   deviation, range, quartiles, skewness and kurtosis. Use e.g.
+#'   `list(centrality = "median", indices = c("iqr", "range"))` for the median and
+#'   the interquartile range.
 #'
 #' @returns A temporary html summary table of the data, which is displayed in the browser.
 #'
@@ -25,7 +29,9 @@ eda_summary <- function(
   variables = NULL,
   console_output = TRUE,
   browser_output = TRUE,
-  describe_distribution_args = list(iqr = FALSE, quartiles = TRUE, by = NULL)
+  describe_distribution_args = list(
+    indices = c("dispersion", "range", "quartiles", "skewness", "kurtosis")
+  )
 ) {
   if (!is.null(variables)) {
     data <- data[variables]

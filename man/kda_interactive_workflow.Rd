@@ -77,7 +77,8 @@ file name; the IPMA data is written to \verb{./03_output/data/<name>.xlsx}
 }
 
 The function requires an interactive session (\code{\link[utils:menu]{utils::menu()}} and
-\code{\link[=readline]{readline()}}).
+\code{\link[=readline]{readline()}}). The console output of a complete run, with and without
+missing values, is shown in \code{vignette("kda", package = "YouAnalyser")}.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
