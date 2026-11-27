@@ -34,7 +34,8 @@ checks in the console and the files saved to the project folder.
 \description{
 Guides the user through a complete Key Driver Analysis in the console:
 data import, exploratory data analysis (EDA) with checks of the data,
-\code{\link[=kda_regression]{kda_regression()}}, checks of the results, export of all plots and,
+\code{\link[=kda_regression]{kda_regression()}} (or \code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} if the data has
+missing values), checks of the results, export of all plots and,
 optionally, the preparation of the PowerPoint report. The function is
 meant to be run from the template script of a KDA project created with
 \code{ya_setup_folder_structure(template = "kda")}, with the working directory
@@ -48,15 +49,27 @@ with \code{\link[haven:read_sav]{haven::read_sav()}} (user-defined missing value
 Only \code{outcome} and \code{predictors} are kept.
 \item \strong{EDA.} \code{\link[=eda_summary]{eda_summary()}} opens a summary of the data in the browser and
 \code{\link[=eda_correlation]{eda_correlation()}} shows the correlation matrix as an image. The
-workflow stops with an error if a variable has missing values or a
-predictor correlates negatively with the outcome. You are then asked
-to confirm that the data is fine (no unexpected values such as \code{99},
-all predictors positively correlated with the outcome).
-\item \strong{KDA.} \code{\link[=kda_regression]{kda_regression()}} is run with \code{diagnostics = TRUE}. The
-\eqn{R^2} of the model is reported with a rating (low < 0.2, moderate
-< 0.4, high), and significant negative coefficients are flagged.
-\item \strong{Export.} All plots of \code{\link[=kda_regression]{kda_regression()}} are saved as JPEG files
-(30 x 20 cm) to \verb{./03_output/plots/}, and the IPMA plot is printed.
+workflow stops with an error if a predictor correlates negatively with
+the outcome. If the data has missing values, the number of missing
+values per variable and of affected respondents is reported, together
+with a warning that the workflow relies on a thorough inspection of the
+data and that the missing values (also in the outcome) will be imputed;
+variables with more than 20\% missing values are flagged in red. You are
+then asked to confirm that the data is fine (no unexpected values such
+as \code{99}, only genuine missing values, all predictors positively
+correlated with the outcome).
+\item \strong{KDA.} Without missing values, \code{\link[=kda_regression]{kda_regression()}} is run with
+\code{diagnostics = TRUE}. With missing values,
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} is run with 100 imputations
+(predictive mean matching, seed 123) and the results are aggregated
+with the median; this takes several minutes. The \eqn{R^2} of the
+model (with imputation: the median across the imputed datasets) is
+reported with a rating (low < 0.2, moderate < 0.4, high), and
+significant negative coefficients (with imputation: pooled with
+Rubin's rules) are flagged.
+\item \strong{Export.} All plots are saved as JPEG files (30 x 20 cm) to
+\verb{./03_output/plots/} (with imputation also the missing data pattern,
+\code{missings_pattern.jpeg}), and the IPMA plot is printed.
 \item \strong{PowerPoint} (optional, \code{preparePPTX = TRUE}). You are asked for a
 file name; the IPMA data is written to \verb{./03_output/data/<name>.xlsx}
 (\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}}) and the PowerPoint template is copied to

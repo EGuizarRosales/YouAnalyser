@@ -46,8 +46,8 @@ importance, performance and IPMA are computed on the imputed datasets.
 Defaults to \code{TRUE}.}
 
 \item{imputation_aggregation_function}{A single string: the name of the
-function used to aggregate the results across the imputed datasets,
-\code{"median"} (default) or \code{"mean"}.}
+function used to aggregate the importance, performance and \eqn{R^2}
+across the imputed datasets, \code{"median"} (default) or \code{"mean"}.}
 
 \item{display_imputation_info}{Logical. Whether to add the number of rows
 with missing values, the number of imputations and the aggregation
@@ -68,6 +68,17 @@ list columns with the completed \code{data}, the fitted \code{model}, and the
 importance (\code{imp_obj}), performance (\code{perf_obj}) and IPMA
 (\code{ipma_obj}) objects.
 }
+\item \code{model}: list with
+\itemize{
+\item \code{models}: list of the fitted models, one per imputed dataset.
+\item \code{parameters}: the pooled parameters table of
+\code{\link[parameters:pool_parameters]{parameters::pool_parameters()}} with the variable label of each
+predictor in \code{Label} (same layout as in \code{\link[=kda_regression]{kda_regression()}}).
+\item \code{r2}: tibble with the \eqn{R^2} of each imputed dataset (\code{.imp},
+\code{R2}).
+\item \code{r2_aggregated}: the \eqn{R^2} aggregated with
+\code{imputation_aggregation_function}.
+}
 \item \code{importance}: list with \code{out}, the aggregated importance per
 predictor (attribute \code{importance_type} as in the importance object),
 and \code{data_long}, the importance of each predictor in each imputed
@@ -79,15 +90,19 @@ imputed dataset.
 with the \code{recommendation}, \code{data_long}, and \code{means}, the mean
 importance and performance ratios that define the quadrants (as in
 \code{\link[=kda_ipma]{kda_ipma()}}).
-\item \code{plots}: list with
+\item \code{plots}: list of the plots, each a list with the plot data \code{d} and the
+ggplot2 object \code{p} (as in \code{\link[=kda_regression]{kda_regression()}}):
 \itemize{
-\item \code{diagnostics_importance}, \code{diagnostics_performance}: ggplot2
-objects with the distribution of the importance and performance
-ratios across the imputed datasets.
+\item \code{diagnostics_correlation}: correlation matrix of the original data
+(\code{\link[=eda_correlation]{eda_correlation()}}).
+\item \code{diagnostics_importance}, \code{diagnostics_performance}: distribution of
+the importance and performance ratios of each predictor across the
+imputed datasets.
+\item \code{model_forestPlot}: forest plot of the pooled coefficients (see
+\code{\link[=kda_forestPlot]{kda_forestPlot()}}).
 \item \code{importance_barPlot}, \code{performance_barPlot}, \code{ipma_scatterPlot}:
-lists with the plot data \code{d} and the ggplot2 object \code{p} (see
-\code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}}, \code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}} and
-\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}).
+see \code{\link[=kda_importance_barPlot]{kda_importance_barPlot()}}, \code{\link[=kda_performance_barPlot]{kda_performance_barPlot()}} and
+\code{\link[=kda_ipma_scatterPlot]{kda_ipma_scatterPlot()}}.
 }
 }
 }
@@ -119,14 +134,29 @@ exactly two distinct values), and the importance
 with \code{imputation_aggregation_function} (by default the median, which
 is robust to single extreme imputations). The quadrants of the IPMA are
 then determined from the aggregated importance and performance ratios.
+\item \strong{Pooling of the coefficients.} The regression models of all imputed
+datasets are pooled with Rubin's rules
+(\code{\link[parameters:pool_parameters]{parameters::pool_parameters()}}): the pooled coefficients, confidence
+intervals and p-values account for the uncertainty due to the
+imputation. The \eqn{R^2} of the models (Tjur's \eqn{R^2} for logistic
+regression models) is aggregated with \code{imputation_aggregation_function}.
 \item \strong{Plots.} The importance and performance bar plots and the IPMA
-scatter plot are created from the aggregated results. Labels, the
-number of respondents and the \eqn{R^2} in the subtitles are taken from
-the model fitted on the first imputed dataset. Two diagnostic plots
-show the distribution of the importance and performance ratios of each
-predictor across the imputed datasets: wide distributions indicate
-that the results depend on the imputation.
+scatter plot are created from the aggregated results, the forest plot
+from the pooled coefficients. Labels and the number of respondents in
+the subtitles are taken from the model fitted on the first imputed
+dataset; the \eqn{R^2} in the subtitle of the forest plot is the
+aggregated \eqn{R^2}. Two diagnostic plots show the distribution of
+the importance and performance ratios of each predictor across the
+imputed datasets: wide distributions indicate that the results depend
+on the imputation. The correlation matrix (\code{\link[=eda_correlation]{eda_correlation()}}) shows
+Pearson correlations of the original (not imputed) data with pairwise
+deletion of missing values.
 }
+
+Unlike \code{\link[=kda_regression]{kda_regression()}}, all plots are always created and there is no
+\code{diagnostics_model} (\code{\link[performance:check_model]{performance::check_model()}}): checking the
+assumptions of the models of all imputed datasets is not meaningful, and
+the model of a single imputed dataset would be arbitrary.
 
 Note that the aggregated ranks (\code{Importance_Rank}, \code{Performance_Rank})
 are aggregated like the other columns and may therefore not be whole
@@ -145,7 +175,9 @@ kda_imp <- kda_regression_with_imputation(
   show_progress = FALSE
 )
 kda_imp$plots$ipma_scatterPlot$p
-kda_imp$plots$diagnostics_importance
+kda_imp$plots$model_forestPlot$p
+kda_imp$plots$diagnostics_importance$p
+kda_imp$model$parameters
 kda_imp$ipma$out
 }
 \references{

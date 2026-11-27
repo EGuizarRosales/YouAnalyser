@@ -837,7 +837,6 @@ kda_ipma <- function(importance_obj, performance_obj) {
 kda_forestPlot <- function(model, model_parameters_args = list()) {
   # Extract data used in model
   data <- insight::get_data(model, source = "mf")
-  predictor_labels <- ya_get_predictor_labels(model)
 
   # Define partial function for model parameters with user-specified arguments
   partial_model_parameters <- purrr::partial(
@@ -854,6 +853,52 @@ kda_forestPlot <- function(model, model_parameters_args = list()) {
 
   # Get model parameters
   m_params <- partial_model_parameters(model)
+
+  R2 <- kda_r2_value(model)
+  N <- nrow(data)
+
+  kda_forestPlot_from_parameters(
+    m_params = m_params,
+    model = model,
+    subtitle = paste0(
+      "R\u00b2 = ",
+      ya_format_numeric(R2 * 100),
+      "%; N = ",
+      N
+    )
+  )
+}
+
+#' R-squared of a KDA model as a single number
+#'
+#' Returns the first element of [performance::r2()]: \eqn{R^2} for linear
+#' models, Tjur's \eqn{R^2} for logistic regression models (which
+#' [performance::r2()] returns under the name `R2_Tjur`).
+#'
+#' @param model A fitted `lm()` or logistic `glm()` model.
+#' @returns A single number.
+#' @keywords internal
+#' @noRd
+kda_r2_value <- function(model) {
+  as.numeric(performance::r2(model)[[1]])
+}
+
+#' Forest plot from a parameters table
+#'
+#' Internal workhorse of [kda_forestPlot()], also used by
+#' [kda_regression_with_imputation()] with pooled parameters
+#' ([parameters::pool_parameters()]).
+#'
+#' @param m_params A parameters table of [parameters::model_parameters()] or
+#'   [parameters::pool_parameters()].
+#' @param model A fitted model whose data is haven-labelled; used for the
+#'   variable labels of the predictors and the outcome.
+#' @param subtitle A single string: the subtitle of the plot.
+#' @returns A list with the plot data `d` and the ggplot2 object `p`.
+#' @keywords internal
+#' @noRd
+kda_forestPlot_from_parameters <- function(m_params, model, subtitle) {
+  predictor_labels <- ya_get_predictor_labels(model)
 
   # Create data frame for plotting
   d_plot <- m_params |>
@@ -876,10 +921,11 @@ kda_forestPlot <- function(model, model_parameters_args = list()) {
       )
     )
 
-  R2 <- as.numeric(performance::r2(model)$R2) * 100
-  R2 <- paste0(ya_format_numeric(R2), "%")
-  N <- nrow(data)
-  x_intercept <- if (attr(m_params, "exponentiate")) 1 else 0
+  x_intercept <- if (isTRUE(attr(m_params, "exponentiate"))) 1 else 0
+  coefficient_name <- attr(m_params, "coefficient_name")
+  if (is.null(coefficient_name)) {
+    coefficient_name <- "Coefficient"
+  }
 
   p_plot <- d_plot |>
     ggplot2::ggplot(ggplot2::aes(x = Coefficient, y = label_withPred)) +
@@ -915,8 +961,8 @@ kda_forestPlot <- function(model, model_parameters_args = list()) {
     ) +
     ggplot2::labs(
       title = "Forest Plot of Regression Results",
-      x = attr(m_params, "coefficient_name"),
-      subtitle = paste0("R\u00b2 = ", R2, "; N = ", N),
+      x = coefficient_name,
+      subtitle = subtitle,
       caption = paste0(
         "Outcome: ",
         stringr::str_wrap(
@@ -1652,7 +1698,8 @@ kda_regression <- function(
 #' @description
 #' Guides the user through a complete Key Driver Analysis in the console:
 #' data import, exploratory data analysis (EDA) with checks of the data,
-#' [kda_regression()], checks of the results, export of all plots and,
+#' [kda_regression()] (or [kda_regression_with_imputation()] if the data has
+#' missing values), checks of the results, export of all plots and,
 #' optionally, the preparation of the PowerPoint report. The function is
 #' meant to be run from the template script of a KDA project created with
 #' `ya_setup_folder_structure(template = "kda")`, with the working directory
@@ -1666,15 +1713,27 @@ kda_regression <- function(
 #'    Only `outcome` and `predictors` are kept.
 #' 2. **EDA.** [eda_summary()] opens a summary of the data in the browser and
 #'    [eda_correlation()] shows the correlation matrix as an image. The
-#'    workflow stops with an error if a variable has missing values or a
-#'    predictor correlates negatively with the outcome. You are then asked
-#'    to confirm that the data is fine (no unexpected values such as `99`,
-#'    all predictors positively correlated with the outcome).
-#' 3. **KDA.** [kda_regression()] is run with `diagnostics = TRUE`. The
-#'    \eqn{R^2} of the model is reported with a rating (low < 0.2, moderate
-#'    < 0.4, high), and significant negative coefficients are flagged.
-#' 4. **Export.** All plots of [kda_regression()] are saved as JPEG files
-#'    (30 x 20 cm) to `./03_output/plots/`, and the IPMA plot is printed.
+#'    workflow stops with an error if a predictor correlates negatively with
+#'    the outcome. If the data has missing values, the number of missing
+#'    values per variable and of affected respondents is reported, together
+#'    with a warning that the workflow relies on a thorough inspection of the
+#'    data and that the missing values (also in the outcome) will be imputed;
+#'    variables with more than 20% missing values are flagged in red. You are
+#'    then asked to confirm that the data is fine (no unexpected values such
+#'    as `99`, only genuine missing values, all predictors positively
+#'    correlated with the outcome).
+#' 3. **KDA.** Without missing values, [kda_regression()] is run with
+#'    `diagnostics = TRUE`. With missing values,
+#'    [kda_regression_with_imputation()] is run with 100 imputations
+#'    (predictive mean matching, seed 123) and the results are aggregated
+#'    with the median; this takes several minutes. The \eqn{R^2} of the
+#'    model (with imputation: the median across the imputed datasets) is
+#'    reported with a rating (low < 0.2, moderate < 0.4, high), and
+#'    significant negative coefficients (with imputation: pooled with
+#'    Rubin's rules) are flagged.
+#' 4. **Export.** All plots are saved as JPEG files (30 x 20 cm) to
+#'    `./03_output/plots/` (with imputation also the missing data pattern,
+#'    `missings_pattern.jpeg`), and the IPMA plot is printed.
 #' 5. **PowerPoint** (optional, `preparePPTX = TRUE`). You are asked for a
 #'    file name; the IPMA data is written to `./03_output/data/<name>.xlsx`
 #'    ([kda_save_data_for_chart()]) and the PowerPoint template is copied to
@@ -1792,12 +1851,12 @@ kda_interactive_workflow <- function(
 
   # Systematic checking
   cols_with_missing <- names(data)[vapply(data, \(x) any(is.na(x)), logical(1))]
-  if (!length(cols_with_missing) == 0L) {
-    cli::cli_abort(
-      c(
-        "Missing values detected.",
-        "i" = "Affected variable{?s}: {.val {cols_with_missing}}"
-      )
+  has_missings <- length(cols_with_missing) > 0L
+  if (has_missings) {
+    kda_workflow_report_missings(
+      data = data,
+      outcome = outcome,
+      cols_with_missing = cols_with_missing
     )
   }
   cols_with_negative_corr <- eda_corrs$d |>
@@ -1826,7 +1885,11 @@ kda_interactive_workflow <- function(
   )
   cli::cli_ol(
     items = c(
-      "Are there no unexpected values (e.g., values like {.val 99}) and no missing values in the data?",
+      if (has_missings) {
+        "Are there no unexpected values (e.g., values like {.val 99}), and are all missing values genuine missing values that may be imputed?"
+      } else {
+        "Are there no unexpected values (e.g., values like {.val 99}) and no missing values in the data?"
+      },
       "Are all predictors positively correlated with the outcome variable? (bottom row in correlation matrix)"
     )
   )
@@ -1848,90 +1911,68 @@ kda_interactive_workflow <- function(
 
   #---- 3. KDA -----------------------------------------------------------------
 
-  cli::cli_h1("Key Driver Analysis (KDA)")
-  cli::cli_alert_info("Running {.fun kda_regression} with default settings...")
+  if (has_missings) {
+    cli::cli_h1("Key Driver Analysis (KDA) with multiple imputation")
+    cli::cli_div(theme = list(.bullet = list(color = "blue")))
+    cli::cli_bullets(
+      c(
+        "i" = "Your data has missing values, so {.strong {.fun kda_regression_with_imputation}} is run instead of {.fun kda_regression}.",
+        " " = "Imputation: {.strong m = 100} imputed datasets, predictive mean matching ({.val pmm}), seed 123.",
+        " " = "Aggregation of importance, performance and R\u00b2 across the imputed datasets: {.strong median}.",
+        " " = "Coefficients: pooled across the imputed datasets with Rubin's rules.",
+        "!" = "This may take several minutes. Please be patient..."
+      )
+    )
+    cli::cli_end()
 
-  # Perform Key Driver Analysis
-  kda <- kda_regression(
-    data = data,
-    outcome = outcome,
-    predictors = predictors,
-    diagnostics = TRUE,
-    importance_method = importance_method
-  )
+    # Perform Key Driver Analysis with multiple imputation
+    kda <- kda_regression_with_imputation(
+      data = data,
+      outcome = outcome,
+      predictors = predictors,
+      imputation_args = list(
+        m = 100,
+        method = "pmm",
+        seed = 123,
+        printFlag = FALSE
+      ),
+      importance_method = importance_method,
+      show_progress = TRUE,
+      imputation_aggregation_function = "median"
+    )
 
-  cli::cli_alert_success("KDA completed successfully!")
+    cli::cli_alert_success(
+      "KDA with multiple imputation (m = 100) completed successfully!"
+    )
+
+    r2_value <- kda$model$r2_aggregated
+    r2_text <- "R\u00b2 (median across the 100 imputed datasets)"
+  } else {
+    cli::cli_h1("Key Driver Analysis (KDA)")
+    cli::cli_alert_info("Running {.fun kda_regression} with default settings...")
+
+    # Perform Key Driver Analysis
+    kda <- kda_regression(
+      data = data,
+      outcome = outcome,
+      predictors = predictors,
+      diagnostics = TRUE,
+      importance_method = importance_method
+    )
+
+    cli::cli_alert_success("KDA completed successfully!")
+
+    print(performance::r2(kda$model$model))
+    r2_value <- kda_r2_value(kda$model$model)
+    r2_text <- "R\u00b2"
+  }
 
   # Systematic checking of KDA results
-
-  # Check R² and provide recommendations based on thresholds
-  r2 <- performance::r2(kda$model$model)
-  print(r2)
-  if (r2$R2 < 0.2) {
-    cli::cli_div(
-      theme = list(
-        .bullet = list(color = "red")
-      )
-    )
-    cli::cli_bullets(
-      c(
-        "x" = "Low R\u00b2 detected (R\u00b2 < 0.2): {ya_format_numeric(r2$R2 * 100)}% of variance explained.",
-        "i" = "Consider reviewing your model specification, adding relevant predictors, or checking for data quality issues."
-      )
-    )
-    cli::cli_end()
-  } else if (r2$R2 < 0.4) {
-    cli::cli_div(
-      theme = list(
-        .bullet = list(color = "orange")
-      )
-    )
-    cli::cli_bullets(
-      c(
-        ">" = "Moderate R\u00b2 detected (0.2 \u2264 R\u00b2 < 0.4): {ya_format_numeric(r2$R2 * 100)}% of variance explained.",
-        "i" = "While this is not necessarily a problem, consider whether additional predictors or model adjustments could improve the explanatory power."
-      )
-    )
-    cli::cli_end()
-  } else {
-    cli::cli_div(
-      theme = list(
-        .bullet = list(color = "green")
-      )
-    )
-    cli::cli_bullets(
-      c(
-        "v" = "High R\u00b2 detected (R\u00b2 \u2265 0.4): {ya_format_numeric(r2$R2 * 100)}% of variance explained.",
-        "i" = "This suggests that your model is capturing a substantial portion of the variance in the outcome variable."
-      )
-    )
-    cli::cli_end()
-  }
-
-  # Check for any predictors with negative coefficients
-  model <- kda$model$model
-  params <- parameters::model_parameters(model)
-  negative_sig_coeffs <- params |>
-    dplyr::filter(Parameter != "(Intercept)") |>
-    dplyr::filter(Coefficient < 0, p < 0.05) |>
-    dplyr::pull(Parameter)
-
-  if (length(negative_sig_coeffs) > 0L) {
-    cli::cli_div(
-      theme = list(
-        .bullet = list(color = "orange")
-      )
-    )
-    cli::cli_bullets(
-      c(
-        "!" = "Statistically significant negative coefficient{?s} detected: {.val {negative_sig_coeffs}}",
-        "i" = "If simple correlations were positive, this might indicate suppression effects or multicollinearity.",
-        "i" = "The default method {.arg importance_method} 'domir' or 'jrw'} can help mitigate this issue.",
-        ">" = "After the creation of plots, check {.file ./03_output/plots/model_forestPlot.jpeg} for a visual representation of the coefficients and their confidence intervals."
-      )
-    )
-    cli::cli_end()
-  }
+  kda_workflow_check_r2(r2_value, r2_text = r2_text)
+  kda_workflow_check_negative_coefficients(
+    kda$model$parameters,
+    pooled = has_missings
+  )
 
   # Save plots
   cli::cli_alert_info(
@@ -1956,6 +1997,19 @@ kda_interactive_workflow <- function(
       }
     )
   )
+
+  # Missing data pattern (base R plot of mice::md.pattern())
+  if (has_missings) {
+    grDevices::jpeg(
+      filename = "./03_output/plots/missings_pattern.jpeg",
+      width = 30,
+      height = 20,
+      units = "cm",
+      res = 300
+    )
+    utils::capture.output(kda$imputation_objects$missings_pattern())
+    invisible(grDevices::dev.off())
+  }
 
   cli::cli_alert_success(
     "All plots saved successfully to the folder {.path ./03_output/plots}!"
@@ -2018,6 +2072,183 @@ kda_interactive_workflow <- function(
   invisible(NULL)
 }
 
+#' Report missing values in the interactive KDA workflow
+#'
+#' Prints the number of missing values per variable and of affected rows,
+#' announces the KDA with multiple imputation, warns (orange) that the
+#' workflow relies on a thorough EDA, and flags variables with more than
+#' `threshold` missing values (red).
+#'
+#' @param data The data of the workflow (outcome and predictors).
+#' @param outcome A single string: the name of the outcome variable.
+#' @param cols_with_missing Character vector of the variables with missing
+#'   values.
+#' @param threshold Proportion of missing values above which a variable is
+#'   flagged in red.
+#' @returns `NULL`, invisibly.
+#' @keywords internal
+#' @noRd
+kda_workflow_report_missings <- function(
+  data,
+  outcome,
+  cols_with_missing,
+  threshold = 0.2
+) {
+  n_total <- nrow(data)
+  n_missing <- vapply(data[cols_with_missing], \(x) sum(is.na(x)), integer(1))
+  prop_missing <- n_missing / n_total
+  n_rows_missing <- sum(!stats::complete.cases(data))
+  fmt_pct <- \(x) paste0(trimws(ya_format_numeric(x * 100)), "%")
+
+  cli::cli_h2("Missing data detected")
+
+  # Missing values per variable
+  cli::cli_text("Missing values per variable (N = {n_total}):")
+  cli::cli_ul(
+    paste0(
+      "{.field ", cols_with_missing, "}: ",
+      n_missing, " (", fmt_pct(prop_missing), ")"
+    )
+  )
+  cli::cli_text(
+    "Respondents with at least one missing value: {.strong {n_rows_missing} of {n_total} ({fmt_pct(n_rows_missing / n_total)})}"
+  )
+  cli::cli_text()
+
+  # Information on the imputation
+  cli::cli_div(theme = list(.bullet = list(color = "blue")))
+  cli::cli_bullets(
+    c(
+      "i" = "The KDA will therefore be run with {.strong {.fun kda_regression_with_imputation}} instead of {.fun kda_regression}:",
+      " " = "the missing values are imputed {.strong 100 times} (multiple imputation with {.pkg mice}, predictive mean matching, seed 123),",
+      " " = "the KDA is run on each imputed dataset, and the results are aggregated with the median.",
+      " " = "This may take several minutes."
+    )
+  )
+  cli::cli_end()
+  cli::cli_text()
+
+  # Warning: the workflow relies on a thorough EDA
+  outcome_missing <- outcome %in% cols_with_missing
+  cli::cli_div(
+    theme = list(
+      .bullet = list(color = "orange"),
+      span.strong = list(color = "orange")
+    )
+  )
+  cli::cli_bullets(
+    c(
+      "!" = "{.strong IMPORTANT: This workflow assumes that you inspected your data very well during the EDA.}",
+      "!" = "Every missing value must be a genuine missing value that may be imputed: answer codes such as {.val 99} or 'don't know' must be set as (user-defined) missing values, and there must be no structural missing values (e.g., questions not asked due to filters).",
+      "!" = "Multiple imputation assumes that the values are missing at random (i.e., the missingness can be explained by the observed data).",
+      "!" = if (outcome_missing) {
+        "The outcome {.field {outcome}} has missing values, which are imputed as well."
+      } else {
+        "Missing values in the outcome would be imputed as well."
+      }
+    )
+  )
+  cli::cli_end()
+
+  # Stronger warning for variables with many missing values
+  cols_many_missing <- cols_with_missing[prop_missing > threshold]
+  if (length(cols_many_missing) > 0L) {
+    cli::cli_text()
+    cli::cli_div(
+      theme = list(
+        .bullet = list(color = "red"),
+        span.strong = list(color = "red")
+      )
+    )
+    cli::cli_bullets(
+      c(
+        "x" = "{.strong More than {threshold * 100}% missing values in {length(cols_many_missing)} variable{?s}: {.field {cols_many_missing}}}",
+        "x" = "{cli::qty(length(cols_many_missing))}The results for {?this variable/these variables} depend heavily on the imputation. Check whether {?it/they} should be part of the KDA at all, and interpret {?its/their} results with great caution."
+      )
+    )
+    cli::cli_end()
+  }
+
+  invisible(NULL)
+}
+
+#' Rate the R-squared in the interactive KDA workflow
+#'
+#' @param r2_value A single number: the R-squared.
+#' @param r2_text A single string: the name of the R-squared in the
+#'   messages.
+#' @returns `NULL`, invisibly.
+#' @keywords internal
+#' @noRd
+kda_workflow_check_r2 <- function(r2_value, r2_text = "R\u00b2") {
+  r2_pct <- ya_format_numeric(r2_value * 100)
+
+  if (r2_value < 0.2) {
+    cli::cli_div(theme = list(.bullet = list(color = "red")))
+    cli::cli_bullets(
+      c(
+        "x" = "Low {r2_text} detected (R\u00b2 < 0.2): {r2_pct}% of variance explained.",
+        "i" = "Consider reviewing your model specification, adding relevant predictors, or checking for data quality issues."
+      )
+    )
+  } else if (r2_value < 0.4) {
+    cli::cli_div(theme = list(.bullet = list(color = "orange")))
+    cli::cli_bullets(
+      c(
+        ">" = "Moderate {r2_text} detected (0.2 \u2264 R\u00b2 < 0.4): {r2_pct}% of variance explained.",
+        "i" = "While this is not necessarily a problem, consider whether additional predictors or model adjustments could improve the explanatory power."
+      )
+    )
+  } else {
+    cli::cli_div(theme = list(.bullet = list(color = "green")))
+    cli::cli_bullets(
+      c(
+        "v" = "High {r2_text} detected (R\u00b2 \u2265 0.4): {r2_pct}% of variance explained.",
+        "i" = "This suggests that your model is capturing a substantial portion of the variance in the outcome variable."
+      )
+    )
+  }
+  cli::cli_end()
+
+  invisible(NULL)
+}
+
+#' Flag significant negative coefficients in the interactive KDA workflow
+#'
+#' @param parameters A parameters table with the columns `Parameter`,
+#'   `Coefficient` and `p` (e.g. `kda$model$parameters`).
+#' @param pooled Logical. Whether the coefficients are pooled across imputed
+#'   datasets (only changes the message).
+#' @returns `NULL`, invisibly.
+#' @keywords internal
+#' @noRd
+kda_workflow_check_negative_coefficients <- function(parameters, pooled = FALSE) {
+  negative_sig_coeffs <- parameters |>
+    dplyr::filter(Parameter != "(Intercept)") |>
+    dplyr::filter(Coefficient < 0, p < 0.05) |>
+    dplyr::pull(Parameter)
+
+  if (length(negative_sig_coeffs) > 0L) {
+    coeff_text <- if (pooled) {
+      "(pooled across the imputed datasets) "
+    } else {
+      ""
+    }
+    cli::cli_div(theme = list(.bullet = list(color = "orange")))
+    cli::cli_bullets(
+      c(
+        "!" = "Statistically significant negative coefficient{?s} {coeff_text}detected: {.val {negative_sig_coeffs}}",
+        "i" = "If simple correlations were positive, this might indicate suppression effects or multicollinearity.",
+        "i" = "The importance methods {.val domir} and {.val jrw} (used by the default {.code importance_method = \"auto\"}) can help mitigate this issue.",
+        ">" = "After the creation of plots, check {.file ./03_output/plots/model_forestPlot.jpeg} for a visual representation of the coefficients and their confidence intervals."
+      )
+    )
+    cli::cli_end()
+  }
+
+  invisible(NULL)
+}
+
 
 #' Key Driver Analysis with multiple imputation of missing values
 #'
@@ -2049,13 +2280,28 @@ kda_interactive_workflow <- function(
 #'    with `imputation_aggregation_function` (by default the median, which
 #'    is robust to single extreme imputations). The quadrants of the IPMA are
 #'    then determined from the aggregated importance and performance ratios.
-#' 4. **Plots.** The importance and performance bar plots and the IPMA
-#'    scatter plot are created from the aggregated results. Labels, the
-#'    number of respondents and the \eqn{R^2} in the subtitles are taken from
-#'    the model fitted on the first imputed dataset. Two diagnostic plots
-#'    show the distribution of the importance and performance ratios of each
-#'    predictor across the imputed datasets: wide distributions indicate
-#'    that the results depend on the imputation.
+#' 4. **Pooling of the coefficients.** The regression models of all imputed
+#'    datasets are pooled with Rubin's rules
+#'    ([parameters::pool_parameters()]): the pooled coefficients, confidence
+#'    intervals and p-values account for the uncertainty due to the
+#'    imputation. The \eqn{R^2} of the models (Tjur's \eqn{R^2} for logistic
+#'    regression models) is aggregated with `imputation_aggregation_function`.
+#' 5. **Plots.** The importance and performance bar plots and the IPMA
+#'    scatter plot are created from the aggregated results, the forest plot
+#'    from the pooled coefficients. Labels and the number of respondents in
+#'    the subtitles are taken from the model fitted on the first imputed
+#'    dataset; the \eqn{R^2} in the subtitle of the forest plot is the
+#'    aggregated \eqn{R^2}. Two diagnostic plots show the distribution of
+#'    the importance and performance ratios of each predictor across the
+#'    imputed datasets: wide distributions indicate that the results depend
+#'    on the imputation. The correlation matrix ([eda_correlation()]) shows
+#'    Pearson correlations of the original (not imputed) data with pairwise
+#'    deletion of missing values.
+#'
+#' Unlike [kda_regression()], all plots are always created and there is no
+#' `diagnostics_model` ([performance::check_model()]): checking the
+#' assumptions of the models of all imputed datasets is not meaningful, and
+#' the model of a single imputed dataset would be arbitrary.
 #'
 #' Note that the aggregated ranks (`Importance_Rank`, `Performance_Rank`)
 #' are aggregated like the other columns and may therefore not be whole
@@ -2084,8 +2330,8 @@ kda_interactive_workflow <- function(
 #'   importance, performance and IPMA are computed on the imputed datasets.
 #'   Defaults to `TRUE`.
 #' @param imputation_aggregation_function A single string: the name of the
-#'   function used to aggregate the results across the imputed datasets,
-#'   `"median"` (default) or `"mean"`.
+#'   function used to aggregate the importance, performance and \eqn{R^2}
+#'   across the imputed datasets, `"median"` (default) or `"mean"`.
 #' @param display_imputation_info Logical. Whether to add the number of rows
 #'   with missing values, the number of imputations and the aggregation
 #'   function to the subtitles of the plots. Defaults to `TRUE`.
@@ -2101,6 +2347,15 @@ kda_interactive_workflow <- function(
 #'       list columns with the completed `data`, the fitted `model`, and the
 #'       importance (`imp_obj`), performance (`perf_obj`) and IPMA
 #'       (`ipma_obj`) objects.
+#'   * `model`: list with
+#'     * `models`: list of the fitted models, one per imputed dataset.
+#'     * `parameters`: the pooled parameters table of
+#'       [parameters::pool_parameters()] with the variable label of each
+#'       predictor in `Label` (same layout as in [kda_regression()]).
+#'     * `r2`: tibble with the \eqn{R^2} of each imputed dataset (`.imp`,
+#'       `R2`).
+#'     * `r2_aggregated`: the \eqn{R^2} aggregated with
+#'       `imputation_aggregation_function`.
 #'   * `importance`: list with `out`, the aggregated importance per
 #'     predictor (attribute `importance_type` as in the importance object),
 #'     and `data_long`, the importance of each predictor in each imputed
@@ -2112,14 +2367,18 @@ kda_interactive_workflow <- function(
 #'     with the `recommendation`, `data_long`, and `means`, the mean
 #'     importance and performance ratios that define the quadrants (as in
 #'     [kda_ipma()]).
-#'   * `plots`: list with
-#'     * `diagnostics_importance`, `diagnostics_performance`: ggplot2
-#'       objects with the distribution of the importance and performance
-#'       ratios across the imputed datasets.
+#'   * `plots`: list of the plots, each a list with the plot data `d` and the
+#'     ggplot2 object `p` (as in [kda_regression()]):
+#'     * `diagnostics_correlation`: correlation matrix of the original data
+#'       ([eda_correlation()]).
+#'     * `diagnostics_importance`, `diagnostics_performance`: distribution of
+#'       the importance and performance ratios of each predictor across the
+#'       imputed datasets.
+#'     * `model_forestPlot`: forest plot of the pooled coefficients (see
+#'       [kda_forestPlot()]).
 #'     * `importance_barPlot`, `performance_barPlot`, `ipma_scatterPlot`:
-#'       lists with the plot data `d` and the ggplot2 object `p` (see
-#'       [kda_importance_barPlot()], [kda_performance_barPlot()] and
-#'       [kda_ipma_scatterPlot()]).
+#'       see [kda_importance_barPlot()], [kda_performance_barPlot()] and
+#'       [kda_ipma_scatterPlot()].
 #'
 #' @references
 #' van Buuren, S. and Groothuis-Oudshoorn, K. (2011). mice: Multivariate
@@ -2141,7 +2400,9 @@ kda_interactive_workflow <- function(
 #'   show_progress = FALSE
 #' )
 #' kda_imp$plots$ipma_scatterPlot$p
-#' kda_imp$plots$diagnostics_importance
+#' kda_imp$plots$model_forestPlot$p
+#' kda_imp$plots$diagnostics_importance$p
+#' kda_imp$model$parameters
 #' kda_imp$ipma$out
 kda_regression_with_imputation <- function(
   data,
@@ -2406,6 +2667,30 @@ kda_regression_with_imputation <- function(
     "importance_type"
   )
 
+  # Pool the regression models across imputed datasets (Rubin's rules)
+  pooled_parameters <- parameters::pool_parameters(res_grid$model)
+  pooled_parameters_labelled <- pooled_parameters |>
+    dplyr::left_join(
+      ya_get_predictor_labels(example_model),
+      by = c("Parameter" = "predictor")
+    ) |>
+    dplyr::select(-label_withPred) |>
+    dplyr::select(Parameter, Label = label, dplyr::everything())
+
+  # R2 per imputed dataset, aggregated like importance and performance
+  r2_per_imp <- tibble::tibble(
+    .imp = res_grid$.imp,
+    R2 = purrr::map_dbl(res_grid$model, kda_r2_value)
+  )
+  r2_aggregated <- match.fun(imputation_aggregation_function)(r2_per_imp$R2)
+
+  model_obj <- list(
+    models = res_grid$model,
+    parameters = pooled_parameters_labelled,
+    r2 = r2_per_imp,
+    r2_aggregated = r2_aggregated
+  )
+
   #---- 6. Create Plots --------------------------------------------------------
 
   n_rows_with_missings <- data |>
@@ -2428,18 +2713,42 @@ kda_regression_with_imputation <- function(
   p_perf <- kda_performance_barPlot(example_model, summ_perf_obj)
   p_ipma <- kda_ipma_scatterPlot(example_model, summ_ipma_obj)
 
+  # Forest plot of the pooled coefficients
+  p_forestPlot <- kda_forestPlot_from_parameters(
+    m_params = pooled_parameters,
+    model = example_model,
+    subtitle = paste0(
+      "R\u00b2 (",
+      imputation_aggregation_function,
+      " across imputations) = ",
+      ya_format_numeric(r2_aggregated * 100),
+      "%; N = ",
+      nrow(example_data),
+      "\nCoefficients pooled across imputations with Rubin's rules"
+    )
+  )
+
   if (display_imputation_info) {
     p_imp <- f_update_subtitle(p_imp)
     p_perf <- f_update_subtitle(p_perf)
     p_ipma <- f_update_subtitle(p_ipma)
+    p_forestPlot <- f_update_subtitle(p_forestPlot)
   }
 
+  # Correlation matrix of the original data (pairwise deletion). Pearson, as
+  # correlation_type = "auto" fails on data with missing values.
+  p_correlation <- eda_correlation(
+    data = data,
+    correlation_type = "pearson"
+  )
+
   # Diagnostic plots for imputation: Importance
-  p_imp_diag <- ya_get_predictor_labels(example_model) |>
+  d_imp_diag <- ya_get_predictor_labels(example_model) |>
     dplyr::left_join(summ_imp_obj$data_long, by = "predictor") |>
     dplyr::mutate(
       label_withPred = forcats::fct_reorder(label_withPred, Importance_Ratio)
-    ) |>
+    )
+  p_imp_diag <- d_imp_diag |>
     ggplot2::ggplot(ggplot2::aes(x = Importance_Ratio, y = label_withPred)) +
     ggdist::stat_dotsinterval() +
     # ggplot2::geom_boxplot(color = "darkgrey", outlier.shape = NA) +
@@ -2458,11 +2767,12 @@ kda_regression_with_imputation <- function(
     )
 
   # Diagnostic plots for imputation: Performance
-  p_perf_diag <- ya_get_predictor_labels(example_model) |>
+  d_perf_diag <- ya_get_predictor_labels(example_model) |>
     dplyr::left_join(summ_perf_obj$data_long, by = "predictor") |>
     dplyr::mutate(
       label_withPred = forcats::fct_reorder(label_withPred, Performance_Ratio)
-    ) |>
+    )
+  p_perf_diag <- d_perf_diag |>
     ggplot2::ggplot(ggplot2::aes(x = Performance_Ratio, y = label_withPred)) +
     ggdist::stat_dotsinterval() +
     # ggplot2::geom_boxplot(color = "darkgrey", outlier.shape = NA) +
@@ -2489,12 +2799,15 @@ kda_regression_with_imputation <- function(
       cpl = cpl,
       res_grid = res_grid
     ),
+    model = model_obj,
     importance = summ_imp_obj,
     performance = summ_perf_obj,
     ipma = summ_ipma_obj,
     plots = list(
-      diagnostics_importance = p_imp_diag,
-      diagnostics_performance = p_perf_diag,
+      diagnostics_correlation = p_correlation,
+      diagnostics_importance = list(d = d_imp_diag, p = p_imp_diag),
+      diagnostics_performance = list(d = d_perf_diag, p = p_perf_diag),
+      model_forestPlot = p_forestPlot,
       importance_barPlot = p_imp,
       performance_barPlot = p_perf,
       ipma_scatterPlot = p_ipma

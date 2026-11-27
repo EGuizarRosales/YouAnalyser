@@ -13,6 +13,12 @@
   * Dominance analysis passed the unused argument `.prg` to `lm()`/`glm()`, which produced a warning for every submodel and imputed dataset.
 * Renamed the element `plots$diagnostics_corelation` of `kda_regression()` to `plots$diagnostics_correlation` (as already used in the KDA vignette). `kda_interactive_workflow()` accordingly saves the plot as `diagnostics_correlation.jpeg`.
 * Fixed the typo "Perdictor" in the titles of the imputation diagnostic plots of `kda_regression_with_imputation()`.
+* `kda_interactive_workflow()` now handles missing data. Instead of stopping with an error, it reports the missing values per variable and the number of affected respondents, and warns (orange) that the workflow assumes that the data was inspected thoroughly during the EDA and that missing values, also in the outcome, are imputed. Variables with more than 20% missing values are flagged in red. The KDA is then run with `kda_regression_with_imputation()` (100 imputations, predictive mean matching, seed 123, median aggregation); the R² check uses the median R² across the imputed datasets, the check for significant negative coefficients the pooled coefficients. The missing data pattern is additionally saved as `missings_pattern.jpeg`.
+* `kda_interactive_workflow()` no longer fails on logistic regression models (binary outcomes) when checking the R²: `performance::r2()` returns Tjur's R² under another name.
+* `kda_regression_with_imputation()` now returns the same structure as `kda_regression()`:
+  * New element `model` with the fitted `models` of all imputed datasets, the `parameters` pooled with Rubin's rules (`parameters::pool_parameters()`), the R² per imputed dataset (`r2`) and the aggregated R² (`r2_aggregated`, aggregated with `imputation_aggregation_function`).
+  * New plots `plots$model_forestPlot` (forest plot of the pooled coefficients) and `plots$diagnostics_correlation` (Pearson correlation matrix of the original data).
+  * **Breaking change:** `plots$diagnostics_importance` and `plots$diagnostics_performance` are now lists with the plot data `d` and the ggplot2 object `p`, like all other plots. Use e.g. `plots$diagnostics_importance$p` to print the plot.
 * `kda_importance_jrw()` (and thus `kda_regression()` with `importance_method = "jrw"` or `"auto"` with more than 15 predictors) no longer prints the messages of `rwa::rwa()` ("Parsing `F600` as a non-binary variable.", "Applying multiple regression to calculate relative weights...").
 
 ## Other changes

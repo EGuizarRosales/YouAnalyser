@@ -822,7 +822,7 @@ res_imp <- kda_regression_with_imputation(
 )
 ```
 
-The output is essentially the same as for the usual `kda_regression()` function, but the results are now based on the imputed data. You can access the plots and other outputs in the same way as for the usual `kda_regression()` function, e.g., `res_imp$plots$ipma_scatterPlot$p` to access the IPMA scatter plot. Note that there is an additional line in the subtitle, indicating that the results are based on imputed data (number of missing values, number of imputations, and method of aggregating the results across imputations).
+The output is essentially the same as for the usual `kda_regression()` function, but the results are now based on the imputed data. You can access the plots and other outputs in the same way as for the usual `kda_regression()` function: every plot in `res_imp$plots` is a list with the plot data `d` and the ggplot2 object `p`, e.g., `res_imp$plots$ipma_scatterPlot$p` to access the IPMA scatter plot. Note that there is an additional line in the subtitle, indicating that the results are based on imputed data (number of missing values, number of imputations, and method of aggregating the results across imputations).
 
 
 ``` r
@@ -834,13 +834,27 @@ res_imp$plots$ipma_scatterPlot$p
 <p class="caption">plot of chunk kda_regression_with_imputation-ipmaPlot</p>
 </div>
 
-Two plots are different from the regular `kda_regression()` function: `res_imp$plots$diagnostics_importance` and `res_imp$plots$diagnostics_performance` shows the distribution of variable importance and performance across the imputations.The plots show histograms (background) and the points with intervals at the bottom. The points indicate the median, the bolder inner line contains 66% (2/3) of the probability density and the thinner outer line contains 95% of the probability density.
+The regression coefficients are pooled across the imputed datasets with Rubin's rules (`parameters::pool_parameters()`): the pooled confidence intervals and p-values account for the additional uncertainty due to the imputation. The pooled coefficients are available in `res_imp$model$parameters` and shown in the forest plot. The R² in its subtitle is aggregated across the imputed datasets with the same function as the importance and performance (`imputation_aggregation_function`, by default the median).
+
+
+``` r
+res_imp$plots$model_forestPlot$p
+```
+
+<div class="figure">
+<img src="fig/kda-kda_regression_with_imputation-forestPlot-1.png" alt="plot of chunk kda_regression_with_imputation-forestPlot" width="100%" />
+<p class="caption">plot of chunk kda_regression_with_imputation-forestPlot</p>
+</div>
+
+As in `kda_regression(diagnostics = TRUE)`, `res_imp$plots$diagnostics_correlation` contains the correlation matrix, here computed on the original (not imputed) data with pairwise deletion of missing values. There is no `diagnostics_model` (`performance::check_model()`), as checking the assumptions of 100 models is not meaningful.
+
+Two plots are specific to `kda_regression_with_imputation()`: `res_imp$plots$diagnostics_importance$p` and `res_imp$plots$diagnostics_performance$p` show the distribution of variable importance and performance across the imputations. The plots show histograms (background) and the points with intervals at the bottom. The points indicate the median, the bolder inner line contains 66% (2/3) of the probability density and the thinner outer line contains 95% of the probability density.
 
 Imputation worked well if the distribution of variable importance and performance across the imputations is relatively narrow, i.e., if the points are close together and the intervals are not too wide. If the distribution is very wide, this may indicate that the results are not stable across the imputations and should be interpreted with caution. The examples below show very good imputation diagnostics (narrow distributions).
 
 
 ``` r
-res_imp$plots$diagnostics_importance
+res_imp$plots$diagnostics_importance$p
 ```
 
 <div class="figure">
@@ -850,13 +864,15 @@ res_imp$plots$diagnostics_importance
 
 
 ``` r
-res_imp$plots$diagnostics_performance
+res_imp$plots$diagnostics_performance$p
 ```
 
 <div class="figure">
 <img src="fig/kda-kda_regression_with_imputation-diagnostics-performance-1.png" alt="plot of chunk kda_regression_with_imputation-diagnostics-performance" width="100%" />
 <p class="caption">plot of chunk kda_regression_with_imputation-diagnostics-performance</p>
 </div>
+
+The interactive workflow `kda_interactive_workflow()` handles missing data automatically: if the data has missing values, it reports them, warns that it relies on a thorough inspection of the data during EDA (all missing values must be genuine missing values that may be imputed), and runs `kda_regression_with_imputation()` with `m = 100` imputations instead of `kda_regression()`.
 
 ---
 

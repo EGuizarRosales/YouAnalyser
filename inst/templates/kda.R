@@ -45,7 +45,10 @@ myData <- haven::read_sav(my_path_to_data) |>
 #---- 1. EDA -----
 
 # Get an overview of the data. Confirm there are no unexpected values
-# (e.g., values like "99") and no missing values.
+# (e.g., values like "99") and no missing values. If there are missing values
+# that are genuine and may be imputed, use kda_regression_with_imputation()
+# instead of kda_regression() below (the interactive workflow does this
+# automatically).
 eda_summary(myData)
 
 # Inspect correlations among the variables.
