@@ -7,40 +7,77 @@
 dp_label_automatically(data, theoretical_min_max_values = NULL)
 }
 \arguments{
-\item{data}{A data frame to be checked and labelled. This can be a labelled data frame or an unlabelled data frame.}
+\item{data}{A data frame, labelled or unlabelled, with numeric or
+character variables.}
 
-\item{theoretical_min_max_values}{An optional data frame with columns "variable", "min", and "max" that provides theoretical minimum and maximum values for variables. If provided, these values will be used to fill in missing value labels instead of using observed min/max values from the data.}
+\item{theoretical_min_max_values}{An optional data frame with the columns
+\code{variable}, \code{min} and \code{max}, giving the theoretical endpoints of the
+scale of some or all variables (e.g. \code{1} and \code{7} for a 7-point scale).
+For the variables listed, these values are used instead of the observed
+minimum and maximum.}
 }
 \value{
-A labelled data frame with missing variable labels and value labels filled in.
+\code{data}, in which every variable has a variable label (attribute
+\code{label}) and value labels (attribute \code{labels}). Variables that were
+labelled automatically are \code{haven_labelled} vectors. Warnings list the
+variables that were labelled automatically.
 }
 \description{
-This function checks for missing variable labels and value labels
-in a data frame and automatically fills them in. For missing variable labels,
-it uses the variable name as a fallback. For missing value labels, it uses
-the observed minimum and maximum values in the data, or theoretical minimum
-and maximum values if provided by the user.
+Fills in missing variable labels and value labels, so that a data frame
+can be used with functions that expect fully labelled data (e.g.
+\code{\link[=kda_interactive_workflow]{kda_interactive_workflow()}}). Variables without a variable label get
+their name as label. Variables without value labels get labels for their
+minimum and maximum value, taken from the data or from
+\code{theoretical_min_max_values}.
+}
+\details{
+Use this function only if no codebook is available: the labels it creates
+are placeholders, not a description of the data. Prefer
+\code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}} with a codebook whenever possible.
+
+Value labels are created for the endpoints of the scale only (e.g. \code{1}
+and \code{7}), with the values themselves as labels. By default, the endpoints
+are the observed minimum and maximum, which can be wrong: if nobody chose
+the lowest category of a 1-7 scale, the scale is labelled as 2-7. Supply
+the theoretical endpoints with \code{theoretical_min_max_values} to avoid this.
+
+Variables that already have a variable label or value labels keep them.
+The function warns which variables were labelled automatically, so that
+the result can be checked with \code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}}.
 }
 \examples{
-# Create an example data frame with some missing variable labels and value labels
-bkw_processed_missing_labels <- bkw_processed |>
-  dplyr::mutate(dplyr::across(paste0("F800_", 1:5), \(x) {
-    haven::zap_label(x)
-  })) |>
- dplyr::mutate(dplyr::across(paste0("F800_", 4:5), \(x) {
-   haven::zap_labels(x)
- }))
-# Fill in missing labels using the function
-out <- dp_label_automatically(bkw_processed_missing_labels)
-# Check the results
-dp_inspect_codebook(out)
+# Example data: 20 respondents; remove the variable labels of F800_1 to
+# F800_5 and the value labels of F800_4 and F800_5
+bkw_partly_labelled <- bkw_processed |>
+  dplyr::slice_head(n = 20) |>
+  dplyr::select(F600, F800_1:F800_5) |>
+  dplyr::mutate(
+    dplyr::across(F800_1:F800_5, haven::zap_label),
+    dplyr::across(F800_4:F800_5, haven::zap_labels)
+  )
+dp_inspect_codebook(bkw_partly_labelled)
 
-# Create a theoretical min/max data frame
+# Fill in the missing labels with the observed min/max values:
+# nobody chose 1 or 2, so F800_4 is labelled as a 3-7 scale
+out <- dp_label_automatically(bkw_partly_labelled)
+sjlabelled::get_labels(out$F800_4, values = "as.name")
+
+# Better: supply the theoretical min/max of the 1-7 scale
 theoretical_min_max <- data.frame(
- variable = paste0("F800_", 1:5),
- min = c(1, 1, 1, 1, 1),
- max = c(7, 7, 7, 7, 7)
+  variable = c("F800_4", "F800_5"),
+  min = 1,
+  max = 7
 )
-# Fill in missing labels using the function with theoretical min/max values
-out_with_theoretical <- dp_label_automatically(bkw_processed_missing_labels, theoretical_min_max)
+out <- dp_label_automatically(bkw_partly_labelled, theoretical_min_max)
+sjlabelled::get_labels(out$F800_4, values = "as.name")
 }
+\seealso{
+\code{vignette("dp")} for the complete data processing workflow.
+
+Other data processing:
+\code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}},
+\code{\link[=dp_copy_codebook_template]{dp_copy_codebook_template()}},
+\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}},
+\code{\link[=dp_recode_missing]{dp_recode_missing()}}
+}
+\concept{data processing}

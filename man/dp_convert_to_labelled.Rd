@@ -7,25 +7,76 @@
 dp_convert_to_labelled(data, codebook)
 }
 \arguments{
-\item{data}{A data frame to be converted to a labelled data frame, e.g. read in from a .csv or .xlsx file.}
+\item{data}{A data frame to be labelled, e.g. read with
+\code{\link[openxlsx:read.xlsx]{openxlsx::read.xlsx()}} or \code{\link[utils:read.csv]{utils::read.csv()}}.}
 
-\item{codebook}{A data frame containing the codebook information, with columns "variable", "variable_label", "value", and "value_label".}
+\item{codebook}{A data frame with the columns \code{variable},
+\code{variable_label}, \code{value} and \code{value_label}, in long format (one row per
+value). All variables in \code{codebook$variable} must exist in \code{data}.}
 }
 \value{
-A \code{haven::labelled} data frame with variable labels and value labels added according to the provided codebook.
+\code{data} as a tibble, in which all variables listed in \code{codebook}
+are \code{haven_labelled} vectors with a variable label (attribute \code{label})
+and value labels (attribute \code{labels}).
 }
 \description{
-Convert a data frame to a labelled data frame using a codebook
+Adds variable labels and value labels from a codebook to an unlabelled
+data frame, e.g. one read from a \code{.csv} or \code{.xlsx} file. The result is a
+labelled data frame, as if the data had been read from an SPSS file with
+\code{\link[haven:read_sav]{haven::read_sav()}}, and can be used with all functions of YouAnalyser
+and saved as \code{.sav} file with \code{\link[haven:write_sav]{haven::write_sav()}}.
+}
+\details{
+The codebook is in \emph{long} format with one row per value (see
+\code{\link[=dp_copy_codebook_template]{dp_copy_codebook_template()}} for a template). For every variable listed
+in the codebook, the function
+\enumerate{
+\item collects the value labels from the columns \code{value} and \code{value_label},
+\item converts the variable with \code{\link[haven:labelled]{haven::labelled()}}, using these value
+labels and the \code{variable_label} as variable label.
+}
+
+Variables of \code{data} that are not listed in the codebook are left
+unchanged. Values that occur in the data but are not listed in the
+codebook remain valid values without a label (check with
+\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}}).
+
+The column \code{value} must have the same type as the variables in \code{data}
+(numeric codes for numeric variables, which is the usual case), and the
+\code{variable_label} must be identical in all rows of a variable.
 }
 \examples{
-# `data` should be a unlabelled data frame
-head(bkw_unlabelled, 5)
+# `bkw_unlabelled` has no variable labels or value labels
+head(bkw_unlabelled, 3)
 
-# `codebook` should be a data frame with the columns "variable",
-# "variable_label", "value" and "value_label" in *long* format
-head(bkw_labels, 3*7)
+# `bkw_labels` is its codebook, in long format: one row per value
+head(bkw_labels, 8)
 
-# Convert the unlabelled data to a labelled data frame using the codebook
-data_labelled <- dp_convert_to_labelled(bkw_unlabelled, bkw_labels)
-print(head(data_labelled, 5), n = Inf)
+# Convert the unlabelled data using the codebook
+bkw_labelled <- dp_convert_to_labelled(bkw_unlabelled, bkw_labels)
+dp_inspect_codebook(bkw_labelled[c("F600", "F800_1")])
+
+# The same with the data and the codebook read from .csv files
+path_data <- system.file("extdata", "bkw_unlabelled.csv", package = "YouAnalyser")
+path_codebook <- system.file("extdata", "bkw_labels.csv", package = "YouAnalyser")
+data_csv <- utils::read.csv(path_data)
+codebook_csv <- utils::read.csv(path_codebook)
+bkw_labelled_csv <- dp_convert_to_labelled(data_csv, codebook_csv)
+sjlabelled::get_label(bkw_labelled_csv$F600)
+
+# Save the labelled data as .sav file to keep the labels
+file_sav <- file.path(tempdir(), "bkw_labelled.sav")
+haven::write_sav(bkw_labelled, file_sav)
+unlink(file_sav)
 }
+\seealso{
+\code{\link[=dp_label_automatically]{dp_label_automatically()}} to label data without a codebook,
+\code{vignette("dp")} for the complete data processing workflow.
+
+Other data processing:
+\code{\link[=dp_copy_codebook_template]{dp_copy_codebook_template()}},
+\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}},
+\code{\link[=dp_label_automatically]{dp_label_automatically()}},
+\code{\link[=dp_recode_missing]{dp_recode_missing()}}
+}
+\concept{data processing}

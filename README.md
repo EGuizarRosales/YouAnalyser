@@ -88,8 +88,8 @@ not already in this format:
   use `dp_convert_to_labelled()` with a codebook - use with caution!)
 - `dp_inspect_codebook()`: Inspect the codebook of a labelled data frame
   (useful to check whether labelling worked as expected)
-- `dp_zap_missings()`: Remove missing values and their value labels from
-  a labelled data frame.
+- `dp_recode_missing()`: Recode user-defined missing values (e.g. 977 =
+  “keine Angabe”) to `NA` and remove their value labels.
 
 The convenience functions starting with `ya_` mostly take care of
 selecting files, defining file names, and saving plots:

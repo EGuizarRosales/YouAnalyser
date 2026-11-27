@@ -7,13 +7,108 @@
 dp_recode_missing(data, missing_values = NULL)
 }
 \arguments{
-\item{data}{A haven::labelled data frame.}
+\item{data}{A data frame, typically a labelled data frame as read from an
+SPSS file with \code{haven::read_sav(path, user_na = TRUE)}.}
 
-\item{missing_values}{A numeric vector of values to be treated as missing. If NULL (default), the function will attempt to automatically detect suspicious values that may indicate missings (e.g., -99, 9999) if they are \verb{<= 0} or \verb{>= 99}.}
+\item{missing_values}{A numeric vector of the values to recode to \code{NA},
+e.g. \code{c(777, 977)}. If \code{NULL} (default), nothing is recoded: the
+function stops with an error that lists suspicious values (see
+Details).}
 }
 \value{
-A haven::labelled data frame with user-defined missing values recoded to NA.
+\code{data}, with all values in \code{missing_values} recoded to \code{NA} and
+their value labels removed. All other values and labels are unchanged.
+A message confirms the recoding. With \code{missing_values = NULL}, an error
+listing the suspicious values.
 }
 \description{
-Recode user-defined missing values to NA
+Survey data often codes non-substantive answers such as "weiss nicht" or
+"keine Angabe" with special values (e.g. 99, 777, 977). These
+\emph{user-defined missing values} must be recoded to \code{NA} before an analysis,
+otherwise they are treated as valid answers and distort means,
+correlations and models. \code{dp_recode_missing()} recodes the given values to
+\code{NA} in all variables of \code{data} and removes their value labels.
+
+Called without \code{missing_values}, the function recodes nothing, but stops
+with a list of suspicious values per variable and a suggestion for
+\code{missing_values}.
 }
+\details{
+\strong{Detection of suspicious values.} With \code{missing_values = NULL}, the
+value labels of every variable are scanned for values \verb{<= 0} or \verb{>= 99},
+the usual ranges of missing codes. Only \emph{labelled} values are considered.
+The rule is a heuristic and has to be checked against the codebook
+(\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}}): it misses missing codes within the range of the
+scale (e.g. 14 = "habe kein persönliches Einkommen" in
+\code{deka_sample$q118}), and it flags valid values such as 0 = "No" in 0/1
+variables or 0 = "0 Kinder".
+
+\strong{Recoding.} All values of \code{data} that are in \code{missing_values} are set to
+\code{NA}, in \emph{every} variable, and their value labels are removed. If a
+variable has user-defined missing values in the SPSS sense (class
+\code{haven_labelled_spss}, read with \code{haven::read_sav(path, user_na = TRUE)}),
+the recoded values are also removed from its \code{na_values} attribute.
+
+\strong{Codes that are missing in only some variables.} The same code can mean
+"missing" in one variable and be a valid answer in another. In
+\link{deka_sample}, for example, 14 means "habe kein persönliches Einkommen"
+(no personal income) in \code{q118}, but "500.000 bis unter 1 Mio. Euro" in
+\code{q120}. Recoding 14 in the whole data frame would delete valid answers of
+\code{q120}. In this case, apply the function only to the variables concerned,
+i.e. to a subset of the data frame, and assign the result back:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{data[c("q118")] <- dp_recode_missing(data[c("q118")], missing_values = 14)
+}\if{html}{\out{</div>}}
+
+or, with dplyr, \code{dplyr::mutate(data, dp_recode_missing(dplyr::pick(q118), missing_values = 14))}. See the examples.
+}
+\examples{
+# 1. Find the missing codes: 977 and 777 = "keine Angabe"
+dp_inspect_codebook(deka_sample)
+
+# Without `missing_values`, the function lists suspicious values
+try(dp_recode_missing(deka_sample))
+
+# 2. Recode codes that mean "missing" in all variables
+deka_recoded <- dp_recode_missing(deka_sample, missing_values = c(777, 977))
+dp_inspect_codebook(deka_recoded)
+
+# 3. Recode a code that means "missing" in one variable only: in q118,
+# 14 = "habe kein persönliches Einkommen" is not an income category,
+# but in q120, 14 = "500.000 bis unter 1 Mio. Euro" is a valid answer.
+# Recode 14 in a subset of the data frame (here only q118):
+deka_recoded["q118"] <- dp_recode_missing(
+  deka_recoded["q118"],
+  missing_values = 14
+)
+table(deka_recoded$q118, useNA = "ifany") # 14 is now NA
+table(deka_recoded$q120, useNA = "ifany") # 14 is unchanged
+
+# The same with dplyr
+deka_recoded <- deka_sample |>
+  dp_recode_missing(missing_values = c(777, 977)) |>
+  dplyr::mutate(dp_recode_missing(dplyr::pick(q118), missing_values = 14))
+
+# Do NOT recode 14 in the whole data frame: this also deletes the valid
+# answers "500.000 bis unter 1 Mio. Euro" of q120
+wrong <- dp_recode_missing(deka_sample, missing_values = c(14, 777, 977))
+sum(deka_sample$q120 == 14) # valid answers before
+sum(wrong$q120 == 14, na.rm = TRUE) # lost
+
+# 4. Remove respondents with missing values (if appropriate)
+deka_complete <- tidyr::drop_na(deka_recoded)
+nrow(deka_complete)
+}
+\seealso{
+\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}} to find the missing codes and to check
+the result, \code{\link[tidyr:drop_na]{tidyr::drop_na()}} to remove respondents with missing
+values, \code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} to impute them instead,
+\code{vignette("dp")} for the complete data processing workflow.
+
+Other data processing:
+\code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}},
+\code{\link[=dp_copy_codebook_template]{dp_copy_codebook_template()}},
+\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}},
+\code{\link[=dp_label_automatically]{dp_label_automatically()}}
+}
+\concept{data processing}

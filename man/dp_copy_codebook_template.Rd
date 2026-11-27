@@ -2,16 +2,60 @@
 % Please edit documentation in R/dp.R
 \name{dp_copy_codebook_template}
 \alias{dp_copy_codebook_template}
-\title{Copy a codebook template to a specified file path}
+\title{Copy the codebook template}
 \usage{
 dp_copy_codebook_template(file_path)
 }
 \arguments{
-\item{file_path}{The file path where the codebook template should be copied.}
+\item{file_path}{A single string: the path of the Excel file (\code{.xlsx}) to
+create, e.g. chosen with \code{\link[=ya_choose_file_path]{ya_choose_file_path()}}. The directory is
+created if it does not exist.}
 }
 \value{
-NULL, invisibly. The codebook template is copied to the specified file path. If the directory does not exist, it is created.
+The path of the copied template (\code{file_path}), invisibly. Called
+for its side effect of copying the template.
 }
 \description{
-Copy a codebook template to a specified file path
+Copies an Excel codebook template to \code{file_path}. Fill in the template
+with the variable labels and value labels of an unlabelled dataset (e.g.
+read from a \code{.csv} or \code{.xlsx} file), read it back into R and pass it to
+\code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}} to turn the data into a labelled data frame.
 }
+\details{
+The template is the codebook of the example data \link{bkw_unlabelled} (the
+same as \link{bkw_labels}, shipped as
+\code{system.file("extdata", "bkw_labels.xlsx", package = "YouAnalyser")}), so it
+shows how a filled-in codebook looks. It is in \emph{long} format with one row
+per value and the four columns
+\itemize{
+\item \code{variable}: the name of the variable, exactly as in the data,
+\item \code{variable_label}: the variable label (e.g. the question text), repeated
+in every row of the variable,
+\item \code{value}: a value (code) of the variable, e.g. \code{1},
+\item \code{value_label}: the label of this value, e.g. \code{"1 - Überhaupt nicht attraktiv"}.
+}
+
+Keep the first row (the column names) unchanged and replace the example
+rows with those of your data. An existing file at \code{file_path} is
+overwritten.
+}
+\examples{
+file_xlsx <- file.path(tempdir(), "dp_example", "my_codebook.xlsx")
+dp_copy_codebook_template(file_xlsx)
+
+# The template is the codebook of `bkw_unlabelled`
+codebook <- openxlsx::read.xlsx(file_xlsx)
+head(codebook, 8)
+
+unlink(file.path(tempdir(), "dp_example"), recursive = TRUE)
+}
+\seealso{
+\code{vignette("dp")} for the complete data processing workflow.
+
+Other data processing:
+\code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}},
+\code{\link[=dp_inspect_codebook]{dp_inspect_codebook()}},
+\code{\link[=dp_label_automatically]{dp_label_automatically()}},
+\code{\link[=dp_recode_missing]{dp_recode_missing()}}
+}
+\concept{data processing}

@@ -4,16 +4,77 @@
 \alias{dp_inspect_codebook}
 \title{Inspect the codebook of a labelled data frame}
 \usage{
-dp_inspect_codebook(data, ...)
+dp_inspect_codebook(
+  data,
+  variable_label_width = 15,
+  value_label_width = 15,
+  max_values = 30,
+  ...
+)
 }
 \arguments{
-\item{data}{A labelled data frame, e.g. read in from a .sav file using haven::read_sav().}
+\item{data}{A data frame, typically a labelled data frame as read from an
+SPSS file with \code{haven::read_sav(path, user_na = TRUE)}. Unlabelled data
+frames work as well (the label columns are then empty).}
 
-\item{...}{Additional arguments passed to \code{datawizard::data_codebook()}, e.g. \code{variable_label_width} and \code{value_label_width} to control the width of variable labels and value labels in the output.}
+\item{variable_label_width, value_label_width}{A single integer: the number
+of characters after which variable labels and value labels are wrapped.}
+
+\item{max_values}{A single integer: the maximum number of distinct values
+shown per variable. Variables with more values (e.g. ids or open
+numeric answers) are truncated.}
+
+\item{...}{Further arguments passed to \code{\link[datawizard:data_codebook]{datawizard::data_codebook()}}, e.g.
+\code{select} to show only some variables or \code{range_at} to summarize numeric
+variables with many values as a range.}
 }
 \value{
-Prints a codebook to the console with variable names, variable labels, value labels, and frequencies.
+A \code{data_codebook} data frame, which prints as the codebook.
+Called mainly for the printed output.
 }
 \description{
-Inspect the codebook of a labelled data frame
+Prints a compact codebook of a (labelled) data frame to the console: for
+each variable its name, variable label, type, number of missing values,
+and the frequency of each value together with its value label. Use it
+right after importing a dataset, to see what the variables measure and
+which codes they use (e.g. 977 = "keine Angabe"), and after every
+processing step (e.g. \code{\link[=dp_recode_missing]{dp_recode_missing()}}, \code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}},
+\code{\link[=dp_label_automatically]{dp_label_automatically()}}) to check that it worked as expected.
 }
+\details{
+The function is a thin wrapper around \code{\link[datawizard:data_codebook]{datawizard::data_codebook()}} with
+defaults that suit survey data with long variable labels: labels are
+wrapped after 15 characters and up to 30 distinct values are shown per
+variable.
+
+Note that the codebook counts the \emph{observed} values of a variable. User-
+defined missing values (e.g. 99 = "weiss nicht") are therefore listed as
+regular values until they are recoded to \code{NA} with \code{\link[=dp_recode_missing]{dp_recode_missing()}}.
+Values that occur in the data but have no value label are shown without a
+label, and value labels that never occur are not shown.
+}
+\examples{
+# Three income and asset questions; note the codes 777 and 977
+# ("keine Angabe") at the end of the value labels
+dp_inspect_codebook(deka_sample)
+
+# Wider labels and only some variables
+dp_inspect_codebook(
+  bkw_processed[c("F600", "F800_1")],
+  variable_label_width = 40,
+  value_label_width = 30
+)
+
+# Unlabelled data: the label columns are empty
+dp_inspect_codebook(bkw_unlabelled[c("F600", "F800_1")])
+}
+\seealso{
+\code{vignette("dp")} for the complete data processing workflow.
+
+Other data processing:
+\code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}},
+\code{\link[=dp_copy_codebook_template]{dp_copy_codebook_template()}},
+\code{\link[=dp_label_automatically]{dp_label_automatically()}},
+\code{\link[=dp_recode_missing]{dp_recode_missing()}}
+}
+\concept{data processing}

@@ -1,5 +1,20 @@
 # YouAnalyser 0.9.4
 
+## Data processing (DP)
+
+* Completed the documentation of all `dp_` functions: every function now has a description, details, a full description of the returned object, links to the related functions and runnable examples on the bundled data. The functions are linked as one family ("data processing").
+* The documentation and the examples of `dp_recode_missing()` show how to handle a code that means "missing" in one variable but is a valid answer in another: in `deka_sample`, 14 = "habe kein persönliches Einkommen" in `q118`, but 14 = "500.000 bis unter 1 Mio. Euro" in `q120`. Recode such a code in a subset of the data frame only, e.g. `data["q118"] <- dp_recode_missing(data["q118"], missing_values = 14)`.
+* Fixed `dp_inspect_codebook()`: passing `variable_label_width` or `value_label_width` failed with "formal argument matched by multiple actual arguments". They are now arguments of the function (together with `max_values`), with unchanged defaults.
+* Fixed `dp_copy_codebook_template()`: it now creates the target directory if it does not exist (as documented), instead of failing. It now returns `file_path` invisibly.
+* `dp_convert_to_labelled()` now checks that `codebook` has the required columns and that all its variables exist in `data`, and always returns a tibble.
+* `dp_recode_missing()`:
+  * now checks that `data` is a data frame.
+  * now also removes the recoded values from the SPSS user-defined missing values (attribute `na_values`) of variables read with `haven::read_sav(user_na = TRUE)`.
+  * The message after recoding no longer suggests code with the name of the input data (e.g. `dp_inspect_codebook(dplyr::pick(q118))` when called inside `dplyr::mutate()`, or the name of the unrecoded input instead of the result).
+* New tests of the `dp_` functions.
+* Rewrote the data processing vignette (`vignette("dp")`) in the style of the EDA, KDA and segmentation vignettes: an introduction (labelled data, user-defined missing values, overview of the `dp_` functions, example data) and sections on inspecting labelled data, user-defined missing values (including codes that are missing in only some variables and what to do after recoding), converting unlabelled data with a codebook, labelling automatically and a summary of the complete workflow. Labels are accessed with sjlabelled, and the example of `dp_label_automatically()` now uses the correct 1-7 scale.
+* The README listed the non-existent function `dp_zap_missings()` instead of `dp_recode_missing()`.
+
 ## Key Driver Analysis (KDA)
 
 * Completed the documentation of all `kda_` functions: every function now has a description, details on the method (sum of standardized coefficients, dominance analysis, Johnson's relative weights, rescaled performance, the IPMA quadrants), a full description of the returned objects, references, and runnable examples on the bundled `bkw_` data. The functions are linked as one family ("key driver analysis").
