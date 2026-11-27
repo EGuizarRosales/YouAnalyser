@@ -21,6 +21,11 @@
 # the vignettes (comma-separated), e.g.:
 #   PRECOMPILE_VIGNETTES=kda Rscript -e 'source("vignettes/precompile.R")'
 #
+# Each vignette is knitted in a fresh background R session (callr), so the
+# result is the same whether the script is run from the terminal, RStudio or
+# Positron: the session in which the script is sourced (its options, loaded
+# packages, graphics device and console width) does not affect the output.
+#
 # Afterwards, commit the `.Rmd.orig`, the generated `.Rmd` and the files in
 # `vignettes/fig/` together.
 
@@ -28,26 +33,46 @@ precompile_vignettes <- function(vignettes = c("kda", "seg")) {
   if (!file.exists("DESCRIPTION") || !dir.exists("vignettes")) {
     stop("Run this script from the package root (the folder with DESCRIPTION).")
   }
+  if (!requireNamespace("callr", quietly = TRUE)) {
+    stop("Install the package 'callr' to pre-compute the vignettes.")
+  }
 
-  # Use the current development version of the package. `library(YouAnalyser)`
-  # in the vignettes then reuses this version instead of the installed one.
-  pkgload::load_all(".", export_all = FALSE, quiet = TRUE)
-
-  old_wd <- setwd("vignettes")
-  on.exit(setwd(old_wd), add = TRUE)
+  pkg_dir <- normalizePath(".", winslash = "/")
 
   for (v in vignettes) {
-    src <- paste0(v, ".Rmd.orig")
+    src <- file.path(pkg_dir, "vignettes", paste0(v, ".Rmd.orig"))
     if (!file.exists(src)) {
       stop("Vignette source '", src, "' not found.")
     }
 
     # Remove the figures of the previous run, so that no outdated files remain
-    unlink(Sys.glob(file.path("fig", paste0(v, "-*.png"))))
+    unlink(Sys.glob(file.path(pkg_dir, "vignettes", "fig", paste0(v, "-*.png"))))
 
     message("Precomputing ", v, ".Rmd ...")
     t <- system.time(
-      knitr::knit(src, output = paste0(v, ".Rmd"), quiet = TRUE, envir = new.env())
+      callr::r(
+        function(pkg_dir, v) {
+          # Plain console output: wrapped at 80 characters, without colours
+          # and hyperlinks (which cli would otherwise add e.g. in Positron)
+          options(width = 80, cli.num_colors = 1, cli.hyperlink = FALSE)
+
+          # Use the current development version of the package.
+          # `library(YouAnalyser)` in the vignettes then reuses this version
+          # instead of the installed one.
+          pkgload::load_all(pkg_dir, export_all = FALSE, quiet = TRUE)
+
+          setwd(file.path(pkg_dir, "vignettes"))
+          knitr::knit(
+            paste0(v, ".Rmd.orig"),
+            output = paste0(v, ".Rmd"),
+            quiet = TRUE,
+            envir = new.env()
+          )
+          invisible(NULL)
+        },
+        args = list(pkg_dir = pkg_dir, v = v),
+        show = TRUE
+      )
     )
     message("  done in ", round(t[["elapsed"]]), " s")
   }

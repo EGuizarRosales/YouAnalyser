@@ -78,7 +78,8 @@ Suggests:
     shiny,
     synthpop,
     testthat (>= 3.0.0),
-    usethis
+    usethis,
+    withr
 VignetteBuilder: knitr
 Config/Needs/website: rmarkdown
 Config/roxygen2/version: 8.1.1

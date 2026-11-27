@@ -1769,7 +1769,8 @@ kda_regression <- function(
 #'    `./03_output/reports/<name>.pptx` ([kda_copy_pptx_template()]).
 #'
 #' The function requires an interactive session ([utils::menu()] and
-#' [readline()]).
+#' [readline()]). The console output of a complete run, with and without
+#' missing values, is shown in `vignette("kda", package = "YouAnalyser")`.
 #'
 #' @param path_to_data A single string: the path to the SPSS data file
 #'   (`.sav`). The file is copied into the project folder and read from
@@ -1876,7 +1877,7 @@ kda_interactive_workflow <- function(
     height = 20,
     verbose = FALSE
   )
-  utils::browseURL(tmp_file)
+  kda_workflow_open_file(tmp_file)
 
   # Systematic checking
   cols_with_missing <- names(data)[vapply(data, \(x) any(is.na(x)), logical(1))]
@@ -1925,7 +1926,7 @@ kda_interactive_workflow <- function(
   cli::cli_end()
 
   # Ask for confirmation
-  run_kda <- utils::menu(
+  run_kda <- kda_workflow_ask_menu(
     choices = c("Yes!", "No, I need to work on my data again."),
     title = "\nCould you confirm the above points? Are you ready to run the KDA?"
   )
@@ -2047,7 +2048,7 @@ kda_interactive_workflow <- function(
     cli::cli_text()
     cli::cli_text("How would you like to name your PowerPoint Reporting file?")
     cli::cli_text()
-    file_name <- readline(
+    file_name <- kda_workflow_ask_text(
       prompt = "Enter the file name (without extension, no special characters, no spaces): "
     )
 
@@ -2090,6 +2091,36 @@ kda_interactive_workflow <- function(
   cli::cli_rule()
 
   invisible(NULL)
+}
+
+#' User interaction in the interactive KDA workflow
+#'
+#' Thin wrappers around [utils::menu()], [readline()] and
+#' [utils::browseURL()]. They exist so that the user interaction of
+#' [kda_interactive_workflow()] can be replaced with
+#' [testthat::local_mocked_bindings()], e.g. in the tests and in the KDA
+#' vignette, which shows the console output of a complete run.
+#'
+#' @param choices,title Passed to [utils::menu()].
+#' @param prompt Passed to [readline()].
+#' @param path Passed to [utils::browseURL()].
+#' @returns The value of the wrapped function.
+#' @keywords internal
+#' @noRd
+kda_workflow_ask_menu <- function(choices, title) {
+  utils::menu(choices = choices, title = title)
+}
+
+#' @rdname kda_workflow_ask_menu
+#' @noRd
+kda_workflow_ask_text <- function(prompt) {
+  readline(prompt = prompt)
+}
+
+#' @rdname kda_workflow_ask_menu
+#' @noRd
+kda_workflow_open_file <- function(path) {
+  utils::browseURL(path)
 }
 
 #' Report missing values in the interactive KDA workflow

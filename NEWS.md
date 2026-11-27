@@ -24,6 +24,16 @@
 * `kda_importance_jrw()` now chooses linear or logistic relative weights based on the model (`lm()` or `glm(family = binomial())`) instead of letting `rwa::rwa()` guess from the outcome. Previously, a linear model of a binary outcome was silently analysed with logistic relative weights.
 * `kda_interactive_workflow()` now saves all plots with a single call to `ya_save_plot()` (see below). The file names are unchanged.
 * The KDA template (`inst/templates/kda.R`) and the KDA vignette now show how to save all plots of `kda_regression()` at once. The vignette shows two ways to save the IPMA plots of all segments: a named list of plots saved with one call to `ya_save_plot()`, and iterating with `purrr::walk2()`.
+* Restructured and updated the KDA vignette (`vignette("kda")`), from the general to the specific, in the style of the segmentation vignette:
+  * New introduction to the concepts of a KDA (importance, performance, the IPMA quadrants), an overview of the `kda_` functions and of the example data.
+  * 1. The interactive workflow: project setup and the complete console output of `kda_interactive_workflow()` for data without and with missing values, and the resulting output folder.
+  * 2. `kda_regression()`: arguments, the structure of the result and how to read each plot.
+  * 3. Missing data with `kda_regression_with_imputation()`.
+  * 4. Reporting: saving plots and charting the IPMA in PowerPoint.
+  * 5. Further topics: binary outcomes, choosing the importance method, model diagnostics, the individual functions of a KDA (`kda_importance_*()`, `kda_performance()`, `kda_ipma()` and the plot functions, including a comparison of the importance methods) and KDAs for several groups.
+  * The appendix on the importance methods now also covers Johnson's relative weights for logistic regression models (rescaled to Tjur's R²), and all references are collected at the end.
+  * All plots are now created when the vignette is pre-computed; the manually saved figures (`vignettes/fig/*.jpeg`) were removed. The vignette refers to the correct template path (`02_scripts/kda.R`) and argument name (`importance_barPlot_args`).
+* `kda_interactive_workflow()` now asks for confirmation, asks for the file name and opens the correlation matrix through small internal helper functions, so that the workflow can be run non-interactively in the tests and in the KDA vignette. The behaviour is unchanged. New tests of the workflow (`withr` was added to the suggested packages).
 
 ## Other changes
 
@@ -53,7 +63,7 @@ The R code of the `kda` and `seg` vignettes is no longer run when the package is
 
   From the terminal, the environment variable `PRECOMPILE_VIGNETTES` selects the vignettes, e.g. `PRECOMPILE_VIGNETTES=kda Rscript -e 'source("vignettes/precompile.R")'`.
 
-  The script loads the current development version of the package with `pkgload::load_all()`, knits each `.Rmd.orig` into the `.Rmd`, and writes the figures to `vignettes/fig/<vignette>-*.png` (old figures of that vignette are deleted first).
+  The script knits each `.Rmd.orig` into the `.Rmd` in a fresh background R session (`callr::r()`, so the package callr must be installed), loads the current development version of the package there with `pkgload::load_all()`, and writes the figures to `vignettes/fig/<vignette>-*.png` (old figures of that vignette are deleted first). The printed output is always plain text wrapped at 80 characters, without colours and hyperlinks. The result therefore does not depend on where the script is run from (terminal, RStudio or Positron): previously, running it in Positron added hyperlinks with temporary paths to the output, wrapped it at the width of the console, and lost plots printed inside functions.
 * Check the result (e.g. `devtools::build_rmd("vignettes/seg.Rmd")` or `devtools::build_vignettes()`), then commit the `.Rmd.orig`, the generated `.Rmd` and the changed files in `vignettes/fig/` together.
 * `R CMD check` no longer detects errors in the code of these vignettes, so run `vignettes/precompile.R` before every release.
 * The other vignettes (`dp`, `eda`, `psm`) are fast and still run normally. To pre-compute a new long-running vignette, save it as `vignettes/<name>.Rmd.orig`, add `fig.path = "fig/<name>-"` to its `knitr::opts_chunk$set()`, and add `"<name>"` to the default of `precompile_vignettes()`. The `.Rmd.orig` files and `precompile.R` are excluded from the package build in `.Rbuildignore`.

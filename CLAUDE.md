@@ -23,6 +23,8 @@ The vignettes `kda` and `seg` are pre-computed, because running their code takes
   Rscript -e 'source("vignettes/precompile.R")'                       # both
   PRECOMPILE_VIGNETTES=kda Rscript -e 'source("vignettes/precompile.R")'  # only kda
   ```
+
+  Each vignette is knitted in a fresh background R session (`callr`), so the output is the same from the terminal, RStudio or Positron (plain text, 80 characters wide, no hyperlinks).
 - **After regenerating:** check the generated `.Rmd` for unwanted output (progress bars, messages, errors, `#> Warning`); hide them with chunk options in the `.Rmd.orig` (e.g. `message = FALSE`), not by editing the `.Rmd`. Then commit the `.Rmd.orig`, the generated `.Rmd` and the changed files in `vignettes/fig/` together.
 - `R CMD check` does **not** run the code of these vignettes, so regenerate them before every release.
 - The vignettes `dp`, `eda` and `psm` are fast and are still knitted normally; edit their `.Rmd` directly.
