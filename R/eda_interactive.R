@@ -1618,7 +1618,7 @@ eda_finish_plot <- function(p, prep, facet, horizontal) {
 #' statistical tests, using [ggstatsplot::ggbetweenstats()] (numeric
 #' variables: violin plot, boxplot and individual data points) or
 #' [ggstatsplot::ggbarstats()] (categorical variables: stacked bar chart),
-#' in the YouAnalyser style (YouGov colors, `theme_classic()`). This is the
+#' in the YouAnalyser style (YouGov colors, [ggplot2::theme_classic()]). This is the
 #' plot of the "Detailed plot" tab of [eda_explore()].
 #'
 #' Requires the `ggstatsplot` package.

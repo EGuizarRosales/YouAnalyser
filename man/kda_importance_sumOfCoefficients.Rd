@@ -7,7 +7,8 @@
 kda_importance_sumOfCoefficients(model, standardize = TRUE)
 }
 \arguments{
-\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model.}
+\item{model}{A fitted linear (\code{\link[stats:lm]{stats::lm()}}) or logistic (\code{\link[stats:glm]{stats::glm()}} with
+\code{family = binomial()}) regression model.}
 
 \item{standardize}{Whether to standardize the coefficients. \code{TRUE}
 (default) refits the model on standardized data, \code{FALSE} uses the

@@ -45,7 +45,7 @@ respondents with consistent answers. The \code{weight} is a random weight
 a real survey weight; it serves to illustrate \code{\link[=psm_analysis_weighted]{psm_analysis_weighted()}}.
 
 The variables are haven-labelled with the original (German) variable
-labels. Convert the data with \code{as.data.frame()} before passing it to
+labels. Convert the data with \code{\link[=as.data.frame]{as.data.frame()}} before passing it to
 \code{\link[=psm_analysis]{psm_analysis()}}.
 }
 \examples{

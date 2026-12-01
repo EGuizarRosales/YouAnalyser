@@ -29,7 +29,7 @@ Required unless \code{model} is supplied.}
 
 \item{model}{A fitted regression model whose formula is used instead of
 \code{outcome} and \code{predictors}. Only the formula is used: the model is
-refitted on each imputed dataset (as \code{lm()} or logistic \code{glm()},
+refitted on each imputed dataset (as \code{\link[stats:lm]{stats::lm()}} or logistic \code{\link[stats:glm]{stats::glm()}},
 depending on the outcome).}
 
 \item{imputation_args}{A list of arguments passed to \code{\link[mice:mice]{mice::mice()}}.
@@ -125,7 +125,7 @@ the data), and the labels are restored on the completed datasets.
 values, so \code{data} should only contain the outcome, the predictors and
 optionally further variables that help to predict the missing values.
 \item \strong{KDA per imputed dataset.} On each completed dataset, the model is
-fitted (\code{lm()}, or \code{glm(family = binomial())} if the outcome has
+fitted (\code{\link[stats:lm]{stats::lm()}}, or \code{\link[stats:glm]{stats::glm()}} with \code{family = binomial()} if the outcome has
 exactly two distinct values), and the importance
 (\code{importance_method}, as in \code{\link[=kda_regression]{kda_regression()}}), the performance
 (\code{\link[=kda_performance]{kda_performance()}}) and the IPMA (\code{\link[=kda_ipma]{kda_ipma()}}) are computed.

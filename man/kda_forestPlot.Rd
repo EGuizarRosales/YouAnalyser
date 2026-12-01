@@ -7,7 +7,8 @@
 kda_forestPlot(model, model_parameters_args = list())
 }
 \arguments{
-\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model, fitted on haven-labelled data.}
+\item{model}{A fitted linear (\code{\link[stats:lm]{stats::lm()}}) or logistic (\code{\link[stats:glm]{stats::glm()}} with
+\code{family = binomial()}) regression model, fitted on haven-labelled data.}
 
 \item{model_parameters_args}{A list of further arguments passed to
 \code{\link[parameters:model_parameters]{parameters::model_parameters()}}. Defaults to \code{list()}.}

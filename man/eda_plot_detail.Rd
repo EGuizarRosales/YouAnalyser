@@ -70,7 +70,7 @@ Plots the distribution of a single variable by group with the results of
 statistical tests, using \code{\link[ggstatsplot:ggbetweenstats]{ggstatsplot::ggbetweenstats()}} (numeric
 variables: violin plot, boxplot and individual data points) or
 \code{\link[ggstatsplot:ggbarstats]{ggstatsplot::ggbarstats()}} (categorical variables: stacked bar chart),
-in the YouAnalyser style (YouGov colors, \code{theme_classic()}). This is the
+in the YouAnalyser style (YouGov colors, \code{\link[ggplot2:theme_classic]{ggplot2::theme_classic()}}). This is the
 plot of the "Detailed plot" tab of \code{\link[=eda_explore]{eda_explore()}}.
 
 Requires the \code{ggstatsplot} package.

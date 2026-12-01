@@ -12,7 +12,7 @@ pricesensitivitymeter::psm_analysis_weighted
 #' Wraps [survey::svydesign()] with an unclustered design (`ids = ~1`) and
 #' weights taken from a column of `data`, for use with
 #' [pricesensitivitymeter::psm_analysis_weighted()] (re-exported by
-#' YouAnalyser as `psm_analysis_weighted()`), which expects a survey design
+#' YouAnalyser as [psm_analysis_weighted()]), which expects a survey design
 #' instead of a data frame.
 #'
 #' @details
@@ -21,7 +21,7 @@ pricesensitivitymeter::psm_analysis_weighted
 #' correction. This is appropriate for typical online panel surveys weighted
 #' to population targets. For complex samples (e.g. with strata or clusters),
 #' build the design with [survey::svydesign()] directly and pass it to the
-#' `design` argument of `psm_analysis_weighted()`.
+#' `design` argument of [psm_analysis_weighted()].
 #'
 #' The weights must be positive and must not contain missing values. They
 #' are used as given (not rescaled).
@@ -107,7 +107,7 @@ psm_design_for_weighted <- function(data, weight_var) {
 #'   full price range of the data. Useful if a few respondents gave very high
 #'   prices, which compress the interesting part of the plot.
 #' @param currency_prefix String prefixed to the price axis labels via
-#'   `scales::label_currency()`. Defaults to `"CHF "`.
+#'   [scales::label_currency()]. Defaults to `"CHF "`.
 #'
 #' @returns A named list of `ggplot` objects:
 #'   * `psm`: the price sensitivity meter plot.

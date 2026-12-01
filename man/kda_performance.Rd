@@ -7,7 +7,8 @@
 kda_performance(model)
 }
 \arguments{
-\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model, fitted on haven-labelled data.}
+\item{model}{A fitted linear (\code{\link[stats:lm]{stats::lm()}}) or logistic (\code{\link[stats:glm]{stats::glm()}} with
+\code{family = binomial()}) regression model, fitted on haven-labelled data.}
 }
 \value{
 A list with the elements:

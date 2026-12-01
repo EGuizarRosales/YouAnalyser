@@ -400,7 +400,7 @@
 #' a real survey weight; it serves to illustrate [psm_analysis_weighted()].
 #'
 #' The variables are haven-labelled with the original (German) variable
-#' labels. Convert the data with `as.data.frame()` before passing it to
+#' labels. Convert the data with [as.data.frame()] before passing it to
 #' [psm_analysis()].
 #'
 #' @format ## `chm_synthetic`

@@ -209,8 +209,8 @@ kda_copy_pptx_template <- function(file_path) {
 #' sign; prefer [kda_importance_domir()] or [kda_importance_jrw()] in this
 #' case.
 #'
-#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
-#'   binomial())`) regression model.
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()] with
+#'   `family = binomial()`) regression model.
 #' @param standardize Whether to standardize the coefficients. `TRUE`
 #'   (default) refits the model on standardized data, `FALSE` uses the
 #'   unstandardized coefficients. A string (e.g. `"basic"`) is passed to the
@@ -300,8 +300,8 @@ kda_importance_sumOfCoefficients <- function(model, standardize = TRUE) {
 #' [kda_importance_jrw()], which approximates the general dominance
 #' statistics.
 #'
-#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
-#'   binomial())`) regression model.
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()] with
+#'   `family = binomial()`) regression model.
 #' @param domir_args A list of further arguments passed to [domir::domin()],
 #'   e.g. `sets` (predictors that enter the submodels together) or `all`
 #'   (predictors included in every submodel). A supplied list replaces the
@@ -473,7 +473,7 @@ kda_importance_domir <- function(
 #' (`Importance_Ratio`) are not affected. The original weights of
 #' [rwa::rwa()] are kept in the columns `Raw.RelWeight` and
 #' `Rescaled.RelWeight`. Whether the linear or the logistic variant is used
-#' is determined by the model (`lm()` or `glm(family = binomial())`), not by
+#' is determined by the model ([stats::lm()] or [stats::glm()] with `family = binomial()`), not by
 #' the number of distinct values of the outcome.
 #'
 #' For each predictor:
@@ -487,8 +487,8 @@ kda_importance_domir <- function(
 #' Only the variables of the model are used (from the model frame, i.e.
 #' complete cases). No bootstrap confidence intervals are computed.
 #'
-#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
-#'   binomial())`) regression model.
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()] with
+#'   `family = binomial()`) regression model.
 #'
 #' @returns A list with the elements:
 #'   * `out`: tibble with one row per predictor (sorted by importance) and the
@@ -611,8 +611,8 @@ kda_importance_jrw <- function(model) {
 #' The statistics are computed on the respondents used to fit the model
 #' (model frame, i.e. complete cases).
 #'
-#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
-#'   binomial())`) regression model, fitted on haven-labelled data.
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()] with
+#'   `family = binomial()`) regression model, fitted on haven-labelled data.
 #'
 #' @returns A list with the elements:
 #'   * `out`: tibble with one row per predictor and the columns `predictor`,
@@ -833,8 +833,8 @@ kda_ipma <- function(importance_obj, performance_obj) {
 #' All variables of the model must be haven-labelled with a variable label
 #' and value labels; otherwise an error is thrown.
 #'
-#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
-#'   binomial())`) regression model, fitted on haven-labelled data.
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()] with
+#'   `family = binomial()`) regression model, fitted on haven-labelled data.
 #' @param model_parameters_args A list of further arguments passed to
 #'   [parameters::model_parameters()]. Defaults to `list()`.
 #'
@@ -904,7 +904,7 @@ kda_forestPlot <- function(model, model_parameters_args = list()) {
 #' models, Tjur's \eqn{R^2} for logistic regression models (which
 #' [performance::r2()] returns under the name `R2_Tjur`).
 #'
-#' @param model A fitted `lm()` or logistic `glm()` model.
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()]) model.
 #' @returns A single number.
 #' @keywords internal
 #' @noRd
@@ -1463,8 +1463,8 @@ kda_ipma_scatterPlot <- function(
 #' The analysis consists of the following steps:
 #'
 #' 1. **Model.** If `data`, `outcome` and `predictors` are supplied, a linear
-#'    regression model (`lm()`) is fitted, or a logistic regression model
-#'    (`glm(family = binomial())`) if the outcome has exactly two distinct
+#'    regression model ([stats::lm()]) is fitted, or a logistic regression model
+#'    ([stats::glm()] with `family = binomial()`) if the outcome has exactly two distinct
 #'    values (which must then be coded 0 and 1). Alternatively, an already
 #'    fitted model can be supplied with `model`. The coefficients are shown
 #'    in a forest plot ([kda_forestPlot()]).
@@ -1493,7 +1493,7 @@ kda_ipma_scatterPlot <- function(
 #' used in the plots and the value labels define the range of the scales.
 #' If `data` is supplied, *all* of its columns must be haven-labelled, so
 #' select the outcome and predictors first. Missing values are excluded
-#' listwise by `lm()`/`glm()`; use [kda_regression_with_imputation()] to
+#' listwise by [stats::lm()]/[stats::glm()]; use [kda_regression_with_imputation()] to
 #' impute them instead.
 #'
 #' For a guided workflow including the export to PowerPoint, see
@@ -1506,13 +1506,13 @@ kda_ipma_scatterPlot <- function(
 #'   Required unless `model` is supplied.
 #' @param predictors A character vector with the names of the predictors.
 #'   Required unless `model` is supplied.
-#' @param model A fitted linear (`lm()`) or logistic (`glm(family =
-#'   binomial())`) regression model, fitted on haven-labelled data. If
+#' @param model A fitted linear ([stats::lm()]) or logistic ([stats::glm()] with
+#'   `family = binomial()`) regression model, fitted on haven-labelled data. If
 #'   supplied, `data`, `outcome` and `predictors` are ignored for the model
 #'   (but `data` is still checked for labels if supplied).
 #' @param diagnostics Logical. Whether to compute the model diagnostics
 #'   (correlation matrix and [performance::check_model()]). Defaults to
-#'   `FALSE`. See the
+#'   `FALSE`. See [performance::check_model()] and the
 #'   [performance documentation](https://easystats.github.io/performance/articles/check_model.html)
 #'   for the interpretation of the checks and possible solutions.
 #' @param importance_method The importance measure: one of `"auto"`
@@ -1537,7 +1537,7 @@ kda_ipma_scatterPlot <- function(
 #'     * `diagnostics_correlation`: correlation matrix ([eda_correlation()];
 #'       `NULL` unless `diagnostics = TRUE`).
 #'     * `diagnostics_model`: the output of [performance::check_model()],
-#'       which can be plotted with `plot()` (`NULL` unless
+#'       which can be plotted with [plot()] (`NULL` unless
 #'       `diagnostics = TRUE`).
 #'     * `model_forestPlot`: forest plot of the coefficients
 #'       ([kda_forestPlot()]).
@@ -2323,7 +2323,7 @@ kda_workflow_check_negative_coefficients <- function(parameters, pooled = FALSE)
 #'    values, so `data` should only contain the outcome, the predictors and
 #'    optionally further variables that help to predict the missing values.
 #' 2. **KDA per imputed dataset.** On each completed dataset, the model is
-#'    fitted (`lm()`, or `glm(family = binomial())` if the outcome has
+#'    fitted ([stats::lm()], or [stats::glm()] with `family = binomial()` if the outcome has
 #'    exactly two distinct values), and the importance
 #'    (`importance_method`, as in [kda_regression()]), the performance
 #'    ([kda_performance()]) and the IPMA ([kda_ipma()]) are computed.
@@ -2368,7 +2368,7 @@ kda_workflow_check_negative_coefficients <- function(parameters, pooled = FALSE)
 #'   Required unless `model` is supplied.
 #' @param model A fitted regression model whose formula is used instead of
 #'   `outcome` and `predictors`. Only the formula is used: the model is
-#'   refitted on each imputed dataset (as `lm()` or logistic `glm()`,
+#'   refitted on each imputed dataset (as [stats::lm()] or logistic [stats::glm()],
 #'   depending on the outcome).
 #' @param imputation_args A list of arguments passed to [mice::mice()].
 #'   Defaults to `list(m = 100, method = "pmm", seed = 123, printFlag =

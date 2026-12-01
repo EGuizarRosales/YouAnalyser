@@ -7,7 +7,8 @@
 kda_importance_jrw(model)
 }
 \arguments{
-\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model.}
+\item{model}{A fitted linear (\code{\link[stats:lm]{stats::lm()}}) or logistic (\code{\link[stats:glm]{stats::glm()}} with
+\code{family = binomial()}) regression model.}
 }
 \value{
 A list with the elements:
@@ -51,7 +52,7 @@ sums to Tjur's \eqn{R^2}; the shares of the predictors
 (\code{Importance_Ratio}) are not affected. The original weights of
 \code{\link[rwa:rwa]{rwa::rwa()}} are kept in the columns \code{Raw.RelWeight} and
 \code{Rescaled.RelWeight}. Whether the linear or the logistic variant is used
-is determined by the model (\code{lm()} or \code{glm(family = binomial())}), not by
+is determined by the model (\code{\link[stats:lm]{stats::lm()}} or \code{\link[stats:glm]{stats::glm()}} with \code{family = binomial()}), not by
 the number of distinct values of the outcome.
 
 For each predictor:

@@ -68,6 +68,12 @@
 
 * `ya_save_plot()` now also saves a named list of plots, e.g. `ya_save_plot(kda$plots, file_path = "my/folder")`. `file_path` is then the path to the folder where the plots are saved (created if it does not exist), and each plot is saved as `<name>.jpeg`, named by its name in the list. The elements of the list can be plots (e.g. the `plots` of the segmentation functions) or lists with the plot in element `p` (e.g. the `plots` of `kda_regression()` and `kda_regression_with_imputation()`). Elements without a plot are skipped with a warning. The paths of the saved files are returned invisibly. Saving a single plot works as before. The documentation now has examples.
 
+* Links in the documentation and the vignettes now point to help pages and vignettes instead of websites where possible: functions of other packages mentioned in the help pages (e.g. `stats::lm()`, `stats::glm()`, `performance::check_model()`, `scales::label_currency()`) and `psm_analysis_weighted()` are now linked, and the KDA vignette refers to `vignette("domir_basics", package = "domir")` instead of its CRAN URL. On the website, these links lead to the corresponding pages of the package websites.
+
+* The PSM vignette showed the screenshot of the sheet _Reach_ instead of _Revenue_ of `psm_data.xlsx`.
+
+* Removed the figures of the former KDA section of the README from `man/figures/` (2.8 MB), which were no longer used.
+
 * Fixed the NOTEs of `R CMD check`:
   * `psych`, which is required by `correlation` for tetrachoric and polychoric correlations (e.g. `eda_correlation(correlation_type = "tetrachoric")`), is now explicitly imported.
   * Functions from `stats`, `utils`, `grDevices` and `tidyselect` are now called with their namespace (e.g. `stats::lm()`), and the column names used with data masking are declared as global variables. Models fitted by `kda_regression()` therefore show `stats::lm(...)` / `stats::glm(...)` as call.
@@ -84,7 +90,7 @@ The R code of the `kda` and `seg` vignettes is no longer run when the package is
 * After editing a `.Rmd.orig` file, **or after changing a function whose output is shown in one of these vignettes**, regenerate them from the package root (e.g. the YouAnalyser R project):
 
   ```r
-  source("vignettes/precompile.R")   # both vignettes, takes about 5 minutes
+  source("vignettes/precompile.R")   # both vignettes, takes about 3 minutes
   precompile_vignettes("seg")        # once sourced: a single vignette
   ```
 

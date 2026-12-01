@@ -821,7 +821,7 @@ diagnostics$OUTLIERS
 #> - For variable: (Whole model)
 ```
 
-See the documentation of the performance package for the interpretation of the plots and what to do if assumptions are violated: [Checking model assumptions - linear models](https://easystats.github.io/performance/articles/check_model.html#linear-models-are-all-assumptions-for-linear-models-met).
+See `?performance::check_model` and the documentation of the performance package for the interpretation of the plots and what to do if assumptions are violated: [Checking model assumptions - linear models](https://easystats.github.io/performance/articles/check_model.html#linear-models-are-all-assumptions-for-linear-models-met).
 
 ## The building blocks of a KDA
 
@@ -1123,7 +1123,7 @@ The same approach works for the PowerPoint export (`kda_save_data_for_chart()`) 
 
 This appendix is intended for interested readers and as a reference if clients ask about the methods. Further resources:
 
-- The vignette of the domir package: <https://cran.r-project.org/web/packages/domir/vignettes/domir_basics.html>
+- The vignette of the domir package: `vignette("domir_basics", package = "domir")`
 - Grömping (2007) for dominance analysis and related methods, Johnson (2000) for relative weights and Tonidandel & LeBreton (2010) for their extension to logistic regression.
 
 ## Dominance analysis

@@ -17,7 +17,7 @@ full price range of the data. Useful if a few respondents gave very high
 prices, which compress the interesting part of the plot.}
 
 \item{currency_prefix}{String prefixed to the price axis labels via
-\code{scales::label_currency()}. Defaults to \code{"CHF "}.}
+\code{\link[scales:label_currency]{scales::label_currency()}}. Defaults to \code{"CHF "}.}
 }
 \value{
 A named list of \code{ggplot} objects:

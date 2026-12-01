@@ -171,7 +171,7 @@ This will result in a file that looks like this when opened in Excel. Note that 
 
 ![Screenshot of psm_data.xlsx sheet PSM (right-click -> "Open image in new tab" to zoom in)](fig/psm_psm_data_1.png)
 ![Screenshot of psm_data.xlsx sheet Reach (right-click -> "Open image in new tab" to zoom in)](fig/psm_psm_data_2.png)
-![Screenshot of psm_data.xlsx sheet Revenue(right-click -> "Open image in new tab" to zoom in)](fig/psm_psm_data_2.png)
+![Screenshot of psm_data.xlsx sheet Revenue (right-click -> "Open image in new tab" to zoom in)](fig/psm_psm_data_3.png)
 
 This file has the right structure and contains all the information needed to update a pre-formatted PowerPoint template that you can use for reporting. You can copy the PowerPoint template to your desired location using the `psm_copy_pptx_template()` function:
 

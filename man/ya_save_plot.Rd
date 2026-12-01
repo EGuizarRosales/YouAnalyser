@@ -49,7 +49,7 @@ is \code{TRUE}.
 }
 \details{
 \strong{A single plot} (e.g. a ggplot2 or patchwork object, or any object with a
-\code{plot()} method) is saved to \code{file_path}, which must end with \code{.jpeg}.
+\code{\link[=plot]{plot()}} method) is saved to \code{file_path}, which must end with \code{.jpeg}.
 
 \strong{A list of plots} is any plain (unclassed) list. It must be named, with
 unique, non-empty names. Each element is either

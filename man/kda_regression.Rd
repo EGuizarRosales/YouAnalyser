@@ -26,13 +26,14 @@ Required unless \code{model} is supplied.}
 \item{predictors}{A character vector with the names of the predictors.
 Required unless \code{model} is supplied.}
 
-\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model, fitted on haven-labelled data. If
+\item{model}{A fitted linear (\code{\link[stats:lm]{stats::lm()}}) or logistic (\code{\link[stats:glm]{stats::glm()}} with
+\code{family = binomial()}) regression model, fitted on haven-labelled data. If
 supplied, \code{data}, \code{outcome} and \code{predictors} are ignored for the model
 (but \code{data} is still checked for labels if supplied).}
 
 \item{diagnostics}{Logical. Whether to compute the model diagnostics
 (correlation matrix and \code{\link[performance:check_model]{performance::check_model()}}). Defaults to
-\code{FALSE}. See the
+\code{FALSE}. See \code{\link[performance:check_model]{performance::check_model()}} and the
 \href{https://easystats.github.io/performance/articles/check_model.html}{performance documentation}
 for the interpretation of the checks and possible solutions.}
 
@@ -64,7 +65,7 @@ the ggplot2 object \code{p}:
 \item \code{diagnostics_correlation}: correlation matrix (\code{\link[=eda_correlation]{eda_correlation()}};
 \code{NULL} unless \code{diagnostics = TRUE}).
 \item \code{diagnostics_model}: the output of \code{\link[performance:check_model]{performance::check_model()}},
-which can be plotted with \code{plot()} (\code{NULL} unless
+which can be plotted with \code{\link[=plot]{plot()}} (\code{NULL} unless
 \code{diagnostics = TRUE}).
 \item \code{model_forestPlot}: forest plot of the coefficients
 (\code{\link[=kda_forestPlot]{kda_forestPlot()}}).
@@ -89,8 +90,8 @@ separate functions (see "Details").
 The analysis consists of the following steps:
 \enumerate{
 \item \strong{Model.} If \code{data}, \code{outcome} and \code{predictors} are supplied, a linear
-regression model (\code{lm()}) is fitted, or a logistic regression model
-(\code{glm(family = binomial())}) if the outcome has exactly two distinct
+regression model (\code{\link[stats:lm]{stats::lm()}}) is fitted, or a logistic regression model
+(\code{\link[stats:glm]{stats::glm()}} with \code{family = binomial()}) if the outcome has exactly two distinct
 values (which must then be coded 0 and 1). Alternatively, an already
 fitted model can be supplied with \code{model}. The coefficients are shown
 in a forest plot (\code{\link[=kda_forestPlot]{kda_forestPlot()}}).
@@ -122,7 +123,7 @@ and value labels (e.g. read with \code{\link[haven:read_sav]{haven::read_sav()}}
 used in the plots and the value labels define the range of the scales.
 If \code{data} is supplied, \emph{all} of its columns must be haven-labelled, so
 select the outcome and predictors first. Missing values are excluded
-listwise by \code{lm()}/\code{glm()}; use \code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} to
+listwise by \code{\link[stats:lm]{stats::lm()}}/\code{\link[stats:glm]{stats::glm()}}; use \code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}} to
 impute them instead.
 
 For a guided workflow including the export to PowerPoint, see

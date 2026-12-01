@@ -255,7 +255,7 @@ ya_setup_folder_structure <- function(
 #'
 #' @details
 #' **A single plot** (e.g. a ggplot2 or patchwork object, or any object with a
-#' `plot()` method) is saved to `file_path`, which must end with `.jpeg`.
+#' [plot()] method) is saved to `file_path`, which must end with `.jpeg`.
 #'
 #' **A list of plots** is any plain (unclassed) list. It must be named, with
 #' unique, non-empty names. Each element is either

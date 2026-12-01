@@ -12,7 +12,8 @@ kda_importance_domir(
 )
 }
 \arguments{
-\item{model}{A fitted linear (\code{lm()}) or logistic (\code{glm(family = binomial())}) regression model.}
+\item{model}{A fitted linear (\code{\link[stats:lm]{stats::lm()}}) or logistic (\code{\link[stats:glm]{stats::glm()}} with
+\code{family = binomial()}) regression model.}
 
 \item{domir_args}{A list of further arguments passed to \code{\link[domir:domin]{domir::domin()}},
 e.g. \code{sets} (predictors that enter the submodels together) or \code{all}

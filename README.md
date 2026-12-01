@@ -105,8 +105,8 @@ importance and performance in an Importance-Performance Matrix Analysis
 (IPMA). For a detailed walkthrough, please refer to the [KDA
 vignette](https://eguizarrosales.github.io/YouAnalyser/articles/kda.html)
 (`vignette("kda", package = "YouAnalyser")`). A template script for a
-KDA project is available with
-`ya_setup_folder_structure(template = "kda")`.
+KDA project is created by `ya_setup_folder_structure()` with
+`template = "kda"`.
 
 - `kda_regression()`: Run the complete KDA (diagnostics, regression
   model, importance, performance, IPMA) with standardized results and
@@ -156,8 +156,8 @@ walkthrough, including the interpretation of all metrics, please refer
 to the [segmentation
 vignette](https://eguizarrosales.github.io/YouAnalyser/articles/seg.html)
 (`vignette("seg", package = "YouAnalyser")`). A template script for a
-segmentation project is available with
-`ya_setup_folder_structure(template = "seg")`.
+segmentation project is created by `ya_setup_folder_structure()` with
+`template = "seg"`.
 
 - `seg_prep_data()`: Prepare the clustering variables (missing values,
   rescaling) and compute the distance matrix.
