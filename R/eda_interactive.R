@@ -1392,19 +1392,23 @@ eda_plot_bar <- function(prep, vars, error, conf_level, total, facet, show_value
   stats_tbl <- eda_stats_numeric(long, conf_level)
   groups <- levels(stats_tbl$group)
 
+  # switch(), not case_when(): `error` is a single string (case_when() with a
+  # scalar condition is deprecated since dplyr 1.2.0)
   stats_tbl <- stats_tbl |>
     dplyr::mutate(
-      lo = dplyr::case_when(
-        error == "ci" ~ .data$ci_low,
-        error == "se" ~ .data$mean - .data$se,
-        error == "sd" ~ .data$mean - .data$sd,
-        .default = .data$mean
+      lo = switch(
+        error,
+        ci = .data$ci_low,
+        se = .data$mean - .data$se,
+        sd = .data$mean - .data$sd,
+        .data$mean
       ),
-      hi = dplyr::case_when(
-        error == "ci" ~ .data$ci_high,
-        error == "se" ~ .data$mean + .data$se,
-        error == "sd" ~ .data$mean + .data$sd,
-        .default = .data$mean
+      hi = switch(
+        error,
+        ci = .data$ci_high,
+        se = .data$mean + .data$se,
+        sd = .data$mean + .data$sd,
+        .data$mean
       ),
       value_label = formatC(.data$mean, format = "f", digits = digits)
     )
@@ -1622,7 +1626,9 @@ eda_finish_plot <- function(p, prep, facet, horizontal) {
 #' @details
 #' Numeric and categorical variables are distinguished as in
 #' [eda_describe()]. ggstatsplot does not support weights: the plot and all
-#' tests are unweighted (a caption says so if `weight` is given).
+#' tests are unweighted. If `weight` is given, the caption says so; it then
+#' replaces the Bayes factor that ggstatsplot shows in the caption of
+#' parametric tests.
 #'
 #' # Statistical tests
 #'
@@ -1657,7 +1663,8 @@ eda_finish_plot <- function(p, prep, facet, horizontal) {
 #' @param var Name of the variable to plot.
 #' @param group Name of the grouping variable (e.g. `"cluster_k4"`).
 #' @param weight Optional. Name of a weight variable. Only noted in the
-#'   caption, as ggstatsplot does not support weights.
+#'   caption (instead of the Bayes factor), as ggstatsplot does not support
+#'   weights.
 #' @param type Type of the tests: `"parametric"` (default),
 #'   `"nonparametric"`, `"robust"` or `"bayes"`. See "Statistical tests".
 #' @param violin,points,boxplot Show the violin plot, the individual data
@@ -1732,7 +1739,11 @@ eda_plot_detail <- function(
     dplyr::filter(!is.na(.data$y), !is.na(.data$g)) |>
     dplyr::mutate(g = droplevels(.data$g))
   title <- stringr::str_wrap(labels[[var]], 80)
-  caption <- if (!is.null(weight)) "Unweighted (ggstatsplot does not support weights)."
+  # The note on the weights is added with ggplot.component: ggstatsplot ignores
+  # its argument `caption` if it shows the Bayes factor there (bf.message)
+  weight_note <- if (!is.null(weight)) {
+    ggplot2::labs(caption = "Unweighted (ggstatsplot does not support weights).")
+  }
   theme <- ggplot2::theme_classic(base_size = 11)
   style <- ggplot2::theme(
     legend.position = "bottom",
@@ -1764,7 +1775,7 @@ eda_plot_detail <- function(
         c(list(width = 0.3), hidden)
       },
       violin.args = if (violin) list(width = 0.5, alpha = 0.2, na.rm = TRUE) else c(list(width = 0.5), hidden),
-      xlab = labels[[group]], ylab = var, title = title, caption = caption,
+      xlab = labels[[group]], ylab = var, title = title,
       ggtheme = theme,
       ggplot.component = list(
         # unnamed: matched to the groups in the order of the levels
@@ -1773,7 +1784,8 @@ eda_plot_detail <- function(
         ggplot2::labs(colour = NULL),
         style,
         # the groups are already on the x axis
-        ggplot2::theme(legend.position = "none")
+        ggplot2::theme(legend.position = "none"),
+        weight_note
       )
     )
   } else {
@@ -1782,11 +1794,12 @@ eda_plot_detail <- function(
       results.subtitle = results_subtitle, bf.message = results_subtitle,
       label = bar_label,
       p.adjust.method = p_adjust,
-      xlab = labels[[group]], legend.title = var, title = title, caption = caption,
+      xlab = labels[[group]], legend.title = var, title = title,
       ggtheme = theme,
       ggplot.component = list(
         ggplot2::scale_fill_manual(values = eda_category_colors(levels(d$y)), name = var),
-        style
+        style,
+        weight_note
       )
     )
   })

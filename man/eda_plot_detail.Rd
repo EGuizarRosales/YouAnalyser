@@ -31,7 +31,8 @@ of \code{\link[=seg_cluster]{seg_cluster()}} (see "Grouping by a cluster solutio
 \item{group}{Name of the grouping variable (e.g. \code{"cluster_k4"}).}
 
 \item{weight}{Optional. Name of a weight variable. Only noted in the
-caption, as ggstatsplot does not support weights.}
+caption (instead of the Bayes factor), as ggstatsplot does not support
+weights.}
 
 \item{treat_as}{\code{"auto"} (default), \code{"numeric"} or \code{"categorical"}. See
 "Numeric or categorical?".}
@@ -77,7 +78,9 @@ Requires the \code{ggstatsplot} package.
 \details{
 Numeric and categorical variables are distinguished as in
 \code{\link[=eda_describe]{eda_describe()}}. ggstatsplot does not support weights: the plot and all
-tests are unweighted (a caption says so if \code{weight} is given).
+tests are unweighted. If \code{weight} is given, the caption says so; it then
+replaces the Bayes factor that ggstatsplot shows in the caption of
+parametric tests.
 }
 \section{Statistical tests}{
 The tests are computed by ggstatsplot (via \code{statsExpressions}) and differ

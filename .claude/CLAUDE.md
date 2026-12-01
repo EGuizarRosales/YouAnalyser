@@ -40,6 +40,15 @@ The vignettes `kda` and `seg` are pre-computed, because running their code takes
   export RSTUDIO_PANDOC="$(cygpath -w "$LOCALAPPDATA/Programs/Positron/resources/app/quarto/bin/tools")"
   ```
 
+## Tests
+
+Details in `tests/README.md`. The tests come in two tiers:
+
+- **Fast tier (default, ~2 min):** `devtools::test()`; also run by `devtools::check()`. Keep it at about 2 minutes: small data, shared fixtures from `tests/testthat/helper-fixtures.R`.
+- **Slow tier (opt-in):** tests starting with `skip_if_not_slow()` run only if `YA_SLOW_TESTS=true`, e.g. `withr::with_envvar(c(YA_SLOW_TESTS = "true"), devtools::test())`. Run it before every release.
+- Explicit assertions against independent calculations only, no snapshot tests.
+- In the terminal, write R calls containing `|` or `>` to a script file and run it with Rscript: the Windows shell interprets them in `Rscript -e`.
+
 ## Conventions
 
 - Document every change in `NEWS.md` under the current development version.

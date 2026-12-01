@@ -48,12 +48,15 @@
   * 5. Further topics: binary outcomes, choosing the importance method, model diagnostics, the individual functions of a KDA (`kda_importance_*()`, `kda_performance()`, `kda_ipma()` and the plot functions, including a comparison of the importance methods) and KDAs for several groups.
   * The appendix on the importance methods now also covers Johnson's relative weights for logistic regression models (rescaled to Tjur's R²), and all references are collected at the end.
   * All plots are now created when the vignette is pre-computed; the manually saved figures (`vignettes/fig/*.jpeg`) were removed. The vignette refers to the correct template path (`02_scripts/kda.R`) and argument name (`importance_barPlot_args`).
+* Fixed `kda_interactive_workflow()`: if the model had statistically significant negative coefficients, the workflow stopped with the error "Multiple quantities for pluralization" instead of reporting them.
 * `kda_interactive_workflow()` now asks for confirmation, asks for the file name and opens the correlation matrix through small internal helper functions, so that the workflow can be run non-interactively in the tests and in the KDA vignette. The behaviour is unchanged. New tests of the workflow (`withr` was added to the suggested packages).
 
 ## Exploratory data analysis (EDA)
 
 * Rewrote the EDA vignette (`vignette("eda")`) in the style of the KDA and segmentation vignettes. It starts with an introduction (purpose of EDA, overview of the `eda_` functions with the questions they answer and when they are most useful, notes on labelled data and user-defined missing values, example data) and now covers all `eda_` functions in detail with examples on `sm_synthetic` and the `bkw_` data: `eda_summary()` (reading the summary, customizing the statistics), `eda_correlation()` (checking for multicollinearity and redundant items, choosing the correlation type), `eda_describe()` (numeric vs. categorical variables, weights and effective sample size, groups), `eda_test()` (omnibus tests, effect sizes, the four references of the comparisons, parametric vs. nonparametric tests, limitations), `eda_plot()` (bar charts, significance triangles and letters, boxplots, stacked bars, saving), `eda_plot_detail()` (test types, display options) and `eda_explore()` (with a screenshot of the app). The section "Going Further" (GGally, Positron) was removed.
 * `eda_summary()` no longer triggers datawizard's deprecation warnings for the arguments `iqr` and `quartiles`. The default of `describe_distribution_args` now selects the statistics with the new argument `indices` of `datawizard::describe_distribution()` (same output as before), and datawizard (>= 1.5.0) is required.
+* `eda_plot()` no longer triggers dplyr's deprecation warning "Calling `case_when()` with size 1 LHS inputs and size >1 RHS inputs was deprecated in dplyr 1.2.0" for bar charts of several variables or groups. The plots are unchanged.
+* Fixed `eda_plot_detail()`: with `weight`, the caption "Unweighted (ggstatsplot does not support weights)." was not shown, as ggstatsplot replaced it with the Bayes factor (the default with `results_subtitle = TRUE`). The note is now always shown if `weight` is given, instead of the Bayes factor. The test results in the subtitle are unchanged.
 
 ## Other changes
 
@@ -91,6 +94,21 @@ The R code of the `kda` and `seg` vignettes is no longer run when the package is
 * Check the result (e.g. `devtools::build_rmd("vignettes/seg.Rmd")` or `devtools::build_vignettes()`), then commit the `.Rmd.orig`, the generated `.Rmd` and the changed files in `vignettes/fig/` together.
 * `R CMD check` no longer detects errors in the code of these vignettes, so run `vignettes/precompile.R` before every release.
 * The other vignettes (`dp`, `eda`, `psm`) are fast and still run normally. To pre-compute a new long-running vignette, save it as `vignettes/<name>.Rmd.orig`, add `fig.path = "fig/<name>-"` to its `knitr::opts_chunk$set()`, and add `"<name>"` to the default of `precompile_vignettes()`. The `.Rmd.orig` files and `precompile.R` are excluded from the package build in `.Rbuildignore`.
+
+## For package developers: tests
+
+* New tests of
+  * the KDA functions (`kda_regression()`, `kda_regression_with_imputation()`, the importance and performance functions, `kda_ipma()`, the plots, the export to Excel and PowerPoint and the checks of `kda_interactive_workflow()`),
+  * the PSM functions,
+  * the EDA functions (`eda_summary()`, `eda_correlation()`, `eda_describe()`, `eda_test()`, `eda_plot()`, `eda_plot_detail()` and the helpers of `eda_explore()`),
+  * the segmentation functions not tested so far (`seg_prep_data()` options, `seg_distance()`, `seg_clustering_tendency()`, all methods of `seg_cluster()`, `seg_as_cluster()`, the plots, `seg_validation()`, `seg_optimal_clusters()` and the `seg_nbclust_*()` functions, `seg_compare_algorithms()` and the print methods),
+  * `ya_save_plot()`, the file choosers and the bundled datasets (structure as documented).
+
+  The results are checked against independent calculations, e.g. weighted means with `stats::weighted.mean()`, ANOVA and Kruskal-Wallis tests with `stats`, robust standard errors with `sandwich`, general dominance by hand, k-means and PAM with `stats` and `cluster`, and the validation measures with `cluster::silhouette()` and `fpc::cluster.stats()`. The fast tier covers 86% of the package code (measured with `covr::package_coverage()`); the main part not covered is the Shiny app of `eda_explore()`.
+* The tests now come in two tiers, described in `tests/README.md`:
+  * The **fast tier** runs by default with `devtools::test()` and `devtools::check()` and takes about 2 minutes.
+  * The **slow tier** (dominance analysis of 14 predictors, imputation with the default 100 imputations, `seg_optimal_clusters()` and `seg_compare_algorithms()` with their default settings) runs only if the environment variable `YA_SLOW_TESTS` is `"true"`, e.g. `withr::with_envvar(c(YA_SLOW_TESTS = "true"), devtools::test())`. Run it before every release. Slow tests start with `skip_if_not_slow()` (`tests/testthat/helper-tiers.R`).
+* Objects used by several test files are built once per test run (`tests/testthat/helper-fixtures.R`).
 
 # YouAnalyser 0.9.3
 

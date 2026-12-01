@@ -1,13 +1,7 @@
 skip_if_not_installed("clue")
 
-prep <- seg_prep_data(
-  sm_synthetic[1:400, ],
-  vars = dplyr::starts_with("F50_0_"),
-  id = "id",
-  missing = "mean",
-  verbose = FALSE
-)
-fit <- function(method, k = 3, ...) {
+prep <- fixture_seg_prep_mean()
+fit <-function(method, k = 3, ...) {
   seg_cluster(prep, method, k = k, ..., plots = FALSE, verbose = FALSE)
 }
 cl_km <- fit("kmeans")
@@ -130,6 +124,9 @@ test_that("respondents, pairwise results and the matrix are consistent", {
   expect_true(all(r$n_agree >= 2))
   expect_equal(r$all_agree, r$n_agree == 3)
   expect_s3_class(agr$plot, "ggplot")
+
+  msgs <- paste(testthat::capture_messages(print(agr)), collapse = "")
+  expect_match(msgs, "agree", ignore.case = TRUE)
 })
 
 test_that("the reference can be chosen by name", {

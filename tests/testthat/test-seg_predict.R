@@ -5,13 +5,7 @@ d_new <- sm_synthetic[401:600, ]
 
 # Deterministic preparation (mean imputation): predicting the original sample
 # must reproduce the original assignment
-prep_mean <- seg_prep_data(
-  d_train,
-  vars = dplyr::starts_with("F50_0_"),
-  id = "id",
-  missing = "mean",
-  verbose = FALSE
-)
+prep_mean <- fixture_seg_prep_mean()
 
 fit <- function(prep, method, ...) {
   seg_cluster(prep, method, ..., plots = FALSE, verbose = FALSE)

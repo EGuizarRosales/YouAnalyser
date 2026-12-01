@@ -2288,7 +2288,8 @@ kda_workflow_check_negative_coefficients <- function(parameters, pooled = FALSE)
     cli::cli_div(theme = list(.bullet = list(color = "orange")))
     cli::cli_bullets(
       c(
-        "!" = "Statistically significant negative coefficient{?s} {coeff_text}detected: {.val {negative_sig_coeffs}}",
+        # qty(): {?s} is followed by two values, cli cannot choose one itself
+        "!" = "{cli::qty(length(negative_sig_coeffs))}Statistically significant negative coefficient{?s} {coeff_text}detected: {.val {negative_sig_coeffs}}",
         "i" = "If simple correlations were positive, this might indicate suppression effects or multicollinearity.",
         "i" = "The importance methods {.val domir} and {.val jrw} (used by the default {.code importance_method = \"auto\"}) can help mitigate this issue.",
         ">" = "After the creation of plots, check {.file ./03_output/plots/model_forestPlot.jpeg} for a visual representation of the coefficients and their confidence intervals."
