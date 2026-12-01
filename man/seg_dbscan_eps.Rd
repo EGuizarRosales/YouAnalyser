@@ -16,8 +16,15 @@ point (DBSCAN) or minimum cluster size (HDBSCAN). \code{NULL} (default) uses
 twice the number of clustering variables.}
 }
 \value{
-A list with the elements \code{eps} (the suggested value), \code{min_pts},
-\code{knn} (tibble with the sorted distances) and \code{plot} (ggplot object).
+A list with the elements:
+\itemize{
+\item \code{eps}: the suggested value of \code{eps} (the distance at the knee).
+\item \code{min_pts}: the value of \code{min_pts} used.
+\item \code{knn}: tibble with the sorted \eqn{k}-nearest-neighbor distances
+(\code{rank}, \code{distance}).
+\item \code{plot}: ggplot object with the sorted distances and the suggested
+\code{eps} as a dashed line.
+}
 }
 \description{
 Computes the distance of each respondent to its \eqn{k}-th nearest
@@ -27,6 +34,23 @@ curve, where the distances start to increase sharply: respondents to the
 right of the knee are in sparse regions (noise). The knee is determined
 automatically as the point with the largest distance to the straight line
 between the first and the last point of the (normalized) curve.
+}
+\details{
+DBSCAN (\code{\link[=seg_cluster_density]{seg_cluster_density()}} with \code{method = "dbscan"}) needs two
+parameters: \code{min_pts}, the minimum number of respondents in the
+neighborhood of a core point, and \code{eps}, the radius of this neighborhood.
+Choose \code{min_pts} first (a common rule is twice the number of clustering
+variables, the default) and then \code{eps} with this function, using the same
+\code{min_pts}.
+
+The distances are computed with \code{\link[dbscan:kNNdist]{dbscan::kNNdist()}} (package dbscan
+required) on the distance matrix of \code{\link[=seg_prep_data]{seg_prep_data()}} if available, and
+on the prepared data (Euclidean distance) otherwise. The automatically
+determined knee is a starting point: check it in the plot and try
+somewhat smaller or larger values of \code{eps}. If the curve rises steadily
+without a clear knee, the data contains no clearly separated dense
+regions, which is common for survey data; DBSCAN then tends to find a
+single cluster or mostly noise.
 }
 \examples{
 \donttest{

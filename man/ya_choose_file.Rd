@@ -2,13 +2,43 @@
 % Please edit documentation in R/utils.R
 \name{ya_choose_file}
 \alias{ya_choose_file}
-\title{Choose a file and return its path}
+\title{Choose a file interactively and return its path}
 \usage{
 ya_choose_file()
 }
 \value{
-A single string representing the full file path of the chosen file. The function normalizes the file path to use forward slashes and ensures that the selected file exists.
+A single string: the full path of the chosen file. An error is
+thrown if the dialog is cancelled.
 }
 \description{
-Choose a file and return its path
+Opens a dialog to choose an existing file and returns its full path. Use
+it to choose interactively which file is read, e.g. an SPSS data file with
+\code{haven::read_sav(ya_choose_file(), user_na = TRUE)}.
 }
+\details{
+The file is chosen with \code{\link[tcltk:tk_choose.files]{tcltk::tk_choose.files()}}, which needs an
+interactive session with Tcl/Tk (included in the R installers for Windows
+and macOS). The dialog may open behind other windows. Choose a single
+file.
+
+The path is normalized with \code{\link[base:normalizePath]{base::normalizePath()}}, with forward slashes
+as separators (also on Windows), so it can be pasted into a script. To
+make the analysis reproducible, copy the printed path into the script
+instead of calling \code{ya_choose_file()} each time.
+}
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+file_path <- ya_choose_file()
+file_path
+
+# E.g. read the chosen SPSS file, keeping user-defined missing values
+data <- haven::read_sav(file_path, user_na = TRUE)
+\dontshow{\}) # examplesIf}
+}
+\seealso{
+Other utilities:
+\code{\link[=ya_choose_file_path]{ya_choose_file_path()}},
+\code{\link[=ya_save_plot]{ya_save_plot()}},
+\code{\link[=ya_setup_folder_structure]{ya_setup_folder_structure()}}
+}
+\concept{utilities}

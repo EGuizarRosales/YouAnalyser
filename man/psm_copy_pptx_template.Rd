@@ -2,16 +2,43 @@
 % Please edit documentation in R/psm.R
 \name{psm_copy_pptx_template}
 \alias{psm_copy_pptx_template}
-\title{Copy PowerPoint template to specified file path}
+\title{Copy the PSM PowerPoint template}
 \usage{
 psm_copy_pptx_template(file_path)
 }
 \arguments{
-\item{file_path}{A single string specifying the file path where the PowerPoint template will be copied to.}
+\item{file_path}{A single string: the path of the PowerPoint file
+(\code{.pptx}) to create. The directory is created if it does not exist.}
 }
 \value{
-NULL, invisibly. The PowerPoint template is copied to the specified file path. If the directory does not exist, it is created.
+\code{NULL}, invisibly. Called for its side effect of copying the
+template.
 }
 \description{
-Copy PowerPoint template to specified file path
+Copies the PSM PowerPoint template, which contains native PowerPoint
+charts of the price sensitivity meter, reach and revenue plots, to
+\code{file_path}. Fill the charts with the data written by
+\code{\link[=psm_save_data_for_chart]{psm_save_data_for_chart()}} ("Edit Data" > "Edit Data in Excel").
 }
+\details{
+The template is shipped with the package
+(\code{system.file("extdata", "psm_template.pptx", package = "YouAnalyser")}).
+An existing file at \code{file_path} is overwritten. After filling in the data,
+add the price points (IDP, OPP, range of acceptable prices) to the charts
+as needed, using the plots of \code{\link[=psm_plot]{psm_plot()}} as a guide; see
+\code{vignette("psm", package = "YouAnalyser")} for the complete workflow.
+}
+\examples{
+file_pptx <- file.path(tempdir(), "psm_report", "psm_chart.pptx")
+psm_copy_pptx_template(file_pptx)
+file.exists(file_pptx)
+
+unlink(file.path(tempdir(), "psm_report"), recursive = TRUE)
+}
+\seealso{
+Other price sensitivity meter:
+\code{\link[=psm_design_for_weighted]{psm_design_for_weighted()}},
+\code{\link[=psm_plot]{psm_plot()}},
+\code{\link[=psm_save_data_for_chart]{psm_save_data_for_chart()}}
+}
+\concept{price sensitivity meter}

@@ -65,9 +65,11 @@ eda_explore(km)
 }
 \seealso{
 Other eda:
+\code{\link[=eda_correlation]{eda_correlation()}},
 \code{\link[=eda_describe]{eda_describe()}},
 \code{\link[=eda_plot]{eda_plot()}},
 \code{\link[=eda_plot_detail]{eda_plot_detail()}},
+\code{\link[=eda_summary]{eda_summary()}},
 \code{\link[=eda_test]{eda_test()}}
 }
 \concept{eda}

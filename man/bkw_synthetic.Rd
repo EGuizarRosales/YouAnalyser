@@ -7,13 +7,13 @@
 \format{
 \subsection{\code{bkw_synthetic}}{
 
-A data frame with 1,216 rows and 18 columns:
+A tibble with 1,216 rows and 18 columns:
 \describe{
 \item{id}{unique identifier for each respondent, starting from 1}
-\item{country}{country of the respondent}
-\item{cluster}{segmentation-based cluster the respondent belongs to}
+\item{country}{country of the respondent (1: CH, 2: DE)}
+\item{cluster}{job cluster the respondent belongs to (1: Betrieb, Installation & Instandhaltung von Anlagen und Netzen, 2: Planung, Projektierung, Engineering, Architektur & Bauplanung, 3: Energie-, Finanz- & Commodity-Handel / Trading & Marktsteuerung, 4: IT, Software, Daten & digitale Lösungen, 5: Support- & Querschnittsfunktionen, 6: Early Careers)}
 \item{F600}{Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (1: Überhaupt nicht attraktiv - 7: Sehr attraktiv)}
-\item{F800_1, ..., F800_14}{Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")}
+\item{F800_1, ..., F800_14}{Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion"}
 }
 }
 }
@@ -26,4 +26,50 @@ Key Driver Analyses (linear regression with dominance analysis) were performed.
 The data includes the dependent variable (F600) and 14 independent variables (F800_1 to F800_14) used in the regression model.
 Additional grouping variables (country and cluster) are included to allow for subgroup analyses.
 }
+\details{
+The data was generated with \code{\link[synthpop:syn]{synthpop::syn()}} (CART method, seed 123) from
+the respondents of the original study who answered \code{F600} (see
+\code{data-raw/bkw_synthetic.R}). It reproduces the distributions of and the
+relationships between the variables, but contains no real respondents.
+
+All variables are haven-labelled with variable and value labels, as if
+read from an SPSS file. The data is also available as an SPSS file:
+\code{system.file("extdata", "bkw_synthetic.sav", package = "YouAnalyser")}.
+
+The other \code{bkw_} datasets are derived from this one:
+\itemize{
+\item \link{bkw_missings}: with missing values.
+\item \link{bkw_processed}: complete cases of the regression variables of
+\link{bkw_missings}.
+\item \link{bkw_bin}, \link{bkw_bin_outcome}, \link{bkw_bin_predictors}: \link{bkw_processed}
+with dichotomized variables.
+\item \link{bkw_unlabelled}, \link{bkw_labels}: \link{bkw_processed} without labels, and the
+labels as a separate codebook.
+}
+}
+\examples{
+# Variable and value labels
+sjlabelled::get_label(bkw_synthetic$F600)
+sjlabelled::get_labels(bkw_synthetic$F600, values = "p")
+
+# Respondents per country
+table(sjlabelled::as_label(bkw_synthetic$country))
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

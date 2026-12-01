@@ -7,10 +7,10 @@
 \format{
 \subsection{\code{bkw_processed}}{
 
-A data frame with 1,104 rows and 15 columns:
+A tibble with 1,104 rows and 15 columns:
 \describe{
 \item{F600}{Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (1: Überhaupt nicht attraktiv - 7: Sehr attraktiv)}
-\item{F800_1, ..., F800_14}{Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")}
+\item{F800_1, ..., F800_14}{Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion"}
 }
 }
 }
@@ -18,7 +18,40 @@ A data frame with 1,104 rows and 15 columns:
 bkw_processed
 }
 \description{
-Processed data created based on \link{bkw_missings}.
-Only the dependent variable (F600) and 14 independent variables (F800_1 to F800_14) used in the regression model are included. All NA values in these variables were removed to ensure the data is ready for analysis.
+Processed data created based on \link{bkw_missings}, ready for a key driver
+analysis. Only the dependent variable (F600) and the 14 independent
+variables (F800_1 to F800_14) used in the regression model are included.
+It is the example data of most \code{kda_} functions.
 }
+\details{
+Respondents with a missing value in any of the 15 variables were removed
+(listwise deletion, \code{\link[tidyr:drop_na]{tidyr::drop_na()}}), so 1,104 of the 1,216 respondents
+of \link{bkw_missings} remain (see \code{data-raw/bkw_processed.R}). All variables are
+haven-labelled with variable and value labels.
+}
+\examples{
+# Linear regression of the attractiveness on the first three predictors
+m <- lm(F600 ~ F800_1 + F800_2 + F800_3, data = bkw_processed)
+parameters::model_parameters(m)
+
+# Importance of the predictors
+kda_importance_jrw(m)$out
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

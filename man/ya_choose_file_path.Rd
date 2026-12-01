@@ -2,21 +2,48 @@
 % Please edit documentation in R/utils.R
 \name{ya_choose_file_path}
 \alias{ya_choose_file_path}
-\title{Choose an existing directory and define a new file in this directory, returning the full file path}
+\title{Choose a folder interactively and build a file path in it}
 \usage{
 ya_choose_file_path(file_name)
 }
 \arguments{
-\item{file_name}{A single string specifying the file name to be appended to the chosen directory path.}
+\item{file_name}{A single string: the name of the file (including its
+extension, e.g. \code{"my_plot.jpeg"}), appended to the chosen folder.}
 }
 \value{
-A single string representing the full file path, combining the chosen directory and the provided file name. The function normalizes the directory path to use forward slashes and ensures that the specified directory exists.
+A single string: the full path of the file, i.e. the chosen folder
+and \code{file_name}. An error is thrown if the dialog is cancelled.
 }
 \description{
-Choose an existing directory and define a new file in this directory, returning the full file path
+Opens a dialog to choose an existing folder and returns the path of a
+(new) file with the name \code{file_name} in that folder. Use it to choose
+interactively where an output is saved, e.g. with \code{\link[=ya_save_plot]{ya_save_plot()}},
+\code{\link[=kda_save_data_for_chart]{kda_save_data_for_chart()}} or \code{\link[=psm_save_data_for_chart]{psm_save_data_for_chart()}}.
+}
+\details{
+The folder is chosen with \code{\link[tcltk:tk_choose.dir]{tcltk::tk_choose.dir()}}, which needs an
+interactive session with Tcl/Tk (included in the R installers for Windows
+and macOS). The dialog may open behind other windows. The file itself is
+neither created nor checked: an existing file of the same name will be
+overwritten by the function that writes to the path.
+
+The path of the folder is normalized with \code{\link[base:normalizePath]{base::normalizePath()}}, with
+forward slashes as separators (also on Windows).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-ya_choose_file_path("my_plot.jpg")
+file_path <- ya_choose_file_path("my_plot.jpeg")
+file_path
+
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point()
+ya_save_plot(p, file_path)
 \dontshow{\}) # examplesIf}
 }
+\seealso{
+Other utilities:
+\code{\link[=ya_choose_file]{ya_choose_file()}},
+\code{\link[=ya_save_plot]{ya_save_plot()}},
+\code{\link[=ya_setup_folder_structure]{ya_setup_folder_structure()}}
+}
+\concept{utilities}

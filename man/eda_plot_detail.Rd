@@ -132,9 +132,11 @@ eda_plot_detail(sm_synthetic, var = "education", group = "cluster_benchmark")
 }
 \seealso{
 Other eda:
+\code{\link[=eda_correlation]{eda_correlation()}},
 \code{\link[=eda_describe]{eda_describe()}},
 \code{\link[=eda_explore]{eda_explore()}},
 \code{\link[=eda_plot]{eda_plot()}},
+\code{\link[=eda_summary]{eda_summary()}},
 \code{\link[=eda_test]{eda_test()}}
 }
 \concept{eda}

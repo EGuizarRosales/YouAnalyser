@@ -7,7 +7,7 @@
 \format{
 \subsection{\code{sm_synthetic}}{
 
-A data frame with 1,401 rows and 75 columns:
+A tibble (haven-labelled) with 1,401 rows and 75 columns:
 \describe{
 \item{id}{unique identifier for each respondent, starting from 1}
 \item{weight}{survey weight}
@@ -33,6 +33,46 @@ sm_synthetic
 Synthetic data generated from the 2024 wave of the Swissmilk study "Milch & Umwelt" (137241 Schweizer Milchproduzenten SMP, Milch & Umwelt 2024).
 The study includes a segmentation of respondents into four nutrition types based on 20 attitude items towards nutrition (\code{F50_0_1} to \code{F50_0_20}).
 The data includes the original segment membership (\code{cluster_benchmark}), the segmentation variables, profiling variables and sociodemographics.
-All "weiss nicht / keine Angabe" answers (code 99) were recoded to \code{NA}.
+It is the example data of the \code{seg_} functions and of \code{vignette("seg")}.
 }
+\details{
+The data was generated with \code{\link[synthpop:syn]{synthpop::syn()}} (CART method, seed 123) from
+the respondents of the 2024 wave (see \code{data-raw/sm_synthetic.R}). The
+segment membership (\code{cluster_benchmark}) was synthesized first, so that all
+other variables depend on it as in the original data. The data reproduces
+the distributions of and the relationships between the variables, but
+contains no real respondents.
+
+All "weiss nicht / keine Angabe" answers (code 99) were recoded to \code{NA},
+so the attitude items contain missing values. Prepare them for a cluster
+analysis with \code{\link[=seg_prep_data]{seg_prep_data()}}, e.g. with \code{missing = "mice"}. The attitude
+items show only a weak cluster structure, which is typical for real survey
+data; see \link{sim_segments} for data with a clear cluster structure. The data
+is also available as an SPSS file:
+\code{system.file("extdata", "sm_synthetic.sav", package = "YouAnalyser")}.
+}
+\examples{
+# Segment sizes of the original analysis
+table(sjlabelled::as_label(sm_synthetic$cluster_benchmark))
+
+# Missing values in the segmentation variables
+colSums(is.na(dplyr::select(sm_synthetic, dplyr::starts_with("F50_0_"))))
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

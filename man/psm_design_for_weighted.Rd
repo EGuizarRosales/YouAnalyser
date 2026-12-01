@@ -14,15 +14,45 @@ the weight column.}
 holds the survey weights.}
 }
 \value{
-A \code{survey.design} object, as returned by \code{\link[survey:svydesign]{survey::svydesign()}}.
+A \code{survey.design} object, as returned by \code{\link[survey:svydesign]{survey::svydesign()}},
+containing all columns of \code{data}.
 }
 \description{
 Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with an unclustered design (\code{ids = ~1}) and
 weights taken from a column of \code{data}, for use with
-\code{\link[pricesensitivitymeter:psm_analysis_weighted]{pricesensitivitymeter::psm_analysis_weighted()}}.
+\code{\link[pricesensitivitymeter:psm_analysis_weighted]{pricesensitivitymeter::psm_analysis_weighted()}} (re-exported by
+YouAnalyser as \code{psm_analysis_weighted()}), which expects a survey design
+instead of a data frame.
+}
+\details{
+The design treats the respondents as a simple random sample with unequal
+weights: no clusters (primary sampling units), strata or finite population
+correction. This is appropriate for typical online panel surveys weighted
+to population targets. For complex samples (e.g. with strata or clusters),
+build the design with \code{\link[survey:svydesign]{survey::svydesign()}} directly and pass it to the
+\code{design} argument of \code{psm_analysis_weighted()}.
+
+The weights must be positive and must not contain missing values. They
+are used as given (not rescaled).
 }
 \examples{
-\dontrun{
 design <- psm_design_for_weighted(chm_synthetic, weight_var = "weight")
+design
+
+psm_weighted <- psm_analysis_weighted(
+  design = design,
+  toocheap = "tooCheap",
+  cheap = "cheap",
+  expensive = "expensive",
+  tooexpensive = "tooExpensive",
+  validate = TRUE
+)
+summary(psm_weighted)
 }
+\seealso{
+Other price sensitivity meter:
+\code{\link[=psm_copy_pptx_template]{psm_copy_pptx_template()}},
+\code{\link[=psm_plot]{psm_plot()}},
+\code{\link[=psm_save_data_for_chart]{psm_save_data_for_chart()}}
 }
+\concept{price sensitivity meter}

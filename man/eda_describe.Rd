@@ -143,9 +143,11 @@ eda_describe(km, vars = dplyr::starts_with("item_"), group = "cluster_k3")
 them interactively.
 
 Other eda:
+\code{\link[=eda_correlation]{eda_correlation()}},
 \code{\link[=eda_explore]{eda_explore()}},
 \code{\link[=eda_plot]{eda_plot()}},
 \code{\link[=eda_plot_detail]{eda_plot_detail()}},
+\code{\link[=eda_summary]{eda_summary()}},
 \code{\link[=eda_test]{eda_test()}}
 }
 \concept{eda}

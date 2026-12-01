@@ -15,6 +15,50 @@ yougov_colors
 }
 \description{
 A named character vector containing the official YouGov colors with their corresponding hex codes.
-Colors were sourced from the YouGov Marketing Portal
+Colors were sourced from the YouGov Marketing Portal.
+The plots of the package use these colors; use them in your own plots to
+match the YouGov corporate design.
 }
+\details{
+The names consist of the color and a number (e.g. "Red 1", "Red 2",
+"Red 3"), the variants of a color. For plots that color several groups,
+use \link{yougov_palette}, an unnamed selection of these colors in a fixed
+order.
+
+Select single colors with double brackets (\code{yougov_colors[["Red 1"]]}),
+which drop the name. When passing several colors to the manual scales of
+ggplot2, remove the names with \code{\link[=unname]{unname()}}: ggplot2 matches named values
+against the levels of the grouping variable.
+}
+\examples{
+yougov_colors[["Red 1"]]
+names(yougov_colors)
+
+# Show all colors
+scales::show_col(yougov_colors)
+
+# Use selected colors in a plot
+ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), fill = factor(cyl))) +
+  ggplot2::geom_bar() +
+  ggplot2::scale_fill_manual(
+    values = unname(yougov_colors[c("Red 1", "Blue 1", "Teal 1")])
+  )
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

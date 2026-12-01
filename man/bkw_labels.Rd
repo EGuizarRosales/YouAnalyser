@@ -7,11 +7,12 @@
 \format{
 \subsection{\code{bkw_labels}}{
 
-A data frame with 1,104 rows and 15 columns:
+A tibble with 105 rows and 4 columns:
 \describe{
-\item{F600}{Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (1: Überhaupt nicht attraktiv - 7: Sehr attraktiv)}
-\item{F800_1, ..., F800_14}{Independent variables. Main question: Wie gut passt die BKW Ihrer Meinung nach uzu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")}
-...
+\item{variable}{variable name, e.g. \code{"F600"}}
+\item{variable_label}{variable label, e.g. "Wie attraktiv finden Sie die BKW als Arbeitgeberin?"}
+\item{value}{numeric code of the value, e.g. \code{1}}
+\item{value_label}{label of the value, e.g. "1 - Überhaupt nicht attraktiv"}
 }
 }
 }
@@ -19,7 +20,39 @@ A data frame with 1,104 rows and 15 columns:
 bkw_labels
 }
 \description{
-Data based on \link{bkw_processed} with variable and value labels.
-The data only contains variable labels and value labels, providing a codebook additionally needed if unlabelled data is read in, e.g. using .xlsx or .csv files..
+Codebook with the variable and value labels of \link{bkw_processed}, in the
+format expected by \code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}}. It is needed to label data
+that was read in without labels, e.g. from .csv or .xlsx files (see
+\link{bkw_unlabelled}).
 }
+\details{
+The codebook has one row per value label of each variable (15 variables
+with 7 value labels each); the variable label is repeated in each row of a
+variable (see \code{data-raw/bkw_unlabelled.R}). The same structure is used by
+the codebook template of \code{\link[=dp_copy_codebook_template]{dp_copy_codebook_template()}}. The codebook is
+also available as .csv and .xlsx files:
+\code{system.file("extdata", "bkw_labels.csv", package = "YouAnalyser")} and
+\code{system.file("extdata", "bkw_labels.xlsx", package = "YouAnalyser")}.
+}
+\examples{
+# Codebook of the dependent variable
+bkw_labels[bkw_labels$variable == "F600", ]
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

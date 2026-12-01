@@ -35,9 +35,38 @@ Thin wrapper around \code{\link[factoextra:get_dist]{factoextra::get_dist()}} an
 common interface. Usually called via \code{\link[=seg_prep_data]{seg_prep_data()}}, but can be used on
 its own on already prepared (e.g. standardized) data.
 }
+\details{
+The data is used as given: it is \emph{not} rescaled (\code{stand = FALSE}), so
+rescale variables measured on different scales first (e.g. with
+\code{\link[base:scale]{base::scale()}}, or use \code{\link[=seg_prep_data]{seg_prep_data()}}). Value labels are removed, so
+haven-labelled variables are treated as numeric.
+
+With \code{distance_engine = "auto"}, \code{\link[cluster:daisy]{cluster::daisy()}} is used for
+\code{distance = "gower"} and \code{\link[factoextra:get_dist]{factoextra::get_dist()}} otherwise. Missing values
+are only allowed with \code{\link[cluster:daisy]{cluster::daisy()}}, which computes the
+dissimilarities from the pairs of values available for both respondents.
+See \code{\link[=seg_prep_data]{seg_prep_data()}} for a description of the distance measures and when
+to use them.
+
+The distance matrix grows with the square of the number of respondents
+(e.g. about 400 MB for 10,000 respondents).
+}
 \examples{
 x <- scale(datasets::USArrests)
 d <- seg_distance(x, distance = "manhattan")
+as.matrix(d)[1:4, 1:4]
+
+# Gower distance (each variable is rescaled to its range internally)
 d_gower <- seg_distance(datasets::USArrests, distance = "gower")
+as.matrix(d_gower)[1:4, 1:4]
+
+# Ordered dissimilarity matrix
+factoextra::fviz_dist(d, show_labels = FALSE)
 
 }
+\seealso{
+Other data preparation:
+\code{\link[=seg_clustering_tendency]{seg_clustering_tendency()}},
+\code{\link[=seg_prep_data]{seg_prep_data()}}
+}
+\concept{data preparation}

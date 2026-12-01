@@ -55,4 +55,21 @@ table(cluster = cl$cluster, segment = cl$data_full$segment)
 cl$plots$heatmap
 }
 }
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

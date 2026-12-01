@@ -94,3 +94,10 @@ ya_save_plot(kda$plots, file.path(tempdir(), "kda_plots"), width = 30, height = 
 }
 
 }
+\seealso{
+Other utilities:
+\code{\link[=ya_choose_file]{ya_choose_file()}},
+\code{\link[=ya_choose_file_path]{ya_choose_file_path()}},
+\code{\link[=ya_setup_folder_structure]{ya_setup_folder_structure()}}
+}
+\concept{utilities}

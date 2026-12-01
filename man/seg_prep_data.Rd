@@ -230,4 +230,9 @@ prep <- seg_prep_data(
 }
 \seealso{
 \code{\link[=seg_distance]{seg_distance()}} to compute a distance matrix on already prepared data.
+
+Other data preparation:
+\code{\link[=seg_clustering_tendency]{seg_clustering_tendency()}},
+\code{\link[=seg_distance]{seg_distance()}}
 }
+\concept{data preparation}

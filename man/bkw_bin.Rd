@@ -7,11 +7,10 @@
 \format{
 \subsection{\code{bkw_bin}}{
 
-A data frame with 1,104 rows and 15 columns:
+A tibble with 1,104 rows and 15 columns:
 \describe{
 \item{F600}{Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (0: Nicht attraktiv, 1: Attraktiv)}
-\item{F800_1, ..., F800_14}{Independent variables. Main question: Wie gut passt die BKW Ihrer Meinung nach uzu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (0: Nicht gut, 1: Gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")}
-...
+\item{F800_1, ..., F800_14}{Independent variables. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (0: Nicht gut, 1: Gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion"}
 }
 }
 }
@@ -19,7 +18,49 @@ A data frame with 1,104 rows and 15 columns:
 bkw_bin
 }
 \description{
-Binary data based on \link{bkw_processed}.
-The dependent variable (F600) was dichotomized into a binary variable (0: "Nicht attraktiv", 1: "Attraktiv") based on a cutoff of 4. The independent variables (F800_1 to F800_14) were also dichotomized into binary variables (0: "Nicht gut", 1: "Gut") based on a cutoff of 4.
+\link{bkw_processed} with a binary dependent variable \emph{and} binary independent
+variables, to illustrate a key driver analysis with logistic regression
+and correlations of binary variables (e.g. tetrachoric correlations with
+\code{\link[=eda_correlation]{eda_correlation()}}).
 }
+\details{
+All variables were dichotomized at the middle of the 7-point scale: values
+of 4 or higher became 1, values below 4 became 0 (see
+\code{data-raw/bkw_bin.R}). The middle category 4 is thus counted as
+positive. About 80\% of the respondents find the BKW attractive
+(\code{F600 = 1}), and 78\% to 91\% rate the aspects as good. The variable labels
+of \link{bkw_processed} are kept; the value labels are replaced by the two new
+categories.
+
+See \link{bkw_bin_outcome} and \link{bkw_bin_predictors} for data in which only the
+dependent or only the independent variables are binary.
+}
+\examples{
+table(sjlabelled::as_label(bkw_bin$F600))
+
+# Logistic regression with binary predictors
+m <- stats::glm(
+  F600 ~ F800_1 + F800_2 + F800_3,
+  data = bkw_bin,
+  family = stats::binomial()
+)
+parameters::model_parameters(m, exponentiate = TRUE)
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

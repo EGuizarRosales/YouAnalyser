@@ -170,9 +170,11 @@ Statistician, 35}(3), 124-129.
 }
 \seealso{
 Other eda:
+\code{\link[=eda_correlation]{eda_correlation()}},
 \code{\link[=eda_describe]{eda_describe()}},
 \code{\link[=eda_explore]{eda_explore()}},
 \code{\link[=eda_plot]{eda_plot()}},
-\code{\link[=eda_plot_detail]{eda_plot_detail()}}
+\code{\link[=eda_plot_detail]{eda_plot_detail()}},
+\code{\link[=eda_summary]{eda_summary()}}
 }
 \concept{eda}

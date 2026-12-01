@@ -13,15 +13,21 @@ psm_plot(output_psm, xlim = NULL, currency_prefix = "CHF ")
 
 \item{xlim}{Numeric vector of length 2 giving the x-axis (price) limits
 passed to \code{ggplot2::coord_cartesian()}. Defaults to \code{NULL}, i.e. the
-full price range of the data.}
+full price range of the data. Useful if a few respondents gave very high
+prices, which compress the interesting part of the plot.}
 
 \item{currency_prefix}{String prefixed to the price axis labels via
 \code{scales::label_currency()}. Defaults to \code{"CHF "}.}
 }
 \value{
-A named list of \code{ggplot} objects: \code{psm} (the price sensitivity
-meter plot), \code{nms_reach} and \code{nms_revenue} (the NMS reach and revenue
-plots, or \code{NULL} if \code{output_psm$nms} is \code{FALSE}).
+A named list of \code{ggplot} objects:
+\itemize{
+\item \code{psm}: the price sensitivity meter plot.
+\item \code{nms_reach}: the reach per price, or \code{NULL} if the NMS extension was
+not used (\code{output_psm$nms} is \code{FALSE}).
+\item \code{nms_revenue}: the revenue per price, or \code{NULL} if the NMS extension
+was not used.
+}
 }
 \description{
 Creates the classic van Westendorp price sensitivity meter plot (with the
@@ -30,19 +36,70 @@ optimal price point, and the acceptable price range), plus, when the
 Newton-Miller-Smith (NMS) extension was used, the reach and revenue
 optimization plots.
 }
+\details{
+\strong{Price sensitivity meter plot} (\code{psm}). For each price, the curves show
+the share of respondents who consider the product
+\itemize{
+\item \emph{too cheap} (dotted blue) and \emph{not cheap} (solid blue, i.e. 1 minus the
+share who find it cheap),
+\item \emph{too expensive} (dotted red) and \emph{not expensive} (solid red, i.e. 1
+minus the share who find it expensive).
+}
+
+The intersections of the curves are labelled:
+\itemize{
+\item \strong{IDP} (indifference price point): \emph{not cheap} = \emph{not expensive}, i.e.
+as many respondents find the price cheap as expensive.
+\item \strong{OPP} (optimal price point): \emph{too cheap} = \emph{too expensive}, i.e. the
+price with the fewest respondents rejecting the product because of its
+price.
+\item \strong{LPR} / \strong{UPR} (lower / upper bound of the range of acceptable
+prices, shaded in grey): \emph{too cheap} = \emph{not cheap} and \emph{too expensive} =
+\emph{not expensive}. The definition of the range follows the
+\code{acceptable_range_definition} of the analysis.
+}
+
+\strong{NMS plots} (\code{nms_reach}, \code{nms_revenue}). With the NMS extension
+(arguments \code{pi_cheap} and \code{pi_expensive} of
+\code{\link[pricesensitivitymeter:psm_analysis]{pricesensitivitymeter::psm_analysis()}}), the purchase probabilities of
+the respondents are interpolated across all prices. The reach plot shows
+the expected share of buyers per price, the revenue plot reach times
+price. The dotted line marks the price that maximizes reach or revenue.
+
+The plots use the YouGov colors (\link{yougov_colors}) and \code{ggplot2::theme_bw()}
+and can be modified with the usual ggplot2 functions. For reporting with a
+native PowerPoint chart, see \code{\link[=psm_save_data_for_chart]{psm_save_data_for_chart()}} and
+\code{\link[=psm_copy_pptx_template]{psm_copy_pptx_template()}}.
+}
 \examples{
-\dontrun{
 psm_nms <- psm_analysis(
- data = as.data.frame(chm_synthetic),
- toocheap = "tooCheap",
- cheap = "cheap",
- expensive = "expensive",
- tooexpensive = "tooExpensive",
- pi_cheap = "purchaseIntentionCheap",
- pi_expensive = "purchaseIntentionExpensive",
- validate = TRUE
+  data = as.data.frame(chm_synthetic),
+  toocheap = "tooCheap",
+  cheap = "cheap",
+  expensive = "expensive",
+  tooexpensive = "tooExpensive",
+  pi_cheap = "purchaseIntentionCheap",
+  pi_expensive = "purchaseIntentionExpensive",
+  validate = TRUE
 )
-plots <- psm_plot(psm_result)
+plots <- psm_plot(psm_nms, xlim = c(0, 50))
 plots$psm
+plots$nms_reach
+plots$nms_revenue
 }
+\references{
+Van Westendorp, P. (1976). NSS-Price Sensitivity Meter (PSM) -
+A new approach to study consumer perception of price. \emph{Proceedings of the
+29th ESOMAR Congress}, 139-167.
+
+Newton, D., Miller, J. and Smith, P. (1993). A market acceptance
+extension to traditional price sensitivity measurement. \emph{Proceedings of
+the American Marketing Association Advanced Research Techniques Forum}.
 }
+\seealso{
+Other price sensitivity meter:
+\code{\link[=psm_copy_pptx_template]{psm_copy_pptx_template()}},
+\code{\link[=psm_design_for_weighted]{psm_design_for_weighted()}},
+\code{\link[=psm_save_data_for_chart]{psm_save_data_for_chart()}}
+}
+\concept{price sensitivity meter}

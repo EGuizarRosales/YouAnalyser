@@ -196,6 +196,7 @@ seg_daisy_methods <- c("euclidean", "manhattan", "gower")
 #'     preparation, the number of imputed values and dropped constant variables.
 #'
 #' @seealso [seg_distance()] to compute a distance matrix on already prepared data.
+#' @family data preparation
 #'
 #' @examples
 #' \donttest{
@@ -457,9 +458,26 @@ seg_prep_data <- function(
 
 #' Compute a distance matrix for cluster analysis
 #'
+#' @description
 #' Thin wrapper around [factoextra::get_dist()] and [cluster::daisy()] with a
 #' common interface. Usually called via [seg_prep_data()], but can be used on
 #' its own on already prepared (e.g. standardized) data.
+#'
+#' @details
+#' The data is used as given: it is *not* rescaled (`stand = FALSE`), so
+#' rescale variables measured on different scales first (e.g. with
+#' [base::scale()], or use [seg_prep_data()]). Value labels are removed, so
+#' haven-labelled variables are treated as numeric.
+#'
+#' With `distance_engine = "auto"`, [cluster::daisy()] is used for
+#' `distance = "gower"` and [factoextra::get_dist()] otherwise. Missing values
+#' are only allowed with [cluster::daisy()], which computes the
+#' dissimilarities from the pairs of values available for both respondents.
+#' See [seg_prep_data()] for a description of the distance measures and when
+#' to use them.
+#'
+#' The distance matrix grows with the square of the number of respondents
+#' (e.g. about 400 MB for 10,000 respondents).
 #'
 #' @param x A data frame or numeric matrix with the (prepared) clustering
 #'   variables.
@@ -473,10 +491,19 @@ seg_prep_data <- function(
 #' @returns A distance matrix of class `dist` (for `"daisy"` additionally of
 #'   class `dissimilarity`).
 #'
+#' @family data preparation
+#'
 #' @examples
 #' x <- scale(datasets::USArrests)
 #' d <- seg_distance(x, distance = "manhattan")
+#' as.matrix(d)[1:4, 1:4]
+#'
+#' # Gower distance (each variable is rescaled to its range internally)
 #' d_gower <- seg_distance(datasets::USArrests, distance = "gower")
+#' as.matrix(d_gower)[1:4, 1:4]
+#'
+#' # Ordered dissimilarity matrix
+#' factoextra::fviz_dist(d, show_labels = FALSE)
 #'
 #' @export
 seg_distance <- function(
@@ -617,6 +644,8 @@ print.seg_prep <- function(x, ...) {
 #'
 #' @references Wright, K. (2022). Will the real Hopkins statistic please stand
 #'   up? *The R Journal, 14*(3), 282-292. \doi{10.32614/RJ-2022-055}
+#'
+#' @family data preparation
 #'
 #' @examples
 #' \donttest{
@@ -861,6 +890,8 @@ print.seg_tendency <- function(x, ...) {
 #'   * `plots`: named list with the individual plots (ggplot objects).
 #'   * `results`: named list with the full results of the individual methods.
 #'   * `settings`: list of the settings used.
+#'
+#' @family optimal number of clusters
 #'
 #' @examples
 #' \donttest{
@@ -1674,6 +1705,8 @@ seg_clvalid_measures <- tibble::tribble(
 #' @references Brock, G., Pihur, V., Datta, S. and Datta, S. (2008). clValid:
 #'   An R Package for Cluster Validation. *Journal of Statistical Software,
 #'   25*(4), 1-22. \doi{10.18637/jss.v025.i04}
+#'
+#' @family optimal number of clusters
 #'
 #' @examples
 #' \donttest{

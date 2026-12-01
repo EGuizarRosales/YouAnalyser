@@ -29,19 +29,72 @@ deviation, range, quartiles, skewness and kurtosis. Use e.g.
 the interquartile range.}
 }
 \value{
-A temporary html summary table of the data, which is displayed in the browser.
+Called mainly for its side effects (browser and console output).
+Invisibly returns a list with the elements:
+\itemize{
+\item \code{summary}: the data frame summary (class \code{summarytools}, a data frame),
+which can be shown again with \code{print()} or \code{\link[summarytools:view]{summarytools::view()}}.
+\item \code{descriptives}: the descriptive statistics (class
+\code{parameters_distribution}, a data frame), or \code{NULL} if
+\code{console_output = FALSE}.
+}
 }
 \description{
 Generate a summary table of the data, including variable types, missing values, and basic statistics. The summary is displayed in the browser for easy inspection.
+Use it as a first look at new data: to check the value ranges, the value
+labels, unexpected codes (e.g. 99 = "don't know") and the number of
+missing values per variable.
+}
+\details{
+Two summaries are created:
+\itemize{
+\item \strong{Data frame summary} (\code{\link[summarytools:dfSummary]{summarytools::dfSummary()}}): one row per
+variable with its name and variable label, statistics or the frequencies
+of its values (with value labels), a small histogram or bar chart, and
+the number and share of valid and missing values. It is shown in the
+browser (\code{browser_output = TRUE}) or, if \code{browser_output = FALSE} and
+\code{console_output = TRUE}, printed in the console.
+\item \strong{Descriptive statistics} (\code{\link[datawizard:describe_distribution]{datawizard::describe_distribution()}}),
+printed in the console if \code{console_output = TRUE}: by default the mean,
+standard deviation, range, quartiles, skewness, kurtosis and the number
+of valid and missing values of each numeric variable. Value labels are
+removed first, so labelled variables are treated as numeric.
+}
+
+User-defined missing values (e.g. read with
+\code{haven::read_sav(path, user_na = TRUE)}) are shown as values in the data
+frame summary and are included in the descriptive statistics. Recode them
+to \code{NA} first (e.g. with \code{\link[=dp_recode_missing]{dp_recode_missing()}}) to exclude them.
 }
 \examples{
-\dontshow{if (requireNamespace("haven", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-# Inspect a subset of variables in the data
+# Inspect a subset of variables in the console
 eda_summary(
   data = bkw_missings,
   variables = c("F600", "F800_1", "F800_2"),
   console_output = TRUE,
   browser_output = FALSE
 )
+
+# Median and interquartile range instead of mean and standard deviation
+eda_summary(
+  data = bkw_missings,
+  variables = c("F600", "F800_1", "F800_2"),
+  browser_output = FALSE,
+  describe_distribution_args = list(centrality = "median", indices = c("iqr", "range"))
+)
+
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Summary of all variables in the browser
+eda_summary(bkw_missings)
 \dontshow{\}) # examplesIf}
 }
+\seealso{
+Other eda:
+\code{\link[=eda_correlation]{eda_correlation()}},
+\code{\link[=eda_describe]{eda_describe()}},
+\code{\link[=eda_explore]{eda_explore()}},
+\code{\link[=eda_plot]{eda_plot()}},
+\code{\link[=eda_plot_detail]{eda_plot_detail()}},
+\code{\link[=eda_test]{eda_test()}}
+}
+\concept{eda}

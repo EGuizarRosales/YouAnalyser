@@ -94,6 +94,26 @@ same structure as the results of \code{\link[=seg_cluster]{seg_cluster()}}. This
 to visualize, profile and validate it in the same way as new solutions,
 and to compare them.
 }
+\details{
+The cluster assignment must refer to the respondents retained by
+\code{\link[=seg_prep_data]{seg_prep_data()}}, in the same order (\code{x$data_full} contains exactly
+these respondents). Passing the name of a column of the original data is
+therefore the safest way. The assignment must not contain missing values;
+respondents without a segment have to be removed before
+\code{\link[=seg_prep_data]{seg_prep_data()}}.
+
+No clustering is done: the cluster sizes, centers and plots are computed
+for the given assignment on the prepared clustering variables. These can
+differ from the variables or the preparation used for the original
+segmentation, so the results show how the existing segments look \emph{on the
+current variables}. Assess their separation with \code{\link[=seg_validation]{seg_validation()}} and
+compare them with new solutions with \code{\link[=seg_agreement]{seg_agreement()}}.
+
+The original codes are kept as cluster numbers (unless \code{relabel = TRUE}),
+and their value labels (e.g. segment names from an SPSS file) are kept in
+\code{cluster_labels}. A code 0 is treated as noise (as for density-based
+clustering) and not counted as a cluster.
+}
 \examples{
 \donttest{
 prep <- seg_prep_data(

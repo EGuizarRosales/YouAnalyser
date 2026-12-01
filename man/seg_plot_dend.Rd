@@ -21,7 +21,11 @@ a tree.
 }
 \description{
 Plots the dendrogram of hierarchical clustering or hierarchical k-means
-with \code{\link[factoextra:fviz_dend]{factoextra::fviz_dend()}}, colored by cluster.
+with \code{\link[factoextra:fviz_dend]{factoextra::fviz_dend()}}, colored by cluster. The dendrogram shows
+how the respondents are merged into clusters and helps to choose the
+number of clusters: long vertical branches above the cut indicate well
+separated clusters. It is also part of the results of the hierarchical
+clustering functions (\verb{$plots$dend}).
 }
 \details{
 Dendrograms of all respondents are slow to draw and unreadable for large
@@ -30,6 +34,27 @@ samples. Therefore, only the upper part of the tree is plotted, with
 structure of the upper part, which determines the clusters, is unchanged.
 The colors show the clusters of the solution (for hierarchical k-means:
 the final cluster of most members of each branch).
+
+A dendrogram is only available for solutions with a tree: hierarchical
+clustering (\code{\link[=seg_cluster_hierarchical]{seg_cluster_hierarchical()}}) and hierarchical k-means
+(\code{\link[=seg_cluster_hkmeans]{seg_cluster_hkmeans()}}). For other solutions, \code{NULL} is returned with a
+message.
+}
+\examples{
+\donttest{
+prep <- seg_prep_data(
+  sim_segments,
+  vars = dplyr::starts_with("item_"),
+  id = "id",
+  verbose = FALSE
+)
+cl <- seg_cluster(prep, k = 3, plots = FALSE, verbose = FALSE)
+seg_plot_dend(cl)
+
+# Fewer leaves, with rectangles around the clusters
+seg_plot_dend(cl, max_leaves = 30, rect = TRUE)
+}
+
 }
 \seealso{
 Other clustering:

@@ -105,3 +105,9 @@ tendency$plot
 Wright, K. (2022). Will the real Hopkins statistic please stand
 up? \emph{The R Journal, 14}(3), 282-292. \doi{10.32614/RJ-2022-055}
 }
+\seealso{
+Other data preparation:
+\code{\link[=seg_distance]{seg_distance()}},
+\code{\link[=seg_prep_data]{seg_prep_data()}}
+}
+\concept{data preparation}

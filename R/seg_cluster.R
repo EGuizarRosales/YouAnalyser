@@ -1022,6 +1022,7 @@ seg_cluster_density <- function(
 
 #' Choose eps for DBSCAN: k-nearest-neighbor distance plot
 #'
+#' @description
 #' Computes the distance of each respondent to its \eqn{k}-th nearest
 #' neighbor (\eqn{k} = `min_pts` - 1), sorts these distances and plots them.
 #' The suitable value of `eps` for DBSCAN is located at the "knee" of the
@@ -1030,10 +1031,32 @@ seg_cluster_density <- function(
 #' automatically as the point with the largest distance to the straight line
 #' between the first and the last point of the (normalized) curve.
 #'
+#' @details
+#' DBSCAN ([seg_cluster_density()] with `method = "dbscan"`) needs two
+#' parameters: `min_pts`, the minimum number of respondents in the
+#' neighborhood of a core point, and `eps`, the radius of this neighborhood.
+#' Choose `min_pts` first (a common rule is twice the number of clustering
+#' variables, the default) and then `eps` with this function, using the same
+#' `min_pts`.
+#'
+#' The distances are computed with [dbscan::kNNdist()] (package dbscan
+#' required) on the distance matrix of [seg_prep_data()] if available, and
+#' on the prepared data (Euclidean distance) otherwise. The automatically
+#' determined knee is a starting point: check it in the plot and try
+#' somewhat smaller or larger values of `eps`. If the curve rises steadily
+#' without a clear knee, the data contains no clearly separated dense
+#' regions, which is common for survey data; DBSCAN then tends to find a
+#' single cluster or mostly noise.
+#'
 #' @inheritParams seg_cluster_density
 #'
-#' @returns A list with the elements `eps` (the suggested value), `min_pts`,
-#'   `knn` (tibble with the sorted distances) and `plot` (ggplot object).
+#' @returns A list with the elements:
+#'   * `eps`: the suggested value of `eps` (the distance at the knee).
+#'   * `min_pts`: the value of `min_pts` used.
+#'   * `knn`: tibble with the sorted \eqn{k}-nearest-neighbor distances
+#'     (`rank`, `distance`).
+#'   * `plot`: ggplot object with the sorted distances and the suggested
+#'     `eps` as a dashed line.
 #'
 #' @family clustering
 #'
@@ -1082,11 +1105,32 @@ seg_dbscan_eps <- function(x, min_pts = NULL) {
 
 #' Convert an existing segmentation to a cluster solution
 #'
+#' @description
 #' Turns an existing cluster assignment (e.g. a segmentation from a previous
 #' wave, or the result of another tool) into a `seg_cluster` object with the
 #' same structure as the results of [seg_cluster()]. This makes it possible
 #' to visualize, profile and validate it in the same way as new solutions,
 #' and to compare them.
+#'
+#' @details
+#' The cluster assignment must refer to the respondents retained by
+#' [seg_prep_data()], in the same order (`x$data_full` contains exactly
+#' these respondents). Passing the name of a column of the original data is
+#' therefore the safest way. The assignment must not contain missing values;
+#' respondents without a segment have to be removed before
+#' [seg_prep_data()].
+#'
+#' No clustering is done: the cluster sizes, centers and plots are computed
+#' for the given assignment on the prepared clustering variables. These can
+#' differ from the variables or the preparation used for the original
+#' segmentation, so the results show how the existing segments look *on the
+#' current variables*. Assess their separation with [seg_validation()] and
+#' compare them with new solutions with [seg_agreement()].
+#'
+#' The original codes are kept as cluster numbers (unless `relabel = TRUE`),
+#' and their value labels (e.g. segment names from an SPSS file) are kept in
+#' `cluster_labels`. A code 0 is treated as noise (as for density-based
+#' clustering) and not counted as a cluster.
 #'
 #' @inheritParams seg_cluster
 #' @param cluster The cluster assignment: either a vector with one value per
@@ -1178,9 +1222,14 @@ seg_as_cluster <- function(
 
 #' Plot a cluster solution in the space of the principal components
 #'
+#' @description
 #' Plots the respondents in the space of the first two principal components,
-#' colored by cluster, using [factoextra::fviz_cluster()]. The defaults depend
-#' on the clustering family:
+#' colored by cluster, using [factoextra::fviz_cluster()]. The plot shows how
+#' well the clusters are separated and how they relate to each other. It is
+#' also part of the results of the clustering functions (`$plots$cluster`).
+#'
+#' @details
+#' The defaults depend on the clustering family:
 #'
 #' * partitioning, fuzzy and external solutions: `ellipse.type = "euclid"`
 #'   (circles around the cluster centers) and `star.plot = TRUE` (segments
@@ -1194,6 +1243,9 @@ seg_as_cluster <- function(
 #' (`stand = FALSE`, as the variables are already rescaled by
 #' [seg_prep_data()]). With many clustering variables, the first two
 #' components explain only part of the variance (see the axis labels).
+#' Clusters that overlap in the plot may still be separated in other
+#' dimensions; use [seg_plot_silhouette()] or [seg_validation()] to assess
+#' the separation.
 #'
 #' @param object A `seg_cluster` object, e.g. from [seg_cluster()].
 #' @param ... Arguments passed to [factoextra::fviz_cluster()], overriding the
@@ -1202,6 +1254,21 @@ seg_as_cluster <- function(
 #' @returns A ggplot object.
 #'
 #' @family clustering
+#'
+#' @examples
+#' \donttest{
+#' prep <- seg_prep_data(
+#'   sim_segments,
+#'   vars = dplyr::starts_with("item_"),
+#'   id = "id",
+#'   verbose = FALSE
+#' )
+#' cl <- seg_cluster(prep, k = 3, plots = FALSE, verbose = FALSE)
+#' seg_plot_cluster(cl)
+#'
+#' # Convex hulls instead of circles, without the segments to the centers
+#' seg_plot_cluster(cl, ellipse.type = "convex", star.plot = FALSE)
+#' }
 #'
 #' @export
 seg_plot_cluster <- function(object, ...) {
@@ -1248,15 +1315,26 @@ seg_plot_cluster <- function(object, ...) {
 
 #' Plot the dendrogram of a hierarchical cluster solution
 #'
+#' @description
 #' Plots the dendrogram of hierarchical clustering or hierarchical k-means
-#' with [factoextra::fviz_dend()], colored by cluster.
+#' with [factoextra::fviz_dend()], colored by cluster. The dendrogram shows
+#' how the respondents are merged into clusters and helps to choose the
+#' number of clusters: long vertical branches above the cut indicate well
+#' separated clusters. It is also part of the results of the hierarchical
+#' clustering functions (`$plots$dend`).
 #'
+#' @details
 #' Dendrograms of all respondents are slow to draw and unreadable for large
 #' samples. Therefore, only the upper part of the tree is plotted, with
 #' `max_leaves` leaves (each leaf being a small group of respondents). The
 #' structure of the upper part, which determines the clusters, is unchanged.
 #' The colors show the clusters of the solution (for hierarchical k-means:
 #' the final cluster of most members of each branch).
+#'
+#' A dendrogram is only available for solutions with a tree: hierarchical
+#' clustering ([seg_cluster_hierarchical()]) and hierarchical k-means
+#' ([seg_cluster_hkmeans()]). For other solutions, `NULL` is returned with a
+#' message.
 #'
 #' @inheritParams seg_plot_cluster
 #' @param max_leaves Maximum number of leaves shown. Defaults to 100.
@@ -1268,6 +1346,21 @@ seg_plot_cluster <- function(object, ...) {
 #'   a tree.
 #'
 #' @family clustering
+#'
+#' @examples
+#' \donttest{
+#' prep <- seg_prep_data(
+#'   sim_segments,
+#'   vars = dplyr::starts_with("item_"),
+#'   id = "id",
+#'   verbose = FALSE
+#' )
+#' cl <- seg_cluster(prep, k = 3, plots = FALSE, verbose = FALSE)
+#' seg_plot_dend(cl)
+#'
+#' # Fewer leaves, with rectangles around the clusters
+#' seg_plot_dend(cl, max_leaves = 30, rect = TRUE)
+#' }
 #'
 #' @export
 seg_plot_dend <- function(object, max_leaves = 100, ...) {

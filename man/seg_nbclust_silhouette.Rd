@@ -93,8 +93,10 @@ Data: An Introduction to Cluster Analysis}. Wiley.
 }
 \seealso{
 Other optimal number of clusters:
+\code{\link[=seg_compare_algorithms]{seg_compare_algorithms()}},
 \code{\link[=seg_nbclust_gap]{seg_nbclust_gap()}},
 \code{\link[=seg_nbclust_indices]{seg_nbclust_indices()}},
-\code{\link[=seg_nbclust_wss]{seg_nbclust_wss()}}
+\code{\link[=seg_nbclust_wss]{seg_nbclust_wss()}},
+\code{\link[=seg_optimal_clusters]{seg_optimal_clusters()}}
 }
 \concept{optimal number of clusters}

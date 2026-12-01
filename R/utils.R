@@ -17,15 +17,39 @@ ya_get_predictor_labels <- function(model) {
     dplyr::mutate(label_withPred = paste0(predictor, ": ", label))
 }
 
-#' Choose an existing directory and define a new file in this directory, returning the full file path
+#' Choose a folder interactively and build a file path in it
 #'
-#' @param file_name A single string specifying the file name to be appended to the chosen directory path.
+#' @description
+#' Opens a dialog to choose an existing folder and returns the path of a
+#' (new) file with the name `file_name` in that folder. Use it to choose
+#' interactively where an output is saved, e.g. with [ya_save_plot()],
+#' [kda_save_data_for_chart()] or [psm_save_data_for_chart()].
 #'
-#' @returns A single string representing the full file path, combining the chosen directory and the provided file name. The function normalizes the directory path to use forward slashes and ensures that the specified directory exists.
+#' @details
+#' The folder is chosen with [tcltk::tk_choose.dir()], which needs an
+#' interactive session with Tcl/Tk (included in the R installers for Windows
+#' and macOS). The dialog may open behind other windows. The file itself is
+#' neither created nor checked: an existing file of the same name will be
+#' overwritten by the function that writes to the path.
 #'
+#' The path of the folder is normalized with [base::normalizePath()], with
+#' forward slashes as separators (also on Windows).
+#'
+#' @param file_name A single string: the name of the file (including its
+#'   extension, e.g. `"my_plot.jpeg"`), appended to the chosen folder.
+#'
+#' @returns A single string: the full path of the file, i.e. the chosen folder
+#'   and `file_name`. An error is thrown if the dialog is cancelled.
+#'
+#' @family utilities
 #' @export
 #' @examplesIf interactive()
-#' ya_choose_file_path("my_plot.jpg")
+#' file_path <- ya_choose_file_path("my_plot.jpeg")
+#' file_path
+#'
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point()
+#' ya_save_plot(p, file_path)
 ya_choose_file_path <- function(file_name) {
   # Get directory path
   dir_path <- tcltk::tk_choose.dir()
@@ -42,11 +66,35 @@ ya_choose_file_path <- function(file_name) {
   )
 }
 
-#' Choose a file and return its path
+#' Choose a file interactively and return its path
 #'
-#' @returns A single string representing the full file path of the chosen file. The function normalizes the file path to use forward slashes and ensures that the selected file exists.
+#' @description
+#' Opens a dialog to choose an existing file and returns its full path. Use
+#' it to choose interactively which file is read, e.g. an SPSS data file with
+#' `haven::read_sav(ya_choose_file(), user_na = TRUE)`.
 #'
+#' @details
+#' The file is chosen with [tcltk::tk_choose.files()], which needs an
+#' interactive session with Tcl/Tk (included in the R installers for Windows
+#' and macOS). The dialog may open behind other windows. Choose a single
+#' file.
+#'
+#' The path is normalized with [base::normalizePath()], with forward slashes
+#' as separators (also on Windows), so it can be pasted into a script. To
+#' make the analysis reproducible, copy the printed path into the script
+#' instead of calling `ya_choose_file()` each time.
+#'
+#' @returns A single string: the full path of the chosen file. An error is
+#'   thrown if the dialog is cancelled.
+#'
+#' @family utilities
 #' @export
+#' @examplesIf interactive()
+#' file_path <- ya_choose_file()
+#' file_path
+#'
+#' # E.g. read the chosen SPSS file, keeping user-defined missing values
+#' data <- haven::read_sav(file_path, user_na = TRUE)
 ya_choose_file <- function() {
   file_path <- tcltk::tk_choose.files()
   if (is.na(file_path) || is.null(file_path)) {
@@ -59,7 +107,36 @@ ya_choose_file <- function() {
 #'
 #' @description Set up a standardized folder structure for a project, including subfolders for input data, scripts, and output. Optionally, copy a template script into the scripts folder and create an R project file in the main folder. The function provides informative messages about the created folder structure and any actions taken.
 #'
-#' @param base_path A single string specifying the base directory where the folder structure should be created.
+#' @details
+#' The following folders are created in `base_path` (existing folders and
+#' files are kept):
+#'
+#' ```
+#' <folder_name>/
+#' +-- 01_input/
+#' |   +-- data/
+#' |       +-- raw/         original data, e.g. the .sav file from the field
+#' |       +-- processed/   cleaned and recoded data
+#' +-- 02_scripts/          R scripts (and the template, if chosen)
+#' +-- 03_output/
+#'     +-- data/            exported data, e.g. for PowerPoint charts
+#'     +-- plots/           saved plots, e.g. with ya_save_plot()
+#'     +-- reports/         reports and presentations
+#' ```
+#'
+#' The template script is copied into `02_scripts` as `<template>.R` (e.g.
+#' `kda.R`); copying fails if a file of the same name already exists. The
+#' script contains the complete analysis workflow with placeholders to adapt
+#' (e.g. the data file and the variable names).
+#'
+#' With `make_rproj = TRUE`, the main folder is set up as an R project with
+#' [usethis::create_project()] (packages usethis and rstudioapi required). In
+#' an interactive session, the new project is then opened (in RStudio in a
+#' new session).
+#'
+#' @param base_path A single string specifying the base directory where the
+#'   folder structure should be created. Defaults to a folder chosen in a
+#'   dialog ([tcltk::tk_choose.dir()]).
 #' @param folder_name A single string specifying the name of the main folder to be created within the base directory. This folder will contain the standardized subfolder structure for organizing project files.
 #' @param template Optional. A single string specifying the template script to be copied into the scripts folder (`02_scripts`). The templates are R scripts in the "templates" directory of the YouAnalyser package:
 #'   * `"kda"`: Key Driver Analysis, see `vignette("kda", package = "YouAnalyser")`.
@@ -70,8 +147,15 @@ ya_choose_file <- function() {
 #'
 #' @returns NULL, invisibly. The function creates a standardized folder structure for a project at the specified location and optionally copies a template script and creates an R project file. Informative messages about the created folder structure are printed to the console.
 #'
+#' @family utilities
+#' @examples
+#' # Folder structure in a temporary directory
+#' ya_setup_folder_structure("my_kda", base_path = tempdir(), template = "kda")
+#'
+#' unlink(file.path(tempdir(), "my_kda"), recursive = TRUE)
+#'
 #' @examplesIf interactive()
-#' # Segmentation project with the segmentation template
+#' # Segmentation project in a folder chosen in a dialog
 #' ya_setup_folder_structure("my_segmentation", template = "seg")
 #'
 #' @export
@@ -230,6 +314,7 @@ ya_setup_folder_structure <- function(
 #' ya_save_plot(kda$plots, file.path(tempdir(), "kda_plots"), width = 30, height = 20)
 #' }
 #'
+#' @family utilities
 #' @export
 ya_save_plot <- function(
   plot,

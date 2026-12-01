@@ -7,11 +7,11 @@
 \format{
 \subsection{\code{deka_sample}}{
 
-A data frame with 1,000 rows and 3 columns:
+A tibble with 1,000 rows and 3 columns:
 \describe{
-\item{q120}{Household assets; 15 categories and 977: "keine Angabe"}
-\item{q117}{Household net income; 13 cateories and 777: "keine Angabe"}
-\item{q118}{Individual net income; 14 categories and 777: "keine Angabe"}
+\item{q120}{Household financial assets (savings, shares, funds, deposits, ...); 15 categories (1: "ich habe kein Vermögen", 2: "unter 2.500 Euro", ..., 15: "1 Mio. Euro und mehr") and 977: "keine Angabe"}
+\item{q117}{Household net income per month; 13 categories (1: "unter EUR 500", ..., 13: "EUR 10.000 und mehr") and 777: "keine Angabe"}
+\item{q118}{Individual net income per month; 13 categories as in \code{q117}, 14: "habe kein persönliches Einkommen" and 777: "keine Angabe"}
 }
 }
 }
@@ -20,6 +20,47 @@ deka_sample
 }
 \description{
 Randomly subsampled data from a DEKA study, containing three variables (q120, q117, q118) related to assets and income.
-The data only serves as illustrative example for the handling of user-defined missing values.
+The data only serves as illustrative example for the handling of user-defined missing values, e.g. with \code{\link[=dp_recode_missing]{dp_recode_missing()}}.
 }
+\details{
+The 1,000 respondents were sampled with replacement (seed 123) from the
+original study (see \code{data-raw/deka.R}), so some respondents occur more
+than once. The variables are haven-labelled with the original variable and
+value labels (in German).
+
+The missing codes are ordinary labelled values (not declared as
+user-defined missing values) and must be recoded to \code{NA} before an
+analysis:
+\itemize{
+\item 977 (\code{q120}) and 777 (\code{q117}, \code{q118}) = "keine Angabe" (no answer).
+\item 14 in \code{q118} = "habe kein persönliches Einkommen" (no personal income)
+is not an income category either, whereas 14 in \code{q120} is a valid answer
+("500.000 bis unter 1 Mio. Euro"). Such codes must be recoded in the
+variables concerned only (see \code{\link[=dp_recode_missing]{dp_recode_missing()}}).
+}
+}
+\examples{
+dp_inspect_codebook(deka_sample)
+
+# Recode "keine Angabe" to NA
+deka_recoded <- dp_recode_missing(deka_sample, missing_values = c(777, 977))
+colSums(is.na(deka_recoded))
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

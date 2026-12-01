@@ -7,16 +7,16 @@
 \format{
 \subsection{\code{chm_synthetic}}{
 
-A data frame with 815 rows and 7 columns:
+A tibble with 815 rows and 8 columns:
 \describe{
 \item{id}{unique identifier for each respondent, starting from 1}
 \item{weight}{(random) weight for each participant}
-\item{tooCheap}{e.g., "At what price would you consider Product X to be priced so low that you would feel the quality couldn't be very good?"}
-\item{cheap}{e.g., "At what price would you consider Product X to be a bargain - a great buy for the money?"}
-\item{expensive}{e.g., "At what price would you consider Product X starting to get expensive, so that it is not out of the question, but you wold have to give some thougth to buying it?"}
-\item{tooExpensive}{e.g., "At what price would you consider Product X to be so expensive that you would not consider buying it?"}
-\item{purchaseIntentionCheap}{e.g., "How likely are you to purchase Product X at [pipe answer from cheap]? (1: extremely unelikely, 2: somewhat unelikely, 3: neither likely nor unlikely, 4: somewhat likely, 5: extremely likely)"}
-\item{purchaseIntentionExpensive}{e.g., "How likely are you to purchase Product X at [pipe answer from expensive]? (1: extremely unelikely, 2: somewhat unelikely, 3: neither likely nor unlikely, 4: somewhat likely, 5: extremely likely)"}
+\item{tooCheap}{Price in CHF per month (0 to 600). e.g., "At what price would you consider Product X to be priced so low that you would feel the quality couldn't be very good?"}
+\item{cheap}{Price in CHF per month (0 to 300). e.g., "At what price would you consider Product X to be a bargain - a great buy for the money?"}
+\item{tooExpensive}{Price in CHF per month (0 to 800). e.g., "At what price would you consider Product X to be so expensive that you would not consider buying it?"}
+\item{expensive}{Price in CHF per month (0 to 700). e.g., "At what price would you consider Product X starting to get expensive, so that it is not out of the question, but you would have to give some thought to buying it?"}
+\item{purchaseIntentionCheap}{e.g., "How likely are you to purchase Product X at [pipe answer from cheap]? (1: sehr unwahrscheinlich, 2: eher unwahrscheinlich, 3: vielleicht ja, vielleicht nein, 4: eher wahrscheinlich, 5: sehr wahrscheinlich)"}
+\item{purchaseIntentionExpensive}{e.g., "How likely are you to purchase Product X at [pipe answer from expensive]? (1: sehr unwahrscheinlich, 2: eher unwahrscheinlich, 3: vielleicht ja, vielleicht nein, 4: eher wahrscheinlich, 5: sehr wahrscheinlich)"}
 }
 }
 }
@@ -26,6 +26,54 @@ chm_synthetic
 \description{
 Synthetic data generated from the CH Media Oneplus Streaming Study conducted in 2025 (14131 Ch Media Oneplus Streaming Markenstudie 2025).
 A Van Westendorp Price Sensitivity Meter with Newton Miller Smith Extension was performed.
-The data includes the four basic questions (PSM, \code{tooCheap}, \code{cheap}, \code{tooExpensive}, \code{expensive}) and the two extension questions (NMS, \code{purchaseIntentionCheap} and \code{purchaseIntentionExpensive})
+The data includes the four basic questions (PSM, \code{tooCheap}, \code{cheap}, \code{tooExpensive}, \code{expensive}) and the two extension questions (NMS, \code{purchaseIntentionCheap} and \code{purchaseIntentionExpensive}).
+It is the example data of the \code{psm_} functions.
 }
+\details{
+The respondents were asked about the monthly price (in CHF) of a video
+streaming service with Swiss and international content. Respondents with
+a missing or "weiss nicht" answer to any of the six questions were
+excluded, and the data was generated with \code{\link[synthpop:syn]{synthpop::syn()}} (CART method,
+seed 123) from the remaining respondents (see \code{data-raw/chm_synthetic.R}).
+It reproduces the distributions of and the relationships between the
+answers, but contains no real respondents.
+
+The answers are not necessarily consistent (e.g. \emph{too cheap} higher than
+\emph{cheap}); use \code{validate = TRUE} in \code{\link[=psm_analysis]{psm_analysis()}} to keep only the
+respondents with consistent answers. The \code{weight} is a random weight
+(normally distributed with mean 1 and SD 0.23, truncated to 0.5 to 2), not
+a real survey weight; it serves to illustrate \code{\link[=psm_analysis_weighted]{psm_analysis_weighted()}}.
+
+The variables are haven-labelled with the original (German) variable
+labels. Convert the data with \code{as.data.frame()} before passing it to
+\code{\link[=psm_analysis]{psm_analysis()}}.
+}
+\examples{
+psm <- psm_analysis(
+  data = as.data.frame(chm_synthetic),
+  toocheap = "tooCheap",
+  cheap = "cheap",
+  expensive = "expensive",
+  tooexpensive = "tooExpensive",
+  validate = TRUE
+)
+summary(psm)
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

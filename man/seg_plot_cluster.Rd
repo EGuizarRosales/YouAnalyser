@@ -17,10 +17,12 @@ A ggplot object.
 }
 \description{
 Plots the respondents in the space of the first two principal components,
-colored by cluster, using \code{\link[factoextra:fviz_cluster]{factoextra::fviz_cluster()}}. The defaults depend
-on the clustering family:
+colored by cluster, using \code{\link[factoextra:fviz_cluster]{factoextra::fviz_cluster()}}. The plot shows how
+well the clusters are separated and how they relate to each other. It is
+also part of the results of the clustering functions (\verb{$plots$cluster}).
 }
 \details{
+The defaults depend on the clustering family:
 \itemize{
 \item partitioning, fuzzy and external solutions: \code{ellipse.type = "euclid"}
 (circles around the cluster centers) and \code{star.plot = TRUE} (segments
@@ -35,6 +37,25 @@ The principal components are computed on the prepared clustering variables
 (\code{stand = FALSE}, as the variables are already rescaled by
 \code{\link[=seg_prep_data]{seg_prep_data()}}). With many clustering variables, the first two
 components explain only part of the variance (see the axis labels).
+Clusters that overlap in the plot may still be separated in other
+dimensions; use \code{\link[=seg_plot_silhouette]{seg_plot_silhouette()}} or \code{\link[=seg_validation]{seg_validation()}} to assess
+the separation.
+}
+\examples{
+\donttest{
+prep <- seg_prep_data(
+  sim_segments,
+  vars = dplyr::starts_with("item_"),
+  id = "id",
+  verbose = FALSE
+)
+cl <- seg_cluster(prep, k = 3, plots = FALSE, verbose = FALSE)
+seg_plot_cluster(cl)
+
+# Convex hulls instead of circles, without the segments to the centers
+seg_plot_cluster(cl, ellipse.type = "convex", star.plot = FALSE)
+}
+
 }
 \seealso{
 Other clustering:

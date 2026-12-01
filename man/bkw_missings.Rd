@@ -7,13 +7,14 @@
 \format{
 \subsection{\code{bkw_missings}}{
 
-A data frame with 1,216 rows and 18 columns:
+A tibble with 1,216 rows and 18 columns, with the same variables as
+\link{bkw_synthetic}:
 \describe{
 \item{id}{unique identifier for each respondent, starting from 1}
-\item{country}{country of the respondent}
-\item{cluster}{segmentation-based cluster the respondent belongs to}
+\item{country}{country of the respondent (1: CH, 2: DE)}
+\item{cluster}{job cluster the respondent belongs to (1 to 6, see \link{bkw_synthetic})}
 \item{F600}{Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (1: Überhaupt nicht attraktiv - 7: Sehr attraktiv)}
-\item{F800_1, ..., F800_14}{Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")}
+\item{F800_1, ..., F800_14}{Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion"}
 }
 }
 }
@@ -21,6 +22,41 @@ A data frame with 1,216 rows and 18 columns:
 bkw_missings
 }
 \description{
-Data synthetically created based on \link{bkw_synthetic}. 5\% NA values were introduced in all variables to mimic missing values.
+\link{bkw_synthetic} with missing values in the dependent and independent
+variables, to illustrate the handling of missing data, e.g. with
+\code{\link[=kda_regression_with_imputation]{kda_regression_with_imputation()}}.
 }
+\details{
+The missing values were generated with \code{\link[mice:ampute]{mice::ampute()}} (\code{prop = 0.10},
+missing at random (MAR), seed 123) in \code{F600} and \code{F800_1} to \code{F800_14} (see
+\code{data-raw/bkw_synthetic.R}): 112 respondents (about 10\%) have one missing
+value each. \code{id}, \code{country} and \code{cluster} are complete.
+
+The data is also available as an SPSS file:
+\code{system.file("extdata", "bkw_missings.sav", package = "YouAnalyser")}.
+}
+\examples{
+# Missing values per variable
+colSums(is.na(bkw_missings))
+
+# Respondents with at least one missing value
+sum(!stats::complete.cases(bkw_missings))
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{bkw_unlabelled}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

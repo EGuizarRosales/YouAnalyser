@@ -7,11 +7,10 @@
 \format{
 \subsection{\code{bkw_unlabelled}}{
 
-A data frame with 1,104 rows and 15 columns:
+A tibble with 1,104 rows and 15 numeric columns:
 \describe{
-\item{F600}{Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (1: Überhaupt nicht attraktiv - 7: Sehr attraktiv)}
-\item{F800_1, ..., F800_14}{Independent variables. Main question: Wie gut passt die BKW Ihrer Meinung nach uzu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")}
-...
+\item{F600}{Dependent variable: attractiveness of the BKW as an employer (1 - 7)}
+\item{F800_1, ..., F800_14}{Independent variables: fit of the BKW with 14 aspects of an employer (1 - 7)}
 }
 }
 }
@@ -21,6 +20,40 @@ bkw_unlabelled
 \description{
 Data based on \link{bkw_processed} with unlabelled variables.
 The data contains no variable labels or value labels, mimicking
-a typical dataset that user might have read in from a .csv or .xlsx file.
+a typical dataset that a user might have read in from a .csv or .xlsx
+file. Together with the codebook \link{bkw_labels}, it illustrates how to label
+such data with \code{\link[=dp_convert_to_labelled]{dp_convert_to_labelled()}}.
 }
+\details{
+The labels of \link{bkw_processed} were removed with \code{\link[haven:zap_labels]{haven::zap_labels()}}
+(see \code{data-raw/bkw_unlabelled.R}); the values are unchanged. The data is
+also available as .csv and .xlsx files:
+\code{system.file("extdata", "bkw_unlabelled.csv", package = "YouAnalyser")}
+and \code{system.file("extdata", "bkw_unlabelled.xlsx", package = "YouAnalyser")}.
+}
+\examples{
+# No labels
+sjlabelled::get_label(bkw_unlabelled$F600)
+
+# Add the labels from the codebook
+bkw_relabelled <- dp_convert_to_labelled(bkw_unlabelled, codebook = bkw_labels)
+sjlabelled::get_label(bkw_relabelled$F600)
+}
+\seealso{
+Other datasets:
+\code{\link{bkw_bin}},
+\code{\link{bkw_bin_outcome}},
+\code{\link{bkw_bin_predictors}},
+\code{\link{bkw_labels}},
+\code{\link{bkw_missings}},
+\code{\link{bkw_processed}},
+\code{\link{bkw_synthetic}},
+\code{\link{chm_synthetic}},
+\code{\link{deka_sample}},
+\code{\link{sim_segments}},
+\code{\link{sm_synthetic}},
+\code{\link{yougov_colors}},
+\code{\link{yougov_palette}}
+}
+\concept{datasets}
 \keyword{datasets}

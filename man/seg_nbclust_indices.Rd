@@ -114,8 +114,10 @@ a Data Set. \emph{Journal of Statistical Software, 61}(6), 1-36.
 }
 \seealso{
 Other optimal number of clusters:
+\code{\link[=seg_compare_algorithms]{seg_compare_algorithms()}},
 \code{\link[=seg_nbclust_gap]{seg_nbclust_gap()}},
 \code{\link[=seg_nbclust_silhouette]{seg_nbclust_silhouette()}},
-\code{\link[=seg_nbclust_wss]{seg_nbclust_wss()}}
+\code{\link[=seg_nbclust_wss]{seg_nbclust_wss()}},
+\code{\link[=seg_optimal_clusters]{seg_optimal_clusters()}}
 }
 \concept{optimal number of clusters}

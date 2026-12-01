@@ -14,7 +14,9 @@ ya_setup_folder_structure(
 \arguments{
 \item{folder_name}{A single string specifying the name of the main folder to be created within the base directory. This folder will contain the standardized subfolder structure for organizing project files.}
 
-\item{base_path}{A single string specifying the base directory where the folder structure should be created.}
+\item{base_path}{A single string specifying the base directory where the
+folder structure should be created. Defaults to a folder chosen in a
+dialog (\code{\link[tcltk:tk_choose.dir]{tcltk::tk_choose.dir()}}).}
 
 \item{template}{Optional. A single string specifying the template script to be copied into the scripts folder (\verb{02_scripts}). The templates are R scripts in the "templates" directory of the YouAnalyser package:
 \itemize{
@@ -32,9 +34,47 @@ NULL, invisibly. The function creates a standardized folder structure for a proj
 \description{
 Set up a standardized folder structure for a project, including subfolders for input data, scripts, and output. Optionally, copy a template script into the scripts folder and create an R project file in the main folder. The function provides informative messages about the created folder structure and any actions taken.
 }
+\details{
+The following folders are created in \code{base_path} (existing folders and
+files are kept):
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{<folder_name>/
++-- 01_input/
+|   +-- data/
+|       +-- raw/         original data, e.g. the .sav file from the field
+|       +-- processed/   cleaned and recoded data
++-- 02_scripts/          R scripts (and the template, if chosen)
++-- 03_output/
+    +-- data/            exported data, e.g. for PowerPoint charts
+    +-- plots/           saved plots, e.g. with ya_save_plot()
+    +-- reports/         reports and presentations
+}\if{html}{\out{</div>}}
+
+The template script is copied into \verb{02_scripts} as \verb{<template>.R} (e.g.
+\code{kda.R}); copying fails if a file of the same name already exists. The
+script contains the complete analysis workflow with placeholders to adapt
+(e.g. the data file and the variable names).
+
+With \code{make_rproj = TRUE}, the main folder is set up as an R project with
+\code{\link[usethis:create_project]{usethis::create_project()}} (packages usethis and rstudioapi required). In
+an interactive session, the new project is then opened (in RStudio in a
+new session).
+}
 \examples{
+# Folder structure in a temporary directory
+ya_setup_folder_structure("my_kda", base_path = tempdir(), template = "kda")
+
+unlink(file.path(tempdir(), "my_kda"), recursive = TRUE)
+
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-# Segmentation project with the segmentation template
+# Segmentation project in a folder chosen in a dialog
 ya_setup_folder_structure("my_segmentation", template = "seg")
 \dontshow{\}) # examplesIf}
 }
+\seealso{
+Other utilities:
+\code{\link[=ya_choose_file]{ya_choose_file()}},
+\code{\link[=ya_choose_file_path]{ya_choose_file_path()}},
+\code{\link[=ya_save_plot]{ya_save_plot()}}
+}
+\concept{utilities}

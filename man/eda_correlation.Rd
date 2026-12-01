@@ -25,19 +25,79 @@ eda_correlation(
 \item{ggcorr_args}{Optional. A list of arguments passed to \code{\link[GGally:ggcorr]{GGally::ggcorr()}}.}
 }
 \value{
-A list with two elements: \code{d}, the correlation data frame, and \code{p}, a ggplot object visualizing the correlation matrix.
+A list with the elements:
+\itemize{
+\item \code{d}: the correlations (class \code{easycorrelation}, a data frame) as returned
+by \code{\link[correlation:correlation]{correlation::correlation()}}, with one row per pair of variables
+(\code{Parameter1}, \code{Parameter2}), the coefficient (e.g. \code{r} or \code{rho}), its
+95\% confidence interval (\code{CI_low}, \code{CI_high}), the test statistic, the
+p-value \code{p} (adjusted for multiple testing with the Holm method by
+default, see \code{correlation_args}) and the number of observations
+\code{n_Obs}. Use \code{summary(d)} for a correlation matrix with significance
+stars, or \code{as.matrix(d)} for the full matrix of coefficients.
+\item \code{p}: a ggplot object visualizing the correlation matrix.
+}
 }
 \description{
-Compute and visualize correlations between variables.
+Compute and visualize correlations between variables. Use it to see which
+variables are related, to find redundant items (very high correlations)
+and, before a regression such as \code{\link[=kda_regression]{kda_regression()}}, to check the
+predictors for multicollinearity.
+}
+\details{
+The correlations are computed with \code{\link[correlation:correlation]{correlation::correlation()}} for all
+pairs of numeric variables (other variables are ignored), each pair on
+the respondents with valid values in both variables (pairwise deletion).
+Value labels are ignored, so haven-labelled variables are treated as
+numeric. Recode user-defined missing values (e.g. 99 = "don't know") to
+\code{NA} first, e.g. with \code{\link[=dp_recode_missing]{dp_recode_missing()}}, as they would otherwise be
+treated as valid values.
+
+Choosing the correlation type:
+\itemize{
+\item \code{"pearson"} (default): linear relationship between (quasi-)metric
+variables, e.g. rating scales with 5 or more points.
+\item \code{"spearman"}: monotonic relationship, based on ranks. More robust to
+outliers and skewed distributions. Can take several seconds per pair of
+variables in large samples with many tied values (e.g. rating scales).
+\item \code{"tetrachoric"} / \code{"polychoric"}: binary / ordinal variables, assuming
+an underlying continuous variable.
+}
+
+The plot (\code{\link[GGally:ggcorr]{GGally::ggcorr()}}) shows the correlation matrix with the
+coefficients as labels, positive correlations in red and negative ones in
+blue. As a rule of thumb, correlations above about 0.8 between predictors
+of a regression indicate problematic multicollinearity.
 }
 \examples{
-# Compute and visualize correlations for all variables in the data
-eda_correlation(bkw_processed)
 # Compute and visualize correlations for a subset of variables
-eda_correlation(
+corrs <- eda_correlation(
   bkw_processed,
   variables = c("F600", "F800_1", "F800_2", "F800_3", "F800_4", "F800_5")
 )
+corrs$d
+corrs$p
+
+# Correlation matrix
+summary(corrs$d)
+
+# Without adjusting the p-values for multiple testing
+eda_correlation(
+  bkw_processed,
+  variables = c("F600", "F800_1", "F800_2"),
+  correlation_args = list(p_adjust = "none")
+)$d
+
 # Use e.g. `correlation_type = "tetrachoric"` if variables are binary
-eda_correlation(bkw_bin, correlation_type = "tetrachoric")
+eda_correlation(bkw_bin, correlation_type = "tetrachoric")$p
 }
+\seealso{
+Other eda:
+\code{\link[=eda_describe]{eda_describe()}},
+\code{\link[=eda_explore]{eda_explore()}},
+\code{\link[=eda_plot]{eda_plot()}},
+\code{\link[=eda_plot_detail]{eda_plot_detail()}},
+\code{\link[=eda_summary]{eda_summary()}},
+\code{\link[=eda_test]{eda_test()}}
+}
+\concept{eda}

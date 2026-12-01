@@ -57,6 +57,8 @@
 
 ## Other changes
 
+* Completed the documentation of the `psm_` and `ya_` functions, `eda_summary()`, `eda_correlation()`, the remaining `seg_` functions and the datasets (details, return values, runnable examples, links to related functions), and corrected the descriptions of `bkw_labels`, `bkw_missings` and `chm_synthetic`. `psm_copy_pptx_template()` and `psm_save_data_for_chart()` now create the target directory as documented, and `eda_summary()` invisibly returns its summaries.
+
 * Shortened the README to the package information, the installation and setup, and an overview of the topics and functions of the package, with links to the vignettes and the function reference on the website. The sections on data processing, EDA and KDA now follow the concise style of the PSM and segmentation sections; the code examples and plots moved out of the README (they are covered in the vignettes). The README no longer runs any code, and the figures only used by it were removed from `man/figures/`.
 
 * YouAnalyser now loads the namespace of haven when it is loaded. Previously, once vctrs was loaded (e.g. by a dplyr-based function) but haven was not, arithmetic on haven-labelled data failed, e.g. `lm()` or `performance::r2()` on the bundled `bkw_` data stopped with "<haven_labelled> - <haven_labelled> is not permitted".
