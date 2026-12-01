@@ -13,7 +13,7 @@ Additional grouping variables (country and cluster) are included to allow for su
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,26 +65,78 @@ Additional grouping variables (country and cluster) are included to allow for su
 <h3 id="bkw-synthetic"><code>bkw_synthetic</code><a class="anchor" aria-label="anchor" href="#bkw-synthetic"></a></h3>
 
 
-<p>A data frame with 1,216 rows and 18 columns:</p><dl><dt>id</dt>
+<p>A tibble with 1,216 rows and 18 columns:</p><dl><dt>id</dt>
 <dd><p>unique identifier for each respondent, starting from 1</p></dd>
 
 <dt>country</dt>
-<dd><p>country of the respondent</p></dd>
+<dd><p>country of the respondent (1: CH, 2: DE)</p></dd>
 
 <dt>cluster</dt>
-<dd><p>segmentation-based cluster the respondent belongs to</p></dd>
+<dd><p>job cluster the respondent belongs to (1: Betrieb, Installation &amp; Instandhaltung von Anlagen und Netzen, 2: Planung, Projektierung, Engineering, Architektur &amp; Bauplanung, 3: Energie-, Finanz- &amp; Commodity-Handel / Trading &amp; Marktsteuerung, 4: IT, Software, Daten &amp; digitale Lösungen, 5: Support- &amp; Querschnittsfunktionen, 6: Early Careers)</p></dd>
 
 <dt>F600</dt>
 <dd><p>Dependent variable: Wie attraktiv finden Sie die BKW als Arbeitgeberin? (1: Überhaupt nicht attraktiv - 7: Sehr attraktiv)</p></dd>
 
 <dt>F800_1, ..., F800_14</dt>
-<dd><p>Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion")</p></dd>
+<dd><p>Independent variables used in the regression model. Main question: Wie gut passt die BKW Ihrer Meinung nach zu den folgenden Aspekten, die Ihnen bei einem Arbeitgeber wichtig sind? (1: Überhaupt nicht gut - 7: Sehr gut); F800_1: "Sicherheit und langfristige Stabilität des Arbeitgebers", ... , F800_14: "Diversität, Gleichstellung und Inklusion"</p></dd>
 
 
 </dl></div>
 
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The data was generated with <code><a href="https://rdrr.io/pkg/synthpop/man/syn.html" class="external-link">synthpop::syn()</a></code> (CART method, seed 123) from
+the respondents of the original study who answered <code>F600</code> (see
+<code>data-raw/bkw_synthetic.R</code>). It reproduces the distributions of and the
+relationships between the variables, but contains no real respondents.</p>
+<p>All variables are haven-labelled with variable and value labels, as if
+read from an SPSS file. The data is also available as an SPSS file:
+<code>system.file("extdata", "bkw_synthetic.sav", package = "YouAnalyser")</code>.</p>
+<p>The other <code>bkw_</code> datasets are derived from this one:</p><ul><li><p><a href="bkw_missings.html">bkw_missings</a>: with missing values.</p></li>
+<li><p><a href="bkw_processed.html">bkw_processed</a>: complete cases of the regression variables of
+<a href="bkw_missings.html">bkw_missings</a>.</p></li>
+<li><p><a href="bkw_bin.html">bkw_bin</a>, <a href="bkw_bin_outcome.html">bkw_bin_outcome</a>, <a href="bkw_bin_predictors.html">bkw_bin_predictors</a>: <a href="bkw_processed.html">bkw_processed</a>
+with dichotomized variables.</p></li>
+<li><p><a href="bkw_unlabelled.html">bkw_unlabelled</a>, <a href="bkw_labels.html">bkw_labels</a>: <a href="bkw_processed.html">bkw_processed</a> without labels, and the
+labels as a separate codebook.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other datasets:
+<code><a href="bkw_bin.html">bkw_bin</a></code>,
+<code><a href="bkw_bin_outcome.html">bkw_bin_outcome</a></code>,
+<code><a href="bkw_bin_predictors.html">bkw_bin_predictors</a></code>,
+<code><a href="bkw_labels.html">bkw_labels</a></code>,
+<code><a href="bkw_missings.html">bkw_missings</a></code>,
+<code><a href="bkw_processed.html">bkw_processed</a></code>,
+<code><a href="bkw_unlabelled.html">bkw_unlabelled</a></code>,
+<code><a href="chm_synthetic.html">chm_synthetic</a></code>,
+<code><a href="deka_sample.html">deka_sample</a></code>,
+<code><a href="sim_segments.html">sim_segments</a></code>,
+<code><a href="sm_synthetic.html">sm_synthetic</a></code>,
+<code><a href="yougov_colors.html">yougov_colors</a></code>,
+<code><a href="yougov_palette.html">yougov_palette</a></code></p></div>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Variable and value labels</span></span></span>
+<span class="r-in"><span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_label.html" class="external-link">get_label</a></span><span class="op">(</span><span class="va">bkw_synthetic</span><span class="op">$</span><span class="va">F600</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Wie attraktiv finden Sie die BKW als Arbeitgeberin?"</span>
+<span class="r-in"><span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_labels.html" class="external-link">get_labels</a></span><span class="op">(</span><span class="va">bkw_synthetic</span><span class="op">$</span><span class="va">F600</span>, values <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "[1] 1 - Überhaupt nicht attraktiv" "[2] 2"                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3] "[3] 3"                             "[4] 4"                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "[5] 5"                             "[6] 6"                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [7] "[7] 7 - Sehr attraktiv"           </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Respondents per country</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/as_label.html" class="external-link">as_label</a></span><span class="op">(</span><span class="va">bkw_synthetic</span><span class="op">$</span><span class="va">country</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  CH  DE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 855 361 </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

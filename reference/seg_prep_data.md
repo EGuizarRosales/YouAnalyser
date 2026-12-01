@@ -275,6 +275,10 @@ are meaningful.
 [`seg_distance()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_distance.md)
 to compute a distance matrix on already prepared data.
 
+Other data preparation:
+[`seg_clustering_tendency()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_clustering_tendency.md),
+[`seg_distance()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_distance.md)
+
 ## Examples
 
 ``` r

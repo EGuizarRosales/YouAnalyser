@@ -15,7 +15,7 @@ and to compare them."><meta property="og:image" content="https://eguizarrosales.
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,6 +163,25 @@ solution), <code>plot</code> (the cluster plots of all solutions combined) and
 <code>method</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The cluster assignment must refer to the respondents retained by
+<code><a href="seg_prep_data.html">seg_prep_data()</a></code>, in the same order (<code>x$data_full</code> contains exactly
+these respondents). Passing the name of a column of the original data is
+therefore the safest way. The assignment must not contain missing values;
+respondents without a segment have to be removed before
+<code><a href="seg_prep_data.html">seg_prep_data()</a></code>.</p>
+<p>No clustering is done: the cluster sizes, centers and plots are computed
+for the given assignment on the prepared clustering variables. These can
+differ from the variables or the preparation used for the original
+segmentation, so the results show how the existing segments look <em>on the
+current variables</em>. Assess their separation with <code><a href="seg_validation.html">seg_validation()</a></code> and
+compare them with new solutions with <code><a href="seg_agreement.html">seg_agreement()</a></code>.</p>
+<p>The original codes are kept as cluster numbers (unless <code>relabel = TRUE</code>),
+and their value labels (e.g. segment names from an SPSS file) are kept in
+<code>cluster_labels</code>. A code 0 is treated as noise (as for density-based
+clustering) and not counted as a cluster.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other clustering:
 <code><a href="predict.seg_cluster.html">predict.seg_cluster()</a></code>,
@@ -192,9 +211,6 @@ solution), <code>plot</code> (the cluster plots of all solutions combined) and
 <span class="r-in"><span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">benchmark</span> <span class="op">&lt;-</span> <span class="fu">seg_as_cluster</span><span class="op">(</span><span class="va">prep</span>, <span class="st">"cluster_benchmark"</span>, name <span class="op">=</span> <span class="st">"benchmark 2024"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Registered S3 method overwritten by 'car':</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   method           from</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   na.action.merMod lme4</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Cluster solution: benchmark 2024, k = 4</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,39 +75,227 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EGuizarRosales/YouAnalyser" class="external-link">YouAnalyser</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Welcome to </span><span style="color: #0000BB; font-weight: bold;">YouAnalyser</span><span style="font-weight: bold;">!</span> <span style="color: #00BBBB;">─────────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Package loaded successfully!</span></span>
-<span><span class="co">#&gt; Type `?YouAnalyser` to see the documentation.</span></span>
-<span><span class="co">#&gt; Visit the package's website for more information:</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB; font-style: italic;">&lt;https://eguizarrosales.github.io/YouAnalyser/&gt;</span></span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://haven.tidyverse.org" class="external-link">haven</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="overview-and-descriptive-statistics">1. Overview and Descriptive Statistics<a class="anchor" aria-label="anchor" href="#overview-and-descriptive-statistics"></a>
+<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>The <code><a href="../reference/eda_summary.html">eda_summary()</a></code> function provides a comprehensive
-overview of your data:</p>
+<p><strong>Exploratory data analysis (EDA)</strong> means getting to
+know a dataset before analysing it: <em>which variables are there, what
+do their distributions look like, where are missing values, how are the
+variables related, and how do groups of respondents differ?</em> The
+term goes back to Tukey (1977), who argued that looking at the data,
+mostly with simple statistics and plots, should come before testing
+hypotheses and fitting models.</p>
+<p>In survey research, EDA serves two purposes:</p>
 <ul>
-<li>It generates a data frame summary that displays for each variable
-the variable label, value labels, frquencies by values, a histogram,
-number of valid values and number of missing values.</li>
-<li>It also computes descriptive statistics for each variable: Mean,
-Standard Deviation, Range, Quartiles, Skewness, and Kurtosis.</li>
+<li>
+<strong>Checking the data.</strong> Are all values within the range
+of the scale? Are codes such as 99 = “don’t know” set as missing values,
+or do they distort the means? How many respondents did not answer a
+question? Are there variables with almost no variance, or with heavily
+skewed distributions? Errors found here are cheap to fix. Errors found
+after the KDA or the segmentation are not.</li>
+<li>
+<strong>Describing the data.</strong> Many questions of a study are
+answered with descriptive statistics alone: how much do respondents
+agree with a statement, and do women, older respondents or the members
+of a segment agree more than others? These results are often the core of
+a report.</li>
 </ul>
-<p>By default, <code><a href="../reference/eda_summary.html">eda_summary()</a></code> opens a browser window to
-display the summary table and prints the descriptive statistics in the
-console. You can control this behavior with the
-<code>console_output</code> and <code>browser_output</code>
-arguments.</p>
+<p>EDA is also the first step of the more complex analyses of this
+package. A Key Driver Analysis (<code><a href="../articles/kda.html">vignette("kda")</a></code>) assumes
+that the drivers are measured on the same scale, that the missing values
+were checked and that the drivers are not too highly correlated. A
+segmentation (<code><a href="../articles/seg.html">vignette("seg")</a></code>) needs carefully chosen
+clustering variables and ends with the description of the segments,
+which is again EDA.</p>
+<p>The EDA functions of YouAnalyser all start with <code>eda_</code> and
+are covered in the following sections:</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Section</th>
+<th>Question</th>
+<th>Function</th>
+<th>Most useful when</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1. First overview</td>
+<td>What does each variable look like, and where are missing
+values?</td>
+<td><code><a href="../reference/eda_summary.html">eda_summary()</a></code></td>
+<td>right after importing a new dataset</td>
+</tr>
+<tr class="even">
+<td>2. Correlations</td>
+<td>How strongly are the variables related?</td>
+<td><code><a href="../reference/eda_correlation.html">eda_correlation()</a></code></td>
+<td>before a KDA or a segmentation, to check for redundant
+variables</td>
+</tr>
+<tr class="odd">
+<td>3. Descriptive statistics</td>
+<td>What are the means or distributions, overall or per group?</td>
+<td><code><a href="../reference/eda_describe.html">eda_describe()</a></code></td>
+<td>for tables in reports, weighted and by group</td>
+</tr>
+<tr class="even">
+<td>4. Group differences</td>
+<td>Do the groups differ significantly?</td>
+<td><code><a href="../reference/eda_test.html">eda_test()</a></code></td>
+<td>to find out which groups differ on which variables</td>
+</tr>
+<tr class="odd">
+<td>5. Plots of several variables</td>
+<td>How do the variables (and groups) compare at a glance?</td>
+<td><code><a href="../reference/eda_plot.html">eda_plot()</a></code></td>
+<td>for charts of whole item batteries in reports</td>
+</tr>
+<tr class="even">
+<td>6. Detailed plot of one variable</td>
+<td>What does the distribution of one variable look like in each
+group?</td>
+<td><code><a href="../reference/eda_plot_detail.html">eda_plot_detail()</a></code></td>
+<td>for a closer look at a single key variable</td>
+</tr>
+<tr class="odd">
+<td>7. Interactive exploration</td>
+<td>What is interesting in this dataset?</td>
+<td><code><a href="../reference/eda_explore.html">eda_explore()</a></code></td>
+<td>to browse a dataset without writing code</td>
+</tr>
+</tbody>
+</table>
+<p>Sections 1 and 2 are typically used to <em>check</em> the data,
+sections 3 to 6 to <em>describe</em> it. <code><a href="../reference/eda_explore.html">eda_explore()</a></code>
+(section 7) combines the functions of sections 3 to 6 in an interactive
+app and generates the code to reproduce its results. The documentation
+of each function (e.g. <code><a href="../reference/eda_test.html">?eda_test</a></code>) contains further details
+and references.</p>
+<p><strong>A note on the data:</strong> the EDA functions work best with
+<em>haven-labelled</em> data, i.e. data with variable labels and value
+labels as read from an SPSS file. The variable labels are used in tables
+and plots, and the value labels define the categories of categorical
+variables. Read SPSS files with
+<code>haven::read_sav(path, user_na = TRUE)</code>, so that user-defined
+missing values (e.g. 99 = “don’t know”) are kept as such.
+<code><a href="../reference/eda_describe.html">eda_describe()</a></code>, <code><a href="../reference/eda_test.html">eda_test()</a></code>,
+<code><a href="../reference/eda_plot.html">eda_plot()</a></code>, <code><a href="../reference/eda_plot_detail.html">eda_plot_detail()</a></code> and
+<code><a href="../reference/eda_explore.html">eda_explore()</a></code> set them to <code>NA</code> before computing
+any statistic. <code><a href="../reference/eda_summary.html">eda_summary()</a></code> and
+<code><a href="../reference/eda_correlation.html">eda_correlation()</a></code> do not: use them to <em>find</em> such
+codes, and recode them before the analysis. See
+<code><a href="../articles/dp.html">vignette("dp")</a></code> on data processing.</p>
+<div class="section level3">
+<h3 id="example-data">Example data<a class="anchor" aria-label="anchor" href="#example-data"></a>
+</h3>
+<p>We use the following datasets throughout this vignette:</p>
+<ul>
+<li>
+<strong><code>sm_synthetic</code></strong>: synthetic data based on
+a real study about nutrition (Swissmilk “Milch &amp; Umwelt” 2024, see
+<code><a href="../reference/sm_synthetic.html">?sm_synthetic</a></code>), with 1,401 respondents. It contains 20
+attitude statements towards nutrition (<code>F50_0_1</code> to
+<code>F50_0_20</code>, 1 = “Stimme überhaupt nicht zu” to 10 = “Stimme
+voll und ganz zu”), the consumption frequency of food groups
+(<code>F1_0_1</code> to <code>F1_0_10</code>, 1 = “mehrmals täglich” to
+10 = “nie”), sociodemographics (<code>gender</code>,
+<code>age_group</code>, <code>region</code>, <code>education</code>), a
+survey weight (<code>weight</code>) and four nutrition types from the
+original study (<code>cluster_benchmark</code>). It is the main dataset
+of this vignette.</li>
+<li>
+<strong><code>bkw_missings</code></strong>: synthetic data based on
+a real employer branding study (see <code><a href="../reference/bkw_synthetic.html">?bkw_synthetic</a></code>), with
+1,216 respondents and missing values. The outcome <code>F600</code> is
+the attractiveness of the company as an employer (1 = “Überhaupt nicht
+attraktiv” to 7 = “Sehr attraktiv”), the 14 drivers <code>F800_1</code>
+to <code>F800_14</code> measure how well the company fits various
+aspects of an employer (1 = “Überhaupt nicht gut” to 7 = “Sehr
+gut”).</li>
+<li>
+<strong><code>bkw_processed</code></strong>: the same variables for
+1,104 respondents without missing values.</li>
+<li>
+<strong><code>bkw_bin</code></strong>: like
+<code>bkw_processed</code>, but with all variables dichotomized
+(0/1).</li>
+</ul>
+<p>For readability, we select a few statements of
+<code>sm_synthetic</code> on health, organic food, animal products,
+price and sustainability:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Provide summary in console only:</span></span>
-<span><span class="fu"><a href="../reference/eda_summary.html">eda_summary</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">bkw_processed</span>,</span>
-<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="st">"F800_1"</span>, <span class="st">"F800_2"</span><span class="op">)</span>, <span class="co"># If NULL (default), all variables are included</span></span>
-<span>  console_output <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<code class="sourceCode R"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F50_0_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">8</span>, <span class="fl">9</span>, <span class="fl">13</span>, <span class="fl">16</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_label.html" class="external-link">get_label</a></span><span class="op">(</span><span class="va">sm_synthetic</span><span class="op">[</span><span class="va">items</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                                                        F50_0_7 </span></span>
+<span><span class="co">#&gt;                                        "Ich achte auf eine gesunde Ernährung." </span></span>
+<span><span class="co">#&gt;                                                                        F50_0_8 </span></span>
+<span><span class="co">#&gt; "Ich bevorzuge meiner Gesundheit zuliebe biologisch produzierte Lebensmittel." </span></span>
+<span><span class="co">#&gt;                                                                        F50_0_9 </span></span>
+<span><span class="co">#&gt;                  "Tierische Produkte gehören zu einer ausgewogenen Ernährung." </span></span>
+<span><span class="co">#&gt;                                                                       F50_0_13 </span></span>
+<span><span class="co">#&gt;                                   "Ich kaufe wenn immer möglich Bio-Produkte." </span></span>
+<span><span class="co">#&gt;                                                                       F50_0_16 </span></span>
+<span><span class="co">#&gt;                       "Mir ist ein günstiger Preis bei Lebensmitteln wichtig." </span></span>
+<span><span class="co">#&gt;                                                                       F50_0_20 </span></span>
+<span><span class="co">#&gt;                         "Ich interessiere mich für die nachhaltige Ernährung."</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="first-overview-eda_summary">1. First overview: <code>eda_summary()</code><a class="anchor" aria-label="anchor" href="#first-overview-eda_summary"></a>
+</h2>
+<p><code><a href="../reference/eda_summary.html">eda_summary()</a></code> is the first function to run on a new
+dataset. For each variable, it shows</p>
+<ul>
+<li>a <strong>data frame summary</strong> (from the summarytools
+package): the variable label, the type, the value labels with the
+frequency of each value, a small histogram, and the number of valid and
+missing values, and</li>
+<li>
+<strong>descriptive statistics</strong> (from the datawizard
+package): mean, standard deviation, range, quartiles, skewness,
+kurtosis, and the number of valid and missing values.</li>
+</ul>
+<p>It is most useful right after the import, to answer questions such
+as:</p>
+<ul>
+<li>Are all values within the range of the scale (<em>Range</em>)? A
+maximum of 99 on a 7-point scale means that “don’t know” has not been
+set as missing.</li>
+<li>How many values are missing (<em>Missing</em>, <em>n_Missing</em>),
+and are some variables affected much more than others?</li>
+<li>Do all value labels exist and make sense (<em>Stats / Values</em>)?
+Are there categories without any respondents?</li>
+<li>Are the distributions roughly symmetric, or heavily skewed? Skewness
+describes the asymmetry of a distribution (0 = symmetric, negative =
+most respondents at the upper end of the scale), kurtosis the weight of
+its tails (0 = like a normal distribution). A common rule of thumb is
+that an absolute skewness above 1 indicates a clearly skewed
+distribution. Strongly skewed variables carry little information
+(e.g. almost everybody agrees) and may call for nonparametric tests or
+medians instead of means.</li>
+</ul>
+<p>By default, the data frame summary opens in the browser, where it is
+much easier to read, and the descriptive statistics are printed in the
+console. <code>browser_output = FALSE</code> prints both in the console,
+<code>console_output = FALSE</code> only opens the browser.
+<code>variables</code> restricts the summary to some variables (by
+default, all variables are included):</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_summary.html">eda_summary</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">bkw_missings</span>,</span>
+<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="st">"F800_1"</span>, <span class="st">"F800_2"</span>, <span class="st">"country"</span><span class="op">)</span>,</span>
 <span>  browser_output <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: no DISPLAY variable so Tk is not available</span></span>
+<span><span class="co">#&gt; Warning in png(png_loc &lt;- tempfile(fileext = ".png"), width = 150 *</span></span>
+<span><span class="co">#&gt; graph.magnif, : unable to open connection to X11 display ''</span></span>
 <span><span class="co">#&gt; Warning in png(png_loc &lt;- tempfile(fileext = ".png"), width = 150 *</span></span>
 <span><span class="co">#&gt; graph.magnif, : unable to open connection to X11 display ''</span></span>
 <span><span class="co">#&gt; Warning in png(png_loc &lt;- tempfile(fileext = ".png"), width = 150 *</span></span>
@@ -118,154 +306,1014 @@ arguments.</p>
 <span><span class="co">#&gt; ── Data Frame Summary</span></span>
 <span><span class="co">#&gt; Data Frame Summary  </span></span>
 <span><span class="co">#&gt; data  </span></span>
-<span><span class="co">#&gt; Dimensions: 1104 x 3  </span></span>
-<span><span class="co">#&gt; Duplicates: 946  </span></span>
+<span><span class="co">#&gt; Dimensions: 1216 x 4  </span></span>
+<span><span class="co">#&gt; Duplicates: 963  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable           Label                                     Stats / Values                 Freqs (% of Valid)   Graph        Valid      Missing  </span></span>
-<span><span class="co">#&gt; ------------------ ----------------------------------------- ------------------------------ -------------------- ------------ ---------- ---------</span></span>
-<span><span class="co">#&gt; F600               Wie attraktiv finden Sie die BKW als      1. [1] 1 - Überhaupt nicht a    42 ( 3.8%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   Arbeitgeberin?                            2. [2] 2                        49 ( 4.4%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                       127 (11.5%)          II                               </span></span>
-<span><span class="co">#&gt; double]                                                      4. [4] 4                       443 (40.1%)          IIIIIIII                         </span></span>
-<span><span class="co">#&gt;                                                              5. [5] 5                       282 (25.5%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                              6. [6] 6                       100 ( 9.1%)          I                                </span></span>
-<span><span class="co">#&gt;                                                              7. [7] 7 - Sehr attraktiv       61 ( 5.5%)          I                                </span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable           Label                                     Stats / Values                 Freqs (% of Valid)   Graph              Valid      Missing  </span></span>
+<span><span class="co">#&gt; ------------------ ----------------------------------------- ------------------------------ -------------------- ------------------ ---------- ---------</span></span>
+<span><span class="co">#&gt; F600               Wie attraktiv finden Sie die BKW als      1. [1] 1 - Überhaupt nicht a    44 ( 3.6%)                             1211       5        </span></span>
+<span><span class="co">#&gt; [haven_labelled,   Arbeitgeberin?                            2. [2] 2                        50 ( 4.1%)                             (99.6%)    (0.4%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                       132 (10.9%)          II                                     </span></span>
+<span><span class="co">#&gt; double]                                                      4. [4] 4                       472 (39.0%)          IIIIIII                                </span></span>
+<span><span class="co">#&gt;                                                              5. [5] 5                       312 (25.8%)          IIIII                                  </span></span>
+<span><span class="co">#&gt;                                                              6. [6] 6                       117 ( 9.7%)          I                                      </span></span>
+<span><span class="co">#&gt;                                                              7. [7] 7 - Sehr attraktiv       84 ( 6.9%)          I                                      </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_1             Sicherheit und langfristige Stabilität    1. [1] Überhaupt nicht gut      11 ( 1.0%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   des Arbeitgebers                          2. [2] 2                        21 ( 1.9%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                        65 ( 5.9%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                      4. [4] 4                       295 (26.7%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                              5. [5] 5                       256 (23.2%)          IIII                             </span></span>
-<span><span class="co">#&gt;                                                              6. [6] 6                       300 (27.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                              7. [7] Sehr gut  7             156 (14.1%)          II                               </span></span>
+<span><span class="co">#&gt; F800_1             Sicherheit und langfristige Stabilität    1. [1] Überhaupt nicht gut      11 ( 0.9%)                             1210       6        </span></span>
+<span><span class="co">#&gt; [haven_labelled,   des Arbeitgebers                          2. [2] 2                        21 ( 1.7%)                             (99.5%)    (0.5%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                        67 ( 5.5%)          I                                      </span></span>
+<span><span class="co">#&gt; double]                                                      4. [4] 4                       303 (25.0%)          IIIII                                  </span></span>
+<span><span class="co">#&gt;                                                              5. [5] 5                       276 (22.8%)          IIII                                   </span></span>
+<span><span class="co">#&gt;                                                              6. [6] 6                       338 (27.9%)          IIIII                                  </span></span>
+<span><span class="co">#&gt;                                                              7. [7] Sehr gut  7             194 (16.0%)          III                                    </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_2             Karriere- und Entwicklungsmöglichkeiten   1. [1] Überhaupt nicht gut      11 ( 1.0%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,                                             2. [2] 2                        33 ( 3.0%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                        69 ( 6.2%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                      4. [4] 4                       405 (36.7%)          IIIIIII                          </span></span>
-<span><span class="co">#&gt;                                                              5. [5] 5                       300 (27.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                              6. [6] 6                       209 (18.9%)          III                              </span></span>
-<span><span class="co">#&gt;                                                              7. [7] Sehr gut  7              77 ( 7.0%)          I                                </span></span>
-<span><span class="co">#&gt; --------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Warning: Argument `iqr` is deprecated. Please use `indices` instead.</span></span>
-<span><span class="co">#&gt; Warning: Argument `quartiles` is deprecated. Please use `indices` instead.</span></span>
+<span><span class="co">#&gt; F800_2             Karriere- und Entwicklungsmöglichkeiten   1. [1] Überhaupt nicht gut      11 ( 0.9%)                             1204       12       </span></span>
+<span><span class="co">#&gt; [haven_labelled,                                             2. [2] 2                        34 ( 2.8%)                             (99.0%)    (1.0%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                        70 ( 5.8%)          I                                      </span></span>
+<span><span class="co">#&gt; double]                                                      4. [4] 4                       418 (34.7%)          IIIIII                                 </span></span>
+<span><span class="co">#&gt;                                                              5. [5] 5                       330 (27.4%)          IIIII                                  </span></span>
+<span><span class="co">#&gt;                                                              6. [6] 6                       244 (20.3%)          IIII                                   </span></span>
+<span><span class="co">#&gt;                                                              7. [7] Sehr gut  7              97 ( 8.1%)          I                                      </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; country            Land                                      1. [1] CH                      855 (70.3%)          IIIIIIIIIIIIII     1216       0        </span></span>
+<span><span class="co">#&gt; [haven_labelled,                                             2. [2] DE                      361 (29.7%)          IIIII              (100.0%)   (0.0%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                                                                                                             </span></span>
+<span><span class="co">#&gt; double]                                                                                                                                                 </span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Descriptive Statistics</span></span>
 <span><span class="co">#&gt; Variable | Mean |   SD |        Range |  Quartiles | Skewness | Kurtosis |    n | n_Missing</span></span>
 <span><span class="co">#&gt; -------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; F600     | 4.28 | 1.29 | [1.00, 7.00] | 4.00, 5.00 |    -0.22 |     0.53 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_1   | 5.07 | 1.29 | [1.00, 7.00] | 4.00, 6.00 |    -0.40 |    -0.10 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_2   | 4.71 | 1.20 | [1.00, 7.00] | 4.00, 6.00 |    -0.17 |     0.23 | 1104 |         0</span></span></code></pre></div>
-<p>If <code>browser_output</code> is set to <code>TRUE</code>, the
-summary table looks like this:</p>
+<span><span class="co">#&gt; F600     | 4.36 | 1.32 | [1.00, 7.00] | 4.00, 5.00 |    -0.19 |     0.44 | 1211 |         5</span></span>
+<span><span class="co">#&gt; F800_1   | 5.15 | 1.29 | [1.00, 7.00] | 4.00, 6.00 |    -0.44 |    -0.11 | 1210 |         6</span></span>
+<span><span class="co">#&gt; F800_2   | 4.78 | 1.21 | [1.00, 7.00] | 4.00, 6.00 |    -0.19 |     0.15 | 1204 |        12</span></span>
+<span><span class="co">#&gt; country  | 1.30 | 0.46 | [1.00, 2.00] | 1.00, 2.00 |     0.89 |    -1.21 | 1216 |         0</span></span></code></pre></div>
+<p>The output tells us, among other things, that</p>
+<ul>
+<li>all ratings are within the range of their scale (1-7), so there are
+no codes for “don’t know” left,</li>
+<li>up to 1% of the values are missing per variable (e.g. 12 respondents
+did not rate <code>F800_2</code>), which has to be handled before a KDA
+(see <code><a href="../articles/kda.html">vignette("kda")</a></code>, section on missing data),</li>
+<li>
+<code>country</code> is a categorical variable: its mean, skewness
+and kurtosis are meaningless. Only the frequencies (70% CH, 30% DE) are
+relevant.</li>
+</ul>
+<p>In the browser, the data frame summary looks like this:</p>
 <div class="float">
-<img src="fig/eda_dfSummary_html.png" alt="Example summary table"><div class="figcaption">Example summary table</div>
+<img src="fig/eda_dfSummary_html.png" alt="Data frame summary of eda_summary() in the browser"><div class="figcaption">Data frame summary of <code><a href="../reference/eda_summary.html">eda_summary()</a></code>
+in the browser</div>
 </div>
+<p>The descriptive statistics can be customized with
+<code>describe_distribution_args</code>, a list of arguments passed to
+<code><a href="https://easystats.github.io/datawizard/reference/describe_distribution.html" class="external-link">datawizard::describe_distribution()</a></code>. For example, the
+median and the interquartile range, which are more robust to outliers
+and skewed distributions:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_summary.html">eda_summary</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">bkw_missings</span>,</span>
+<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="st">"F800_1"</span>, <span class="st">"F800_2"</span><span class="op">)</span>,</span>
+<span>  console_output <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  browser_output <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  describe_distribution_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>centrality <span class="op">=</span> <span class="st">"median"</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"iqr"</span>, <span class="st">"range"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in png(png_loc &lt;- tempfile(fileext = ".png"), width = 150 *</span></span>
+<span><span class="co">#&gt; graph.magnif, : unable to open connection to X11 display ''</span></span>
+<span><span class="co">#&gt; Warning in png(png_loc &lt;- tempfile(fileext = ".png"), width = 150 *</span></span>
+<span><span class="co">#&gt; graph.magnif, : unable to open connection to X11 display ''</span></span>
+<span><span class="co">#&gt; Warning in png(png_loc &lt;- tempfile(fileext = ".png"), width = 150 *</span></span>
+<span><span class="co">#&gt; graph.magnif, : unable to open connection to X11 display ''</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Data Frame Summary</span></span>
+<span><span class="co">#&gt; Data Frame Summary  </span></span>
+<span><span class="co">#&gt; data  </span></span>
+<span><span class="co">#&gt; Dimensions: 1216 x 3  </span></span>
+<span><span class="co">#&gt; Duplicates: 1038  </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; Variable           Label                                     Stats / Values                 Freqs (% of Valid)   Graph       Valid     Missing  </span></span>
+<span><span class="co">#&gt; ------------------ ----------------------------------------- ------------------------------ -------------------- ----------- --------- ---------</span></span>
+<span><span class="co">#&gt; F600               Wie attraktiv finden Sie die BKW als      1. [1] 1 - Überhaupt nicht a    44 ( 3.6%)                      1211      5        </span></span>
+<span><span class="co">#&gt; [haven_labelled,   Arbeitgeberin?                            2. [2] 2                        50 ( 4.1%)                      (99.6%)   (0.4%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                       132 (10.9%)          II                             </span></span>
+<span><span class="co">#&gt; double]                                                      4. [4] 4                       472 (39.0%)          IIIIIII                        </span></span>
+<span><span class="co">#&gt;                                                              5. [5] 5                       312 (25.8%)          IIIII                          </span></span>
+<span><span class="co">#&gt;                                                              6. [6] 6                       117 ( 9.7%)          I                              </span></span>
+<span><span class="co">#&gt;                                                              7. [7] 7 - Sehr attraktiv       84 ( 6.9%)          I                              </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; F800_1             Sicherheit und langfristige Stabilität    1. [1] Überhaupt nicht gut      11 ( 0.9%)                      1210      6        </span></span>
+<span><span class="co">#&gt; [haven_labelled,   des Arbeitgebers                          2. [2] 2                        21 ( 1.7%)                      (99.5%)   (0.5%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                        67 ( 5.5%)          I                              </span></span>
+<span><span class="co">#&gt; double]                                                      4. [4] 4                       303 (25.0%)          IIIII                          </span></span>
+<span><span class="co">#&gt;                                                              5. [5] 5                       276 (22.8%)          IIII                           </span></span>
+<span><span class="co">#&gt;                                                              6. [6] 6                       338 (27.9%)          IIIII                          </span></span>
+<span><span class="co">#&gt;                                                              7. [7] Sehr gut  7             194 (16.0%)          III                            </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; F800_2             Karriere- und Entwicklungsmöglichkeiten   1. [1] Überhaupt nicht gut      11 ( 0.9%)                      1204      12       </span></span>
+<span><span class="co">#&gt; [haven_labelled,                                             2. [2] 2                        34 ( 2.8%)                      (99.0%)   (1.0%)   </span></span>
+<span><span class="co">#&gt; vctrs_vctr,                                                  3. [3] 3                        70 ( 5.8%)          I                              </span></span>
+<span><span class="co">#&gt; double]                                                      4. [4] 4                       418 (34.7%)          IIIIII                         </span></span>
+<span><span class="co">#&gt;                                                              5. [5] 5                       330 (27.4%)          IIIII                          </span></span>
+<span><span class="co">#&gt;                                                              6. [6] 6                       244 (20.3%)          IIII                           </span></span>
+<span><span class="co">#&gt;                                                              7. [7] Sehr gut  7              97 ( 8.1%)          I                              </span></span>
+<span><span class="co">#&gt; ------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Descriptive Statistics</span></span>
+<span><span class="co">#&gt; Variable | Median | IQR |        Range |    n | n_Missing</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------------</span></span>
+<span><span class="co">#&gt; F600     |      4 |   1 | [1.00, 7.00] | 1211 |         5</span></span>
+<span><span class="co">#&gt; F800_1   |      5 |   2 | [1.00, 7.00] | 1210 |         6</span></span>
+<span><span class="co">#&gt; F800_2   |      5 |   2 | [1.00, 7.00] | 1204 |        12</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="variable-correlations">2. Variable Correlations<a class="anchor" aria-label="anchor" href="#variable-correlations"></a>
+<h2 id="correlations-eda_correlation">2. Correlations: <code>eda_correlation()</code><a class="anchor" aria-label="anchor" href="#correlations-eda_correlation"></a>
 </h2>
-<p>The <code>eda_correlations()</code> function computes and visualizes
-the correlation matrix for a set of variables. It supports different
-correlation methods (e.g., Pearson, Spearman) and provides a heatmap
-visualization of the correlations.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/eda_correlation.html">eda_correlation()</a></code> computes the correlations between all
+pairs of variables (with the correlation package) and shows them as a
+heatmap (with <code><a href="https://ggobi.github.io/ggally/reference/ggcorr.html" class="external-link">GGally::ggcorr()</a></code>). It returns a list with the
+correlations as a data frame (<code>d</code>), including confidence
+intervals and p-values, and the heatmap as a ggplot object
+(<code>p</code>).</p>
+<p>It is most useful</p>
+<ul>
+<li>
+<strong>before a KDA</strong>, to check the correlations between the
+drivers. Highly correlated drivers (multicollinearity) make the
+regression coefficients unstable. A common rule of thumb is that
+absolute correlations above 0.7 are problematic (Dormann et al., 2013).
+Dominance analysis and Johnson’s relative weights, the importance
+measures of <code><a href="../reference/kda_regression.html">kda_regression()</a></code>, are designed for correlated
+drivers, but very high correlations still suggest that two drivers
+measure the same thing.</li>
+<li>
+<strong>before a segmentation</strong>, to find redundant clustering
+variables. Several highly correlated items give their common theme more
+weight in the distances between respondents.</li>
+<li>
+<strong>to understand the structure of an item battery</strong>:
+which items belong together, and which are unrelated or opposed?</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_correlation.html">eda_correlation</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">bkw_processed</span>,</span>
-<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span>, <span class="co"># If NULL (default), all variables are included</span></span>
-<span>  correlation_type <span class="op">=</span> <span class="st">"pearson"</span></span>
+<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">14</span><span class="op">)</span><span class="op">)</span> <span class="co"># If NULL (default), all variables are used</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Inspect pairwise correlations</span></span>
-<span><span class="va">out</span><span class="op">$</span><span class="va">d</span></span>
-<span><span class="co">#&gt; # Correlation Matrix (pearson-method)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Parameter1 | Parameter2 |    r |       95% CI | t(1102) |         p</span></span>
-<span><span class="co">#&gt; -------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; F600       |     F800_1 | 0.33 | [0.27, 0.38] |   11.45 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_2 | 0.43 | [0.38, 0.48] |   15.78 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_3 | 0.40 | [0.35, 0.45] |   14.52 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_4 | 0.46 | [0.41, 0.50] |   17.13 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_5 | 0.42 | [0.37, 0.47] |   15.56 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_6 | 0.36 | [0.31, 0.41] |   13.00 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_7 | 0.41 | [0.36, 0.46] |   15.05 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_8 | 0.44 | [0.39, 0.49] |   16.29 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_2 | 0.56 | [0.51, 0.59] |   22.17 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_3 | 0.60 | [0.56, 0.64] |   25.09 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_4 | 0.53 | [0.49, 0.57] |   20.80 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_5 | 0.51 | [0.47, 0.55] |   19.76 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_6 | 0.54 | [0.50, 0.58] |   21.41 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_7 | 0.48 | [0.44, 0.53] |   18.40 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_8 | 0.52 | [0.47, 0.56] |   19.96 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_3 | 0.54 | [0.49, 0.58] |   21.18 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_4 | 0.60 | [0.56, 0.64] |   24.98 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_5 | 0.54 | [0.50, 0.58] |   21.27 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_6 | 0.65 | [0.61, 0.68] |   28.26 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_7 | 0.65 | [0.61, 0.68] |   28.42 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_8 | 0.56 | [0.52, 0.60] |   22.35 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_4 | 0.59 | [0.55, 0.62] |   24.03 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_5 | 0.50 | [0.45, 0.54] |   19.07 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_6 | 0.53 | [0.49, 0.58] |   21.00 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_7 | 0.48 | [0.44, 0.53] |   18.33 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_8 | 0.53 | [0.49, 0.57] |   20.72 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_5 | 0.57 | [0.53, 0.61] |   23.30 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_6 | 0.59 | [0.55, 0.62] |   23.97 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_7 | 0.58 | [0.54, 0.62] |   23.77 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_8 | 0.70 | [0.67, 0.73] |   32.47 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_5     |     F800_6 | 0.53 | [0.48, 0.57] |   20.58 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_5     |     F800_7 | 0.60 | [0.56, 0.64] |   24.91 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_5     |     F800_8 | 0.62 | [0.58, 0.65] |   25.92 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_6     |     F800_7 | 0.57 | [0.53, 0.61] |   23.33 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_6     |     F800_8 | 0.57 | [0.53, 0.61] |   23.32 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_7     |     F800_8 | 0.60 | [0.56, 0.63] |   24.65 | &lt; .001***</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; p-value adjustment method: Holm (1979)</span></span>
-<span><span class="co">#&gt; Observations: 1104</span></span>
-<span></span>
-<span><span class="co"># Display correlation heatmap</span></span>
 <span><span class="va">out</span><span class="op">$</span><span class="va">p</span></span></code></pre></div>
-<p><img src="eda_files/figure-html/eda_correlations_example-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="eda_files/figure-html/eda-correlation-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The heatmap shows positive correlations in red and negative ones in
+blue. All drivers are positively correlated with each other and with the
+outcome <code>F600</code>, which is typical for ratings of a single
+brand: respondents who like a brand tend to rate it well on all aspects
+(a “halo effect”).</p>
+<p>With many variables, the data frame <code>d</code> is long (one row
+per pair of variables). It is easiest to sort it by the size of the
+correlations, e.g. to find the most strongly related pairs:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out</span><span class="op">$</span><span class="va">d</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Parameter1</span>, <span class="va">Parameter2</span>, <span class="va">r</span>, <span class="va">CI_low</span>, <span class="va">CI_high</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 5</span></span></span>
+<span><span class="co">#&gt;   Parameter1 Parameter2     r CI_low CI_high</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F800_4     F800_8     0.699  0.668   0.728</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F800_2     F800_7     0.650  0.615   0.683</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F800_2     F800_6     0.648  0.613   0.681</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F800_9     F800_12    0.636  0.599   0.670</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> F800_3     F800_10    0.631  0.594   0.665</span></span></code></pre></div>
+<p>No pair of drivers exceeds 0.7, so multicollinearity is not a concern
+for a KDA with these drivers. The strongest relationship is between
+<code>F800_4</code> and <code>F800_8</code>.</p>
+<div class="section level3">
+<h3 id="choosing-the-correlation-type">Choosing the correlation type<a class="anchor" aria-label="anchor" href="#choosing-the-correlation-type"></a>
+</h3>
+<p><code>correlation_type</code> sets the method (passed to
+<code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code>, see its argument
+<code>method</code> for all options):</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th><code>correlation_type</code></th>
+<th>Use for</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>"pearson"</code> (default)</td>
+<td>numeric variables, e.g. rating scales with 5 or more points.
+Measures linear relationships.</td>
+</tr>
+<tr class="even">
+<td><code>"spearman"</code></td>
+<td>ordinal variables or skewed distributions with outliers. Correlation
+of the ranks, measures monotonic relationships.</td>
+</tr>
+<tr class="odd">
+<td><code>"polychoric"</code></td>
+<td>ordinal variables with few categories (e.g. a 4-point scale),
+assuming that they measure an underlying continuous variable.</td>
+</tr>
+<tr class="even">
+<td><code>"tetrachoric"</code></td>
+<td>binary variables (0/1), assuming that they measure an underlying
+continuous variable.</td>
+</tr>
+</tbody>
+</table>
+<p>For binary variables, the Pearson correlation (phi coefficient)
+underestimates the relationship, especially if the categories are
+unequally frequent. The tetrachoric correlation estimates the
+correlation of the underlying continuous variables instead:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out_bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_correlation.html">eda_correlation</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">bkw_bin</span>,</span>
+<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  correlation_type <span class="op">=</span> <span class="st">"tetrachoric"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">out_bin</span><span class="op">$</span><span class="va">p</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-correlation-tetrachoric-1.png" class="r-plt" alt="" width="100%"></p>
+<p>Further arguments of <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation::correlation()</a></code> can be
+passed with <code>correlation_args</code>
+(e.g. <code>list(p_adjust = "none")</code> for unadjusted p-values; by
+default, they are Holm-adjusted), and arguments of
+<code><a href="https://ggobi.github.io/ggally/reference/ggcorr.html" class="external-link">GGally::ggcorr()</a></code> with <code>ggcorr_args</code> (e.g. to
+change the colours or the label size).</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="going-further">3. Going Further<a class="anchor" aria-label="anchor" href="#going-further"></a>
+<h2 id="descriptive-statistics-eda_describe">3. Descriptive statistics: <code>eda_describe()</code><a class="anchor" aria-label="anchor" href="#descriptive-statistics-eda_describe"></a>
 </h2>
-<p>If you need more sophisticated tools for EDA, I highly recommend the
-package <code>GGally</code>, especially the function
-<code><a href="https://ggobi.github.io/ggally/reference/ggpairs.html" class="external-link">GGally::ggpairs()</a></code>, which allows you to create a matrix of
-scatterplots, histograms, and correlation coefficients for a set of
-variables. This can be particularly useful for visualizing relationships
-between variables in your survey data.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create a dummy data set with a binary outcome variable coded as factor and three binary predictors</span></span>
-<span><span class="va">binary_data_example</span> <span class="op">&lt;-</span> <span class="va">bkw_bin_outcome</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>F600 <span class="op">=</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">as_factor</a></span><span class="op">(</span><span class="va">F600</span><span class="op">)</span><span class="op">)</span></span>
+<p><code><a href="../reference/eda_describe.html">eda_describe()</a></code> computes descriptive statistics for
+several variables at once, optionally <strong>by group</strong> and
+<strong>weighted</strong>. It is most useful for the tables of a report:
+the means of an item battery, the sociodemographic structure of the
+sample, or the profile of the members of a segment.</p>
+<div class="section level3">
+<h3 id="numeric-and-categorical-variables">Numeric and categorical variables<a class="anchor" aria-label="anchor" href="#numeric-and-categorical-variables"></a>
+</h3>
+<p><code><a href="../reference/eda_describe.html">eda_describe()</a></code> distinguishes two types of variables:</p>
+<ul>
+<li>
+<strong>Numeric</strong> variables are summarized by the number of
+valid answers (<code>n</code>), missing values (<code>missing</code>),
+mean, standard deviation (<code>sd</code>), standard error
+(<code>se</code>), confidence interval (<code>ci_low</code>,
+<code>ci_high</code>), median, quartiles (<code>q1</code>,
+<code>q3</code>), minimum and maximum.</li>
+<li>
+<strong>Categorical</strong> variables are summarized by the
+frequency (<code>n</code>), the weighted frequency
+(<code>n_weighted</code>) and the percentage (<code>percent</code>) of
+each category, among the valid answers.</li>
+</ul>
+<p>With <code>treat_as = "auto"</code> (default), a variable is treated
+as numeric if it has at least five value labels (e.g. a 5-point Likert
+scale), at least five distinct values (e.g. a 1-10 scale with labelled
+end points only), or no value labels at all. All other variables are
+treated as categorical. The threshold can be changed with
+<code>min_labels</code>, and <code>treat_as = "numeric"</code> or
+<code>"categorical"</code> treats all variables the same way.</p>
+<p><code>vars</code> selects the variables with a character vector or a
+tidyselect expression, e.g. <code>starts_with("F50_0_")</code> for a
+whole item battery:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_describe.html">eda_describe</a></span><span class="op">(</span><span class="va">sm_synthetic</span>, vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Descriptive statistics</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Variables: 6 (6 numeric, 0 categorical)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Group: none</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Weight: none</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Numeric variables</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 14</span></span></span>
+<span><span class="co">#&gt;   variable label         n missing  mean    sd    se ci_low ci_high median    q1</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F50_0_7  Ich acht…  <span style="text-decoration: underline;">1</span>381      20  7.69  1.81  0.05   7.59    7.78      8     7</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F50_0_8  Ich bevo…  <span style="text-decoration: underline;">1</span>355      46  5.52  2.7   0.07   5.38    5.67      6     3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F50_0_9  Tierisch…  <span style="text-decoration: underline;">1</span>359      42  7.34  2.26  0.06   7.22    7.46      8     6</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F50_0_13 Ich kauf…  <span style="text-decoration: underline;">1</span>376      25  5.43  2.88  0.08   5.28    5.58      5     3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> F50_0_16 Mir ist …  <span style="text-decoration: underline;">1</span>366      35  5.98  2.35  0.06   5.85    6.1       6     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> F50_0_20 Ich inte…  <span style="text-decoration: underline;">1</span>355      46  6.45  2.35  0.06   6.33    6.58      7     5</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: q3 &lt;dbl&gt;, min &lt;dbl&gt;, max &lt;dbl&gt;</span></span></span></code></pre></div>
+<p>The printed tables are abbreviated. The result is a list with the
+tibbles <code>numeric</code> and <code>categorical</code>, which contain
+all columns and can be processed further, e.g. to sort the items by
+their mean or to export them with
+<code>writexl::write_xlsx()</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">desc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_describe.html">eda_describe</a></span><span class="op">(</span><span class="va">sm_synthetic</span>, vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"F50_0_"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">desc</span><span class="op">$</span><span class="va">numeric</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">variable</span>, <span class="va">label</span>, <span class="va">n</span>, <span class="va">mean</span>, <span class="va">ci_low</span>, <span class="va">ci_high</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 6</span></span></span>
+<span><span class="co">#&gt;   variable label                                          n  mean ci_low ci_high</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F50_0_7  Ich achte auf eine gesunde Ernährung.       <span style="text-decoration: underline;">1</span>381  7.69   7.59    7.78</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F50_0_14 Ich achte darauf, woher die Produkte komm…  <span style="text-decoration: underline;">1</span>377  7.40   7.29    7.51</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F50_0_3  Ich probiere gerne neue Gerichte aus.       <span style="text-decoration: underline;">1</span>377  7.36   7.25    7.47</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F50_0_9  Tierische Produkte gehören zu einer ausge…  <span style="text-decoration: underline;">1</span>359  7.34   7.22    7.46</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> F50_0_4  Je natürlicher das Produkt, desto besser …  <span style="text-decoration: underline;">1</span>326  7.20   7.08    7.32</span></span></code></pre></div>
+<p>Respondents agree most with the statement on a healthy diet
+(<code>F50_0_7</code>, mean 7.7 on the 10-point scale).</p>
+</div>
+<div class="section level3">
+<h3 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a>
+</h3>
+<p>Survey data is usually weighted to correct for deviations of the
+sample from the population. With <code>weight</code>, all means,
+standard deviations, quantiles and percentages are weighted. The
+standard errors and confidence intervals are based on the
+<strong>effective sample size</strong> of Kish (1965), <span class="math inline">n_{eff} = (\sum w)^2 / \sum w^2</span>, which
+accounts for the loss of precision due to weighting: the more the
+weights vary, the smaller <span class="math inline">n_{eff}</span>
+compared to <span class="math inline">n</span>. The sociodemographics
+are categorical variables, so the percentages are reported:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_describe.html">eda_describe</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gender"</span>, <span class="st">"age_group"</span>, <span class="st">"region"</span>, <span class="st">"education"</span><span class="op">)</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── <span style="font-weight: bold;">Descriptive statistics</span> ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Variables: 4 (0 numeric, 4 categorical)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Group: none</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Weight: weight</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Categorical variables</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 6</span></span></span>
+<span><span class="co">#&gt;    variable  label        value           n n_weighted percent</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> gender    GESCHLECHT   MÄNNER        653      679.    48.2 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> gender    GESCHLECHT   FRAUEN        748      729.    51.8 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> age_group ALTER        16-34 JAHRE   389      447.    31.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> age_group ALTER        35-49 JAHRE   431      394.    28.0 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> age_group ALTER        50++ JAHRE    581      567.    40.3 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> region    REGION       D-CH         <span style="text-decoration: underline;">1</span>023     <span style="text-decoration: underline;">1</span>067.    75.8 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> region    REGION       W-CH          378      341.    24.2 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> education SCHULBILDUNG TIEF           40       38.3    2.75</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> education SCHULBILDUNG MITTEL        589      589.    42.3 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> education SCHULBILDUNG HOCH          759      767.    55.0</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="by-group">By group<a class="anchor" aria-label="anchor" href="#by-group"></a>
+</h3>
+<p>With <code>group</code>, the statistics are computed for each group,
+and <code>total = TRUE</code> adds the total sample as a further group
+for comparison. This is the typical table for comparing segments, age
+groups or regions:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">desc_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_describe.html">eda_describe</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"cluster_benchmark"</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span>,</span>
+<span>  total <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Visalize pairwise relationships with ggpairs.</span></span>
-<span><span class="fu">GGally</span><span class="fu">::</span><span class="fu"><a href="https://ggobi.github.io/ggally/reference/ggpairs.html" class="external-link">ggpairs</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">binary_data_example</span>,</span>
-<span>  mapping <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">F600</span><span class="op">)</span></span>
-<span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#ff412c"</span>, <span class="st">"#31caa8"</span><span class="op">)</span>,</span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#ff412c"</span>, <span class="st">"#31caa8"</span><span class="op">)</span>,</span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; `stat_bin()` using `bins = 30`. Pick better value `binwidth`.</span></span>
-<span><span class="co">#&gt; `stat_bin()` using `bins = 30`. Pick better value `binwidth`.</span></span>
-<span><span class="co">#&gt; `stat_bin()` using `bins = 30`. Pick better value `binwidth`.</span></span></code></pre></div>
-<p><img src="eda_files/figure-html/ggpairs-example-1.png" class="r-plt" alt="" width="100%"></p>
-<p>If you are using <a href="https://positron.posit.co/" class="external-link">Positron</a> as
-your IDE – which I cannot stress enough how much I recommend – you can
-also use the built-in <a href="https://positron.posit.co/data-explorer.html" class="external-link">Data Explorer</a>,
-which provides a user-friendly interface for exploring your data,
-including summary statistics, visualizations, and the ability to filter
-and subset your data. Finally, also give the amazing <a href="https://positron.posit.co/databot.html" class="external-link">Databot</a> a try! It is
-an AI assistant that can help you with data analysis tasks, including
-EDA, and can be a great companion for your data analysis workflow.</p>
+<span><span class="va">desc_cl</span><span class="op">$</span><span class="va">numeric</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"F50_0_13"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">n</span>, <span class="va">n_eff</span>, <span class="va">mean</span>, <span class="va">ci_low</span>, <span class="va">ci_high</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 6</span></span></span>
+<span><span class="co">#&gt;   group                                 n n_eff  mean ci_low ci_high</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Ausgewogener Omnivore               394  386.  4.98   4.76    5.21</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Nachhaltig-Ökologischer Geniesser   368  362.  8.52   8.37    8.67</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Pragmatiker                         361  350.  5.16   4.95    5.38</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Preisbewusster Carnivore            253  243.  2.09   1.90    2.28</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> Total                              <span style="text-decoration: underline;">1</span>376 <span style="text-decoration: underline;">1</span>341.  5.44   5.29    5.60</span></span></code></pre></div>
+<p>The “Nachhaltig-Ökologischer Geniesser” buy organic products whenever
+possible (<code>F50_0_13</code>, mean 8.5), the “Preisbewusster
+Carnivore” hardly ever (2.1). Respondents with a missing group are
+excluded.</p>
+<p><code><a href="../reference/eda_describe.html">eda_describe()</a></code> also accepts the output of
+<code><a href="../reference/seg_cluster.html">seg_cluster()</a></code> as <code>data</code>. Each cluster solution
+is then available as grouping variable (e.g. <code>cluster_k4</code>),
+together with all variables of the original data (see
+<code><a href="../articles/seg.html">vignette("seg")</a></code>, section 6). <code>test = TRUE</code> adds
+the tests of <code><a href="../reference/eda_test.html">eda_test()</a></code> to the result, described in the
+next section.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="group-differences-eda_test">4. Group differences: <code>eda_test()</code><a class="anchor" aria-label="anchor" href="#group-differences-eda_test"></a>
+</h2>
+<p>The descriptive statistics show <em>how large</em> the differences
+between groups are, <code><a href="../reference/eda_test.html">eda_test()</a></code> shows <em>whether they are
+statistically significant</em>, i.e. larger than expected by chance in a
+sample of this size. It is most useful to find out which variables
+distinguish the groups (e.g. to describe and name segments), and which
+group differs from the others on a variable.</p>
+<p>For each variable, <code><a href="../reference/eda_test.html">eda_test()</a></code> computes</p>
+<ul>
+<li>an <strong>omnibus test</strong> of whether the variable differs
+between <em>any</em> of the groups, with an effect size, and</li>
+<li>for numeric variables, <strong>comparisons</strong> of single groups
+with a reference (by default, the total).</li>
+</ul>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_test.html">eda_test</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">items</span>, <span class="st">"gender"</span>, <span class="st">"age_group"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"cluster_benchmark"</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tests</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Tests of group differences (cluster_benchmark)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 13</span></span></span>
+<span><span class="co">#&gt;   variable  label     type  test  statistic   df1   df2 p     effect effect_size</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F50_0_7   Ich acht… nume… Weig…    196.       3  <span style="text-decoration: underline;">1</span>377 &lt; .0… Eta2         0.3  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F50_0_8   Ich bevo… nume… Weig…    608.       3  <span style="text-decoration: underline;">1</span>351 &lt; .0… Eta2         0.574</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F50_0_9   Tierisch… nume… Weig…     72.8      3  <span style="text-decoration: underline;">1</span>355 &lt; .0… Eta2         0.139</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F50_0_13  Ich kauf… nume… Weig…    604.       3  <span style="text-decoration: underline;">1</span>372 &lt; .0… Eta2         0.569</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> F50_0_16  Mir ist … nume… Weig…     78.3      3  <span style="text-decoration: underline;">1</span>362 &lt; .0… Eta2         0.147</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> F50_0_20  Ich inte… nume… Weig…    353.       3  <span style="text-decoration: underline;">1</span>351 &lt; .0… Eta2         0.44 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> gender    GESCHLEC… cate… Chi-…      7.52     3    <span style="color: #BB0000;">NA</span> .057  Crame…       0.073</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> age_group ALTER     cate… Chi-…    105.       6    <span style="color: #BB0000;">NA</span> &lt; .0… Crame…       0.194</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: effect_ci_low &lt;dbl&gt;, effect_ci_high &lt;dbl&gt;, n &lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Comparisons with the total (p adjusted: holm)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 24 × 14</span></span></span>
+<span><span class="co">#&gt;    variable group1  group2 estimate1 estimate2 difference direction    se ci_low</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> F50_0_7  Ausgew… Total       8.40      7.66      0.737 higher    0.062  0.616</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> F50_0_7  Nachha… Total       8.72      7.66      1.06  higher    0.063  0.933</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> F50_0_7  Pragma… Total       6.57      7.66     -<span style="color: #BB0000;">1.09</span>  lower     0.068 -<span style="color: #BB0000;">1.22</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> F50_0_7  Preisb… Total       6.60      7.66     -<span style="color: #BB0000;">1.06</span>  lower     0.105 -<span style="color: #BB0000;">1.26</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> F50_0_8  Ausgew… Total       5.16      5.54     -<span style="color: #BB0000;">0.37</span>  lower     0.086 -<span style="color: #BB0000;">0.539</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> F50_0_8  Nachha… Total       8.47      5.54      2.94  higher    0.069  2.8  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> F50_0_8  Pragma… Total       5.14      5.54     -<span style="color: #BB0000;">0.398</span> lower     0.085 -<span style="color: #BB0000;">0.566</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> F50_0_8  Preisb… Total       2.42      5.54     -<span style="color: #BB0000;">3.11</span>  lower     0.09  -<span style="color: #BB0000;">3.29</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> F50_0_9  Ausgew… Total       8.24      7.32      0.929 higher    0.081  0.77 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> F50_0_9  Nachha… Total       6.50      7.32     -<span style="color: #BB0000;">0.821</span> lower     0.113 -<span style="color: #BB0000;">1.04</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> F50_0_9  Pragma… Total       6.56      7.32     -<span style="color: #BB0000;">0.755</span> lower     0.095 -<span style="color: #BB0000;">0.941</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> F50_0_9  Preisb… Total       8.20      7.32      0.88  higher    0.112  0.66 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> F50_0_13 Ausgew… Total       4.98      5.44     -<span style="color: #BB0000;">0.461</span> lower     0.092 -<span style="color: #BB0000;">0.641</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> F50_0_13 Nachha… Total       8.52      5.44      3.08  higher    0.073  2.94 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> F50_0_13 Pragma… Total       5.16      5.44     -<span style="color: #BB0000;">0.28</span>  lower     0.091 -<span style="color: #BB0000;">0.457</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> F50_0_13 Preisb… Total       2.09      5.44     -<span style="color: #BB0000;">3.35</span>  lower     0.095 -<span style="color: #BB0000;">3.54</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> F50_0_16 Ausgew… Total       6.36      5.96      0.404 higher    0.094  0.219</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> F50_0_16 Nachha… Total       4.76      5.96     -<span style="color: #BB0000;">1.2</span>   lower     0.106 -<span style="color: #BB0000;">1.41</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> F50_0_16 Pragma… Total       5.75      5.96     -<span style="color: #BB0000;">0.208</span> lower     0.09  -<span style="color: #BB0000;">0.384</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> F50_0_16 Preisb… Total       7.36      5.96      1.40  higher    0.122  1.17 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">21</span> F50_0_20 Ausgew… Total       6.91      6.46      0.446 higher    0.075  0.299</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">22</span> F50_0_20 Nachha… Total       8.38      6.46      1.91  higher    0.073  1.77 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">23</span> F50_0_20 Pragma… Total       5.95      6.46     -<span style="color: #BB0000;">0.513</span> lower     0.08  -<span style="color: #BB0000;">0.671</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">24</span> F50_0_20 Preisb… Total       3.80      6.46     -<span style="color: #BB0000;">2.66</span>  lower     0.124 -<span style="color: #BB0000;">2.90</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: ci_high &lt;dbl&gt;, t &lt;dbl&gt;, df &lt;int&gt;, p &lt;chr&gt;, p_adj &lt;chr&gt;</span></span></span></code></pre></div>
+<div class="section level3">
+<h3 id="omnibus-tests-and-effect-sizes">Omnibus tests and effect sizes<a class="anchor" aria-label="anchor" href="#omnibus-tests-and-effect-sizes"></a>
+</h3>
+<p>The omnibus tests (<code>tests$omnibus</code>) depend on the type of
+the variable:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Variable</th>
+<th>Test</th>
+<th>Effect size</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>numeric, <code>method = "parametric"</code> (default)</td>
+<td>one-way ANOVA (F-test, weighted least squares if weighted)</td>
+<td>
+<span class="math inline">\eta^2</span>, the share of the variance
+explained by the groups</td>
+</tr>
+<tr class="even">
+<td>numeric, <code>method = "nonparametric"</code>
+</td>
+<td>Kruskal-Wallis test of the ranks (unweighted)</td>
+<td>rank <span class="math inline">\epsilon^2</span>
+</td>
+</tr>
+<tr class="odd">
+<td>categorical</td>
+<td>Pearson’s chi-square test of independence</td>
+<td>Cramér’s V</td>
+</tr>
+</tbody>
+</table>
+<p>With large samples, even tiny differences become significant. The
+<strong>effect size</strong> shows whether a difference is also
+relevant. Common guidelines (Cohen, 1988) are <span class="math inline">\eta^2</span> = 0.01 / 0.06 / 0.14 and Cramér’s V =
+0.1 / 0.3 / 0.5 (for two categories) for small / medium / large
+effects.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tests</span><span class="op">$</span><span class="va">omnibus</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">variable</span>, <span class="va">test</span>, <span class="va">statistic</span>, <span class="va">p</span>, <span class="va">effect</span>, <span class="va">effect_size</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">effect_size</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 6</span></span></span>
+<span><span class="co">#&gt;   variable  test                  statistic         p effect     effect_size</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F50_0_8   Weighted ANOVA           608.   5.40<span style="color: #949494;">e</span><span style="color: #BB0000;">-250</span> Eta2            0.574 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F50_0_13  Weighted ANOVA           604.   4.28<span style="color: #949494;">e</span><span style="color: #BB0000;">-250</span> Eta2            0.569 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F50_0_20  Weighted ANOVA           353.   2.63<span style="color: #949494;">e</span><span style="color: #BB0000;">-169</span> Eta2            0.440 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F50_0_7   Weighted ANOVA           196.   5.11<span style="color: #949494;">e</span><span style="color: #BB0000;">-106</span> Eta2            0.300 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> age_group Chi-square (weighted)    105.   1.85<span style="color: #949494;">e</span><span style="color: #BB0000;">- 20</span> Cramer's V      0.194 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> F50_0_16  Weighted ANOVA            78.3  9.40<span style="color: #949494;">e</span><span style="color: #BB0000;">- 47</span> Eta2            0.147 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> F50_0_9   Weighted ANOVA            72.8  1.20<span style="color: #949494;">e</span><span style="color: #BB0000;">- 43</span> Eta2            0.139 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> gender    Chi-square (weighted)      7.52 5.71<span style="color: #949494;">e</span><span style="color: #BB0000;">-  2</span> Cramer's V      0.073<span style="text-decoration: underline;">3</span></span></span></code></pre></div>
+<p>The four nutrition types differ most in their attitude towards
+organic food (<code>F50_0_8</code>, <code>F50_0_13</code>, <span class="math inline">\eta^2 \approx 0.57</span>) and sustainable
+nutrition (<code>F50_0_20</code>), which is not surprising, as they were
+defined on these statements. They also differ in their age structure
+(Cramér’s V = 0.19), but hardly in their gender (p = 0.057).</p>
+</div>
+<div class="section level3">
+<h3 id="comparisons">Comparisons<a class="anchor" aria-label="anchor" href="#comparisons"></a>
+</h3>
+<p>The comparisons (<code>tests$pairwise</code>) show which groups
+differ. They are linear contrasts of the group means of one linear model
+per variable, with heteroscedasticity-consistent (HC3) standard errors,
+so the groups may have different variances (Long &amp; Ervin, 2000). The
+p-values are adjusted for the number of comparisons within each variable
+(<code>p_adjust</code>, default Holm, 1979). The reference of the
+comparisons is set with <code>reference</code>:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th><code>reference</code></th>
+<th>Each group is compared with</th>
+<th>Most useful when</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>"total"</code> (default)</td>
+<td>the (weighted) mean of all respondents, <em>including</em> the
+group</td>
+<td>describing each group relative to the average respondent,
+e.g. “segment 2 agrees more than average”. Matches the “Total” bar of
+<code><a href="../reference/eda_plot.html">eda_plot()</a></code>.</td>
+</tr>
+<tr class="even">
+<td><code>"rest"</code></td>
+<td>the mean of all other respondents</td>
+<td>reporting the difference “members vs. non-members”. Same p-values as
+<code>"total"</code>, but larger differences.</td>
+</tr>
+<tr class="odd">
+<td><code>"meandev"</code></td>
+<td>the unweighted mean of the group means</td>
+<td>every group should count equally, regardless of its size. Equals
+<code>"total"</code> if all groups are of the same size.</td>
+</tr>
+<tr class="even">
+<td><code>"groups"</code></td>
+<td>every other group (all pairs)</td>
+<td>there are only a few groups, or the question is which specific
+groups differ, e.g. “do the 50+ differ from the 35-49-year-olds?”</td>
+</tr>
+</tbody>
+</table>
+<p>Comparing a group with the total is not the same as a two-sample test
+of the group against the total, because the group is part of the total.
+The contrasts account for this. See <code><a href="../reference/eda_test.html">?eda_test</a></code> for the
+formulas.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tests</span><span class="op">$</span><span class="va">pairwise</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"F50_0_16"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">variable</span>, <span class="va">group1</span>, <span class="va">group2</span>, <span class="va">estimate1</span>, <span class="va">estimate2</span>, <span class="va">difference</span>, <span class="va">direction</span>, <span class="va">p_adj</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 8</span></span></span>
+<span><span class="co">#&gt;   variable group1       group2 estimate1 estimate2 difference direction    p_adj</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F50_0_16 Ausgewogene… Total       6.36      5.96      0.404 higher    3.85<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F50_0_16 Nachhaltig-… Total       4.76      5.96     -<span style="color: #BB0000;">1.20</span>  lower     7.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-28</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F50_0_16 Pragmatiker  Total       5.75      5.96     -<span style="color: #BB0000;">0.208</span> lower     2.08<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F50_0_16 Preisbewuss… Total       7.36      5.96      1.41  higher    6.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-29</span></span></span></code></pre></div>
+<p>All four nutrition types differ significantly from the total in how
+important a low price is (<code>F50_0_16</code>): the “Preisbewusster
+Carnivore” agree most (+1.4 points), the “Nachhaltig-Ökologischer
+Geniesser” least (-1.2 points).</p>
+<p>To compare all pairs of groups, use
+<code>reference = "groups"</code>. For example, the importance of a low
+price by age group:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tests_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_test.html">eda_test</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="st">"F50_0_16"</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"age_group"</span>,</span>
+<span>  reference <span class="op">=</span> <span class="st">"groups"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tests_age</span><span class="op">$</span><span class="va">pairwise</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">group1</span>, <span class="va">group2</span>, <span class="va">estimate1</span>, <span class="va">estimate2</span>, <span class="va">difference</span>, <span class="va">p_adj</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
+<span><span class="co">#&gt;   group1      group2      estimate1 estimate2 difference     p_adj</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 16-34 JAHRE 35-49 JAHRE      6.22      6.26    -<span style="color: #BB0000;">0.038</span><span style="color: #BB0000; text-decoration: underline;">4</span> 0.806    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 16-34 JAHRE 50++ JAHRE       6.22      5.60     0.617  0.000<span style="text-decoration: underline;">117</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 35-49 JAHRE 50++ JAHRE       6.26      5.60     0.656  0.000<span style="text-decoration: underline;">052</span>9</span></span></code></pre></div>
+<p>Respondents aged 50 and older find a low price less important than
+both younger age groups, while the two younger groups do not differ.
+Note the small effect size of this difference (<span class="math inline">\eta^2</span> = 0.02 in
+<code>tests_age$omnibus</code>): age explains only 2% of the
+variance.</p>
+</div>
+<div class="section level3">
+<h3 id="parametric-or-nonparametric">Parametric or nonparametric?<a class="anchor" aria-label="anchor" href="#parametric-or-nonparametric"></a>
+</h3>
+<p>The parametric tests compare <strong>means</strong>. Thanks to the
+robust standard errors and the large samples of typical surveys, they
+are robust to non-normal distributions and different variances, and are
+the recommended default for rating scales.
+<code>method = "nonparametric"</code> compares the
+<strong>ranks</strong> instead (Kruskal-Wallis test and contrasts of the
+mean ranks, Conover &amp; Iman, 1981). It is more appropriate for
+strongly skewed variables or variables with outliers (e.g. amounts spent
+or numbers of purchases). The estimates are then reported as medians,
+which are often equal on rating scales even if the groups differ in
+their mean ranks, and weights are ignored.</p>
+</div>
+<div class="section level3">
+<h3 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
+</h3>
+<p>The weighted tests treat the weights as precision weights of a linear
+model. This is a good approximation for typical survey weights, but not
+a full design-based analysis (strata, clusters, calibration), for which
+the survey package is recommended. The p-values are only adjusted within
+each variable, not across variables: when testing many variables, some
+will be significant by chance. Interpret isolated significant results
+with caution and pay attention to the effect sizes.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="plots-of-several-variables-eda_plot">5. Plots of several variables: <code>eda_plot()</code><a class="anchor" aria-label="anchor" href="#plots-of-several-variables-eda_plot"></a>
+</h2>
+<p><code><a href="../reference/eda_plot.html">eda_plot()</a></code> plots several variables in one plot,
+optionally by group and weighted. The variables are shown with their
+variable labels. It is most useful for the charts of a report, e.g. the
+means of an item battery, the profiles of the segments, or the
+distributions of the answers. It uses the same statistics as
+<code><a href="../reference/eda_describe.html">eda_describe()</a></code> and the same tests as
+<code><a href="../reference/eda_test.html">eda_test()</a></code>.</p>
+<div class="section level3">
+<h3 id="means-with-confidence-intervals">Means with confidence intervals<a class="anchor" aria-label="anchor" href="#means-with-confidence-intervals"></a>
+</h3>
+<p>By default, numeric variables are shown as horizontal bar charts of
+the means with 95% confidence intervals:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span><span class="va">sm_synthetic</span>, vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>, weight <span class="op">=</span> <span class="st">"weight"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The error bars can be changed with <code>error</code>
+(<code>"ci"</code>, <code>"se"</code>, <code>"sd"</code> or
+<code>"none"</code>), the orientation with
+<code>orientation = "vertical"</code>, the labels with
+<code>axis_labels</code> (<code>"label"</code>, <code>"name"</code> or
+<code>"both"</code>) and <code>label_width</code>, and the number of
+decimals with <code>digits</code>. <code>show_values = FALSE</code>
+removes the values on the bars, and <code>title</code> adds a title.</p>
+</div>
+<div class="section level3">
+<h3 id="by-group-with-significant-differences">By group, with significant differences<a class="anchor" aria-label="anchor" href="#by-group-with-significant-differences"></a>
+</h3>
+<p>With <code>group</code>, the means are shown per group, and
+<code>total = TRUE</code> adds the total as a further bar.
+<code>show_sig = TRUE</code> marks significant differences, based on the
+comparisons of <code><a href="../reference/eda_test.html">eda_test()</a></code>. With
+<code>reference = "total"</code> (default), <code>"rest"</code> or
+<code>"meandev"</code>, green triangles pointing up (red, pointing down)
+mark groups that are significantly higher (lower) than the
+reference:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"cluster_benchmark"</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span>,</span>
+<span>  total <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  show_sig <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-group-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The plot shows the profiles of the four nutrition types at a glance.
+For instance, the “Ausgewogener Omnivore” agree more than average with
+“Tierische Produkte gehören zu einer ausgewogenen Ernährung” and with
+eating healthily, but less than average with the statements on organic
+food, though much more than the “Preisbewusster Carnivore”. The caption
+notes that the results are weighted.</p>
+<p>With <code>reference = "groups"</code>, each group gets a letter (A,
+B, C, …), and each bar shows the letters of the groups it significantly
+exceeds. This is the notation of many market research tables and is
+easiest to read with few groups. Here with vertical bars and without
+error bars:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F50_0_7"</span>, <span class="st">"F50_0_9"</span>, <span class="st">"F50_0_16"</span><span class="op">)</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"age_group"</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span>,</span>
+<span>  show_sig <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  reference <span class="op">=</span> <span class="st">"groups"</span>,</span>
+<span>  orientation <span class="op">=</span> <span class="st">"vertical"</span>,</span>
+<span>  error <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-letters-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The 16-34- and 35-49-year-olds (A, B) find a low price more important
+than the 50+ (C), as the letter “C” above their bars shows. Conversely,
+the 50+ agree more with eating healthily than both younger groups
+(letters “AB”).</p>
+</div>
+<div class="section level3">
+<h3 id="boxplots">Boxplots<a class="anchor" aria-label="anchor" href="#boxplots"></a>
+</h3>
+<p><code>type = "box"</code> shows boxplots instead of means: the box
+spans the middle 50% of the answers (from the first to the third
+quartile), the line in the box marks the median and the diamond the
+mean. Boxplots show the <strong>spread and the shape of the
+distributions</strong>, which the means hide, e.g. whether respondents
+agree uniformly or are divided:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"box"</span>,</span>
+<span>  orientation <span class="op">=</span> <span class="st">"vertical"</span>,</span>
+<span>  label_width <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-box-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The statements on organic food (<code>F50_0_8</code>,
+<code>F50_0_13</code>) have the largest spread: respondents are divided
+on this topic, while most agree with the statement on a healthy diet
+(<code>F50_0_7</code>).</p>
+</div>
+<div class="section level3">
+<h3 id="distributions">Distributions<a class="anchor" aria-label="anchor" href="#distributions"></a>
+</h3>
+<p><code>type = "stacked"</code> shows the distribution of the answers
+as stacked bar chart (percentages of the valid answers). With
+<code>type = "auto"</code>, this is chosen automatically if not all
+variables are numeric, e.g. for sociodemographics:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gender"</span>, <span class="st">"age_group"</span>, <span class="st">"region"</span><span class="op">)</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"cluster_benchmark"</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"stacked"</span>,</span>
+<span>  facet <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-stacked-socdem-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code>facet = TRUE</code> shows each variable in its own panel. This
+is necessary when the variables have different categories (as here) or,
+for bar charts, different scales.</p>
+<p>Stacked bars are also the better choice for numeric variables whose
+mean is hard to interpret. The consumption frequencies
+<code>F1_0_x</code> have ten value labels, so
+<code><a href="../reference/eda_describe.html">eda_describe()</a></code> treats them as numeric, but a mean on a
+scale from “mehrmals täglich” to “nie” with unequal intervals is hard to
+interpret. The distribution is much more informative:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F1_0_1"</span>, <span class="st">"F1_0_2"</span>, <span class="st">"F1_0_3"</span>, <span class="st">"F1_0_4"</span><span class="op">)</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"weight"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"stacked"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-stacked-freq-1.png" class="r-plt" alt="" width="100%"></p>
+<p>Conversely, <code>type = "bar"</code> or <code>"box"</code> treats
+all variables as numeric, e.g. to plot the mean of a 4-point scale.</p>
+</div>
+<div class="section level3">
+<h3 id="saving-plots">Saving plots<a class="anchor" aria-label="anchor" href="#saving-plots"></a>
+</h3>
+<p><code><a href="../reference/eda_plot.html">eda_plot()</a></code> returns a ggplot object, which can be
+modified with ggplot2 functions and saved with
+<code><a href="../reference/ya_save_plot.html">ya_save_plot()</a></code>:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_plot.html">eda_plot</a></span><span class="op">(</span><span class="va">sm_synthetic</span>, vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cluster_benchmark"</span>, show_sig <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ya_save_plot.html">ya_save_plot</a></span><span class="op">(</span><span class="va">p</span>, file_path <span class="op">=</span> <span class="st">"03_outputs/profiles.jpeg"</span>, width <span class="op">=</span> <span class="fl">30</span>, height <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="detailed-plot-of-one-variable-eda_plot_detail">6. Detailed plot of one variable:
+<code>eda_plot_detail()</code><a class="anchor" aria-label="anchor" href="#detailed-plot-of-one-variable-eda_plot_detail"></a>
+</h2>
+<p><code><a href="../reference/eda_plot_detail.html">eda_plot_detail()</a></code> shows the distribution of a
+<strong>single variable by group</strong> together with the results of
+statistical tests, using the ggstatsplot package (Patil, 2021) in the
+YouAnalyser style. It is most useful for a closer look at a key
+variable, e.g. to see the full distribution behind a difference in
+means, or to check a result with robust or Bayesian tests. It requires
+the ggstatsplot package.</p>
+<p>For a numeric variable, it shows a violin plot (the shape of the
+distribution), a boxplot and the individual answers per group, the mean
+of each group, the omnibus test in the subtitle and the significant
+pairwise comparisons as brackets:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot_detail.html">eda_plot_detail</a></span><span class="op">(</span><span class="va">sm_synthetic</span>, var <span class="op">=</span> <span class="st">"F50_0_16"</span>, group <span class="op">=</span> <span class="st">"age_group"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-detail-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The tests are computed by ggstatsplot and differ from those of
+<code><a href="../reference/eda_test.html">eda_test()</a></code>. <code>type</code> selects them:</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th><code>type</code></th>
+<th>Omnibus test</th>
+<th>Pairwise comparisons</th>
+<th>Most useful when</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>"parametric"</code> (default)</td>
+<td>Welch’s ANOVA</td>
+<td>Games-Howell test</td>
+<td>numeric variables such as rating scales</td>
+</tr>
+<tr class="even">
+<td><code>"nonparametric"</code></td>
+<td>Kruskal-Wallis test</td>
+<td>Dunn’s test</td>
+<td>skewed variables or outliers</td>
+</tr>
+<tr class="odd">
+<td><code>"robust"</code></td>
+<td>ANOVA of 20% trimmed means</td>
+<td>Yuen’s test</td>
+<td>outliers that should not dominate the means</td>
+</tr>
+<tr class="even">
+<td><code>"bayes"</code></td>
+<td>Bayesian ANOVA (Bayes factor)</td>
+<td>Bayesian t-tests</td>
+<td>quantifying the evidence for (or against) a difference</td>
+</tr>
+</tbody>
+</table>
+<p>The elements of the plot can be switched off (<code>violin</code>,
+<code>points</code>, <code>boxplot</code>, <code>centrality</code>), and
+<code>pairwise_display</code> shows <code>"significant"</code>
+(default), <code>"all"</code> or <code>"none"</code> of the pairwise
+comparisons. For example, only boxplots with nonparametric tests:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot_detail.html">eda_plot_detail</a></span><span class="op">(</span></span>
+<span>  <span class="va">sm_synthetic</span>,</span>
+<span>  var <span class="op">=</span> <span class="st">"F50_0_16"</span>,</span>
+<span>  group <span class="op">=</span> <span class="st">"age_group"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"nonparametric"</span>,</span>
+<span>  violin <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  points <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  pairwise_display <span class="op">=</span> <span class="st">"all"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-detail-np-1.png" class="r-plt" alt="" width="100%"></p>
+<p>For a categorical variable, it shows a stacked bar chart per group,
+with the chi-square test of independence in the subtitle. The tests
+above the bars check whether the categories are equally frequent
+<em>within</em> each group, not whether the groups differ:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_plot_detail.html">eda_plot_detail</a></span><span class="op">(</span><span class="va">sm_synthetic</span>, var <span class="op">=</span> <span class="st">"age_group"</span>, group <span class="op">=</span> <span class="st">"cluster_benchmark"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="eda_files/figure-html/eda-plot-detail-cat-1.png" class="r-plt" alt="" width="100%"></p>
+<p>Note that ggstatsplot does not support weights: the plot and the
+tests are always unweighted. If <code>weight</code> is given, the
+caption says so. For weighted results, use <code><a href="../reference/eda_plot.html">eda_plot()</a></code> and
+<code><a href="../reference/eda_test.html">eda_test()</a></code>.</p>
+</div>
+<div class="section level2">
+<h2 id="interactive-exploration-eda_explore">7. Interactive exploration: <code>eda_explore()</code><a class="anchor" aria-label="anchor" href="#interactive-exploration-eda_explore"></a>
+</h2>
+<p><code><a href="../reference/eda_explore.html">eda_explore()</a></code> opens an interactive app (a Shiny gadget)
+in the viewer pane of RStudio or Positron (or with
+<code>viewer = "browser"</code> in the browser). It combines
+<code><a href="../reference/eda_plot.html">eda_plot()</a></code>, <code><a href="../reference/eda_describe.html">eda_describe()</a></code>,
+<code><a href="../reference/eda_test.html">eda_test()</a></code> and <code><a href="../reference/eda_plot_detail.html">eda_plot_detail()</a></code> in one
+interface. It is most useful</p>
+<ul>
+<li>to <strong>browse a new dataset</strong> without writing code,
+e.g. to find the variables on which segments or regions differ,</li>
+<li>to <strong>try out settings</strong> (plot types, references,
+weights) and see their effect immediately,</li>
+<li>as a <strong>starting point for a script</strong>: the app generates
+the code to reproduce its results.</li>
+</ul>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/eda_explore.html">eda_explore</a></span><span class="op">(</span><span class="va">sm_synthetic</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="fig/eda_explore_screenshot.png" alt="The eda_explore() app with the first five statements of sm_synthetic by age group"><div class="figcaption">The <code><a href="../reference/eda_explore.html">eda_explore()</a></code> app with the
+first five statements of <code>sm_synthetic</code> by age group</div>
+</div>
+<p>In the sidebar, you select</p>
+<ul>
+<li>the <strong>dataset</strong>: all data frames and
+<code><a href="../reference/seg_cluster.html">seg_cluster()</a></code> outputs of the global environment are
+available,</li>
+<li>the <strong>variables</strong>, searchable by name and variable
+label, or by a regular expression such as <code>^F50_0_</code> for a
+whole item battery,</li>
+<li>an optional <strong>grouping variable</strong> and
+<strong>weight</strong>,</li>
+<li>the settings of the plot, the statistics and the detailed plot
+(collapsible panels at the bottom).</li>
+</ul>
+<p>The results are shown in tabs:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Tab</th>
+<th>Content</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Plot</td>
+<td>the plot of <code><a href="../reference/eda_plot.html">eda_plot()</a></code>, downloadable as JPEG (with
+<code><a href="../reference/ya_save_plot.html">ya_save_plot()</a></code>, size in cm)</td>
+</tr>
+<tr class="even">
+<td>Statistics</td>
+<td>the descriptive statistics of <code><a href="../reference/eda_describe.html">eda_describe()</a></code>,
+downloadable as Excel file</td>
+</tr>
+<tr class="odd">
+<td>Tests</td>
+<td>the tests of group differences of <code><a href="../reference/eda_test.html">eda_test()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td>Detailed plot</td>
+<td>the plot of <code><a href="../reference/eda_plot_detail.html">eda_plot_detail()</a></code> for one of the selected
+variables (if ggstatsplot is installed)</td>
+</tr>
+<tr class="odd">
+<td>Codebook</td>
+<td>the variable and value labels of the selected variables</td>
+</tr>
+<tr class="even">
+<td>Code</td>
+<td>the R code to reproduce the plot and the statistics in a script</td>
+</tr>
+</tbody>
+</table>
+<p>Click “Done” to close the app. It then returns (invisibly) a list
+with the <code>plot</code>, the <code>describe</code> output and the
+<code>code</code>, which can be assigned to an object:</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eda_explore.html">eda_explore</a></span><span class="op">(</span><span class="va">sm_synthetic</span><span class="op">)</span></span>
+<span><span class="va">res</span><span class="op">$</span><span class="va">plot</span> <span class="co"># the plot as ggplot object</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">code</span><span class="op">)</span> <span class="co"># the code to reproduce it</span></span></code></pre></div>
+<p><code><a href="../reference/eda_explore.html">eda_explore()</a></code> is especially convenient for interpreting
+a segmentation: passed the output of <code><a href="../reference/seg_cluster.html">seg_cluster()</a></code>, every
+cluster solution is available as grouping variable
+(e.g. <code>cluster_k4</code>), together with all variables of the
+original data:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/seg_prep_data.html">seg_prep_data</a></span><span class="op">(</span><span class="va">sim_segments</span>, vars <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"item_"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">km</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/seg_cluster.html">seg_cluster</a></span><span class="op">(</span><span class="va">prep</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, plots <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/eda_explore.html">eda_explore</a></span><span class="op">(</span><span class="va">km</span><span class="op">)</span></span></code></pre></div>
+<p>See <code><a href="../articles/seg.html">vignette("seg")</a></code>, section 6, for a complete
+example.</p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Cohen, J. (1988). <em>Statistical power analysis for the behavioral
+sciences</em> (2nd ed.). Lawrence Erlbaum.</p>
+<p>Conover, W. J., &amp; Iman, R. L. (1981). Rank transformations as a
+bridge between parametric and nonparametric statistics. <em>The American
+Statistician, 35</em>(3), 124-129. <a href="https://doi.org/10.1080/00031305.1981.10479327" class="external-link uri">https://doi.org/10.1080/00031305.1981.10479327</a></p>
+<p>Dormann, C. F., Elith, J., Bacher, S., Buchmann, C., Carl, G., Carré,
+G., … &amp; Lautenbach, S. (2013). Collinearity: A review of methods to
+deal with it and a simulation study evaluating their performance.
+<em>Ecography, 36</em>(1), 27-46. <a href="https://doi.org/10.1111/j.1600-0587.2012.07348.x" class="external-link uri">https://doi.org/10.1111/j.1600-0587.2012.07348.x</a></p>
+<p>Holm, S. (1979). A simple sequentially rejective multiple test
+procedure. <em>Scandinavian Journal of Statistics, 6</em>(2), 65-70.</p>
+<p>Kish, L. (1965). <em>Survey sampling</em>. Wiley.</p>
+<p>Long, J. S., &amp; Ervin, L. H. (2000). Using heteroscedasticity
+consistent standard errors in the linear regression model. <em>The
+American Statistician, 54</em>(3), 217-224. <a href="https://doi.org/10.1080/00031305.2000.10474549" class="external-link uri">https://doi.org/10.1080/00031305.2000.10474549</a></p>
+<p>Patil, I. (2021). Visualizations with statistical details: The
+‘ggstatsplot’ approach. <em>Journal of Open Source Software, 6</em>(61),
+3167. <a href="https://doi.org/10.21105/joss.03167" class="external-link uri">https://doi.org/10.21105/joss.03167</a></p>
+<p>Tukey, J. W. (1977). <em>Exploratory data analysis</em>.
+Addison-Wesley.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

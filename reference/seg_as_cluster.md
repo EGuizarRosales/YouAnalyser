@@ -138,6 +138,30 @@ e.g. `solutions$k4`), `summary` (tibble with the cluster sizes per
 solution), `plot` (the cluster plots of all solutions combined) and
 `method`.
 
+## Details
+
+The cluster assignment must refer to the respondents retained by
+[`seg_prep_data()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_prep_data.md),
+in the same order (`x$data_full` contains exactly these respondents).
+Passing the name of a column of the original data is therefore the
+safest way. The assignment must not contain missing values; respondents
+without a segment have to be removed before
+[`seg_prep_data()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_prep_data.md).
+
+No clustering is done: the cluster sizes, centers and plots are computed
+for the given assignment on the prepared clustering variables. These can
+differ from the variables or the preparation used for the original
+segmentation, so the results show how the existing segments look *on the
+current variables*. Assess their separation with
+[`seg_validation()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_validation.md)
+and compare them with new solutions with
+[`seg_agreement()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_agreement.md).
+
+The original codes are kept as cluster numbers (unless
+`relabel = TRUE`), and their value labels (e.g. segment names from an
+SPSS file) are kept in `cluster_labels`. A code 0 is treated as noise
+(as for density-based clustering) and not counted as a cluster.
+
 ## See also
 
 Other clustering:
@@ -168,9 +192,6 @@ prep <- seg_prep_data(
   verbose = FALSE
 )
 benchmark <- seg_as_cluster(prep, "cluster_benchmark", name = "benchmark 2024")
-#> Registered S3 method overwritten by 'car':
-#>   method           from
-#>   na.action.merMod lme4
 #> 
 #> ── Cluster solution: benchmark 2024, k = 4 ──
 #> 

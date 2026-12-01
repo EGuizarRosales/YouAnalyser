@@ -218,10 +218,10 @@ if (requireNamespace("mclust", quietly = TRUE)) {
 #> 
 #> ── Cluster solution: Model-based clustering (VVE), k = 4 ──
 #> 
-#> • Cluster 1: n = 648 (47%)
-#> • Cluster 2: n = 480 (35%)
-#> • Cluster 3: n = 203 (15%)
-#> • Cluster 4: n = 40 (3%)
+#> • Cluster 1: n = 623 (45%)
+#> • Cluster 2: n = 453 (33%)
+#> • Cluster 3: n = 241 (18%)
+#> • Cluster 4: n = 54 (4%)
 #> Plots: `$plots$cluster`, `$plots$heatmap`, `$plots$centers`, and `$plots$bic`
 
 # }

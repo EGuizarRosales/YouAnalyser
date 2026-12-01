@@ -8,7 +8,7 @@ variable and value labels.
 - [`dp_convert_to_labelled()`](https://eguizarrosales.github.io/YouAnalyser/reference/dp_convert_to_labelled.md)
   : Convert a data frame to a labelled data frame using a codebook
 - [`dp_copy_codebook_template()`](https://eguizarrosales.github.io/YouAnalyser/reference/dp_copy_codebook_template.md)
-  : Copy a codebook template to a specified file path
+  : Copy the codebook template
 - [`dp_inspect_codebook()`](https://eguizarrosales.github.io/YouAnalyser/reference/dp_inspect_codebook.md)
   : Inspect the codebook of a labelled data frame
 - [`dp_label_automatically()`](https://eguizarrosales.github.io/YouAnalyser/reference/dp_label_automatically.md)
@@ -50,36 +50,33 @@ the other functions are helper functions that can be used to run
 specific steps of the KDA process.
 
 - [`kda_copy_pptx_template()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_copy_pptx_template.md)
-  : Copy PowerPoint template to specified file path
-- [`kda_data_is_haven_labelled()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_data_is_haven_labelled.md)
-  : Check whether all variables are haven-labelled and include
-  variable/value labels
+  : Copy the KDA PowerPoint template
 - [`kda_forestPlot()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_forestPlot.md)
-  : Create a forest plot for model coefficients
+  : Forest plot of the regression coefficients
 - [`kda_importance_barPlot()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_importance_barPlot.md)
-  : Create KDA importance bar plot
+  : Bar plot of the predictor importance
 - [`kda_importance_domir()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_importance_domir.md)
-  : Perform KDA dominance analysis
+  : Predictor importance with dominance analysis
 - [`kda_importance_jrw()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_importance_jrw.md)
-  : Calculate Importance using Johnson's Relative Weights
+  : Predictor importance with Johnson's relative weights
 - [`kda_importance_sumOfCoefficients()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_importance_sumOfCoefficients.md)
-  : Calculate feature importance using sum of coefficients
+  : Predictor importance from the (standardized) regression coefficients
 - [`kda_interactive_workflow()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_interactive_workflow.md)
-  : Conduct an interactive KDA workflow in the console
+  : Interactive KDA workflow in the console
 - [`kda_ipma()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_ipma.md)
-  : Importance-Performance Matrix Analysis
+  : Importance-Performance Matrix Analysis (IPMA)
 - [`kda_ipma_scatterPlot()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_ipma_scatterPlot.md)
-  : Create an Importance-Performance Matrix Analysis scatter plot
+  : IPMA scatter plot
 - [`kda_performance()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_performance.md)
-  : Calculate KDA performance
+  : Predictor performance as rescaled means
 - [`kda_performance_barPlot()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_performance_barPlot.md)
-  : Create a KDA performance bar plot
+  : Bar plot of the predictor performance
 - [`kda_regression()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_regression.md)
-  : Conduct KDA regression analysis
+  : Key Driver Analysis (KDA)
 - [`kda_regression_with_imputation()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_regression_with_imputation.md)
-  : Conduct KDA with imputation of missing values
+  : Key Driver Analysis with multiple imputation of missing values
 - [`kda_save_data_for_chart()`](https://eguizarrosales.github.io/YouAnalyser/reference/kda_save_data_for_chart.md)
-  : Save KDA data for chart in Excel template
+  : Save the IPMA data into the KDA Excel chart template
 
 ## Price Sensitivity Meter (PSM)
 
@@ -87,13 +84,13 @@ Functions to perform Van Westendorp Price Sensitivity Meter Analysis,
 including the Newton Miller Smith Extension (NMS-Extension).
 
 - [`psm_copy_pptx_template()`](https://eguizarrosales.github.io/YouAnalyser/reference/psm_copy_pptx_template.md)
-  : Copy PowerPoint template to specified file path
+  : Copy the PSM PowerPoint template
 - [`psm_design_for_weighted()`](https://eguizarrosales.github.io/YouAnalyser/reference/psm_design_for_weighted.md)
   : Build a survey design object for weighted PSM analysis
 - [`psm_plot()`](https://eguizarrosales.github.io/YouAnalyser/reference/psm_plot.md)
   : Plot Price Sensitivity Meter (van Westendorp) results
 - [`psm_save_data_for_chart()`](https://eguizarrosales.github.io/YouAnalyser/reference/psm_save_data_for_chart.md)
-  : Save PSM data for chart in Excel template
+  : Save the PSM data into the PSM Excel chart template
 
 ## Segmentation (SEG)
 
@@ -164,12 +161,11 @@ measures (agreement with a reference grouping).
 Miscellaneous utility functions for the YouAnalyser package.
 
 - [`ya_choose_file()`](https://eguizarrosales.github.io/YouAnalyser/reference/ya_choose_file.md)
-  : Choose a file and return its path
+  : Choose a file interactively and return its path
 - [`ya_choose_file_path()`](https://eguizarrosales.github.io/YouAnalyser/reference/ya_choose_file_path.md)
-  : Choose an existing directory and define a new file in this
-  directory, returning the full file path
+  : Choose a folder interactively and build a file path in it
 - [`ya_save_plot()`](https://eguizarrosales.github.io/YouAnalyser/reference/ya_save_plot.md)
-  : Save a plot to JPEG
+  : Save a plot (or a list of plots) to JPEG
 - [`ya_setup_folder_structure()`](https://eguizarrosales.github.io/YouAnalyser/reference/ya_setup_folder_structure.md)
   : Set up a standardized folder structure for a project
 

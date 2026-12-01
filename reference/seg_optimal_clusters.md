@@ -127,6 +127,15 @@ minute for 1,400 respondents and 20 variables with all methods). The gap
 statistic (`nboot`, `nstart_gap`) and NbClust are by far the most
 expensive methods; drop them from `methods` for quick explorations.
 
+## See also
+
+Other optimal number of clusters:
+[`seg_compare_algorithms()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_compare_algorithms.md),
+[`seg_nbclust_gap()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_gap.md),
+[`seg_nbclust_indices()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_indices.md),
+[`seg_nbclust_silhouette()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_silhouette.md),
+[`seg_nbclust_wss()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_wss.md)
+
 ## Examples
 
 ``` r
@@ -141,7 +150,7 @@ prep <- seg_prep_data(
 # Quick exploration without the expensive methods
 optimal <- seg_optimal_clusters(prep, methods = c("wss", "silhouette"))
 #> ℹ Running "wss"
-#> ✔ Running "wss" [1.2s]
+#> ✔ Running "wss" [1.3s]
 #> 
 #> ℹ Running "silhouette"
 #> ✔ Running "silhouette" [1.1s]

@@ -233,6 +233,15 @@ Package for Cluster Validation. *Journal of Statistical Software,
 25*(4), 1-22.
 [doi:10.18637/jss.v025.i04](https://doi.org/10.18637/jss.v025.i04)
 
+## See also
+
+Other optimal number of clusters:
+[`seg_nbclust_gap()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_gap.md),
+[`seg_nbclust_indices()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_indices.md),
+[`seg_nbclust_silhouette()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_silhouette.md),
+[`seg_nbclust_wss()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_nbclust_wss.md),
+[`seg_optimal_clusters()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_optimal_clusters.md)
+
 ## Examples
 
 ``` r
@@ -250,10 +259,10 @@ algorithms <- seg_compare_algorithms(prep)
 #> 
 #> Algorithms: "hierarchical", "kmeans", and "pam" | k = 2 to 6 | linkage: "ward"
 #> | metric: "euclidean"
-#> • Connectivity (lower = better): hierarchical, k = 2 (smallest cluster: 28%)
-#> • Dunn (higher = better): hierarchical, k = 3 (smallest cluster: 22%)
-#> • Silhouette (higher = better): kmeans, k = 2 (smallest cluster: 45%)
-#> ! 2 solutions with a cluster below 5% of respondents (see `$cluster_sizes`).
+#> • Connectivity (lower = better): hierarchical, k = 2 (smallest cluster: 23%)
+#> • Dunn (higher = better): hierarchical, k = 3 (smallest cluster: 19%)
+#> • Silhouette (higher = better): kmeans, k = 2 (smallest cluster: 46%)
+#> ! 1 solution with a cluster below 5% of respondents (see `$cluster_sizes`).
 #> See the plots in `$plot`.
 algorithms$plot
 

@@ -121,6 +121,12 @@ Wright, K. (2022). Will the real Hopkins statistic please stand up? *The
 R Journal, 14*(3), 282-292.
 [doi:10.32614/RJ-2022-055](https://doi.org/10.32614/RJ-2022-055)
 
+## See also
+
+Other data preparation:
+[`seg_distance()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_distance.md),
+[`seg_prep_data()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_prep_data.md)
+
 ## Examples
 
 ``` r
@@ -136,7 +142,7 @@ tendency <- seg_clustering_tendency(prep)
 #> 
 #> ── Clustering tendency ──
 #> 
-#> • Hopkins statistic, actual data: 0.981
+#> • Hopkins statistic, actual data: 0.982
 #> • Hopkins statistic, random data: 0.480
 #> • Interpretation: data clearly deviates from random data
 #> Values close to 0.5 indicate random data, values close to 1 a clustering

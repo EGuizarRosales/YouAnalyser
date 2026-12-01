@@ -21,7 +21,7 @@ compare several numbers of clusters and/or algorithms."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -307,7 +307,7 @@ Computational and Applied Mathematics, 20</em>, 53-65.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1 solution | distance: <span style="color: #0000BB;">"euclidean"</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">Hierarchical k-means, k = 4</span>: silhouette = 0.10, Dunn = 0.157, negative</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> silhouette = 8%, smallest cluster = 19%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> silhouette = 8%, smallest cluster = 18%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Highest silhouette coefficient 0.10: no substantial cluster structure (Kaufman &amp; Rousseeuw).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Plots: `$plot (measures)`, `$plot_silhouette`, and `$plots`</span></span>
 <span class="r-in"><span><span class="va">val</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">silhouette</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
@@ -316,10 +316,10 @@ Computational and Applied Mathematics, 20</em>, 53-65.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   solution                    cluster     n avg_width negative_share</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Hierarchical k-means, k = 4       1   387    0.069<span style="text-decoration: underline;">8</span>        0.080<span style="text-decoration: underline;">1</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Hierarchical k-means, k = 4       2   368    0.134         0.005<span style="text-decoration: underline;">43</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hierarchical k-means, k = 4       3   355    0.118         0      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Hierarchical k-means, k = 4       4   261    0.052<span style="text-decoration: underline;">9</span>        0.276  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Hierarchical k-means, k = 4       1   407    0.065<span style="text-decoration: underline;">5</span>         0.098<span style="text-decoration: underline;">3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Hierarchical k-means, k = 4       2   377    0.138          0.010<span style="text-decoration: underline;">6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Hierarchical k-means, k = 4       3   338    0.124          0     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Hierarchical k-means, k = 4       4   249    0.051<span style="text-decoration: underline;">8</span>         0.281 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Several numbers of clusters, with the benchmark segmentation as</span></span></span>
 <span class="r-in"><span><span class="co"># reference grouping</span></span></span>
@@ -329,23 +329,23 @@ Computational and Applied Mathematics, 20</em>, 53-65.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Cluster validation</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 5 solutions | distance: <span style="color: #0000BB;">"euclidean"</span> | external grouping: <span style="color: #0000BB;">"cluster_benchmark"</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 2</span>: silhouette = 0.17, Dunn = 0.153, negative silhouette = 4%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 44% | corrected Rand = 0.28, VI = 1.29</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 3</span>: silhouette = 0.10, Dunn = 0.146, negative silhouette = 7%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 23% | corrected Rand = 0.45, VI = 1.18</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 2</span>: silhouette = 0.17, Dunn = 0.135, negative silhouette = 6%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 46% | corrected Rand = 0.28, VI = 1.31</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 3</span>: silhouette = 0.10, Dunn = 0.160, negative silhouette = 8%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 24% | corrected Rand = 0.45, VI = 1.17</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 4</span>: silhouette = 0.10, Dunn = 0.157, negative silhouette = 8%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 19% | corrected Rand = 0.66, VI = 1.03</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 5</span>: silhouette = 0.09, Dunn = 0.144, negative silhouette = 12%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 9% | corrected Rand = 0.57, VI = 1.23</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 6</span>: silhouette = 0.08, Dunn = 0.136, negative silhouette = 13%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 7% | corrected Rand = 0.47, VI = 1.47</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 18% | corrected Rand = 0.67, VI = 1.00</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 5</span>: silhouette = 0.08, Dunn = 0.142, negative silhouette = 11%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 17% | corrected Rand = 0.51, VI = 1.34</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 6</span>: silhouette = 0.08, Dunn = 0.155, negative silhouette = 13%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 8% | corrected Rand = 0.47, VI = 1.50</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Best solution per measure</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Silhouette (higher = better): k-means, k = 2 (0.175)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Dunn (higher = better): k-means, k = 4 (0.157)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Negative silhouette (lower = better): k-means, k = 2 (0.044)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Corrected Rand (higher = better): k-means, k = 4 (0.660)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • VI (lower = better): k-means, k = 4 (1.028)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Silhouette (higher = better): k-means, k = 2 (0.172)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Dunn (higher = better): k-means, k = 3 (0.160)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Negative silhouette (lower = better): k-means, k = 2 (0.059)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Corrected Rand (higher = better): k-means, k = 4 (0.665)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • VI (lower = better): k-means, k = 4 (1.000)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Highest silhouette coefficient 0.17: no substantial cluster structure (Kaufman &amp; Rousseeuw).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Plots: `$plot (measures)`, `$plot_silhouette`, and `$plots`</span></span>
 <span class="r-in"><span><span class="va">val_km</span><span class="op">$</span><span class="va">plot</span></span></span>
@@ -353,16 +353,16 @@ Computational and Applied Mathematics, 20</em>, 53-65.
 <span class="r-in"><span><span class="va">val_km</span><span class="op">$</span><span class="va">crosstabs</span><span class="op">$</span><span class="va">`k-means, k = 4`</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            cluster_benchmark</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cluster     Ausgewogener Omnivore Nachhaltig-Ökologischer Geniesser Pragmatiker</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 1                   321                                21          28</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 2                    34                               333           3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 3                    29                                13         300</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 4                     5                                 0          30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 1                   330                                21          35</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 2                    37                               336           4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 3                    21                                10         295</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 4                     1                                 0          27</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            cluster_benchmark</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cluster     Preisbewusster Carnivore</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 1                       19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 1                       21</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 2                        0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 3                       11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 4                      224</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 3                       12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cluster 4                      221</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Several algorithms</span></span></span>
 <span class="r-in"><span><span class="va">cl_pam</span> <span class="op">&lt;-</span> <span class="fu"><a href="seg_cluster.html">seg_cluster</a></span><span class="op">(</span><span class="va">prep</span>, <span class="st">"pam"</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span>, plots <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
@@ -371,31 +371,31 @@ Computational and Applied Mathematics, 20</em>, 53-65.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Cluster validation</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 10 solutions | distance: <span style="color: #0000BB;">"euclidean"</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 2</span>: silhouette = 0.17, Dunn = 0.153, negative silhouette = 4%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 44%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 3</span>: silhouette = 0.10, Dunn = 0.146, negative silhouette = 7%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 23%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 2</span>: silhouette = 0.17, Dunn = 0.135, negative silhouette = 6%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 46%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 3</span>: silhouette = 0.10, Dunn = 0.160, negative silhouette = 8%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 24%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 4</span>: silhouette = 0.10, Dunn = 0.157, negative silhouette = 8%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 19%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 5</span>: silhouette = 0.09, Dunn = 0.144, negative silhouette = 12%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 9%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 6</span>: silhouette = 0.08, Dunn = 0.136, negative silhouette = 13%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 7%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 2</span>: silhouette = 0.15, Dunn = 0.160, negative silhouette = 14%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 37%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 3</span>: silhouette = 0.10, Dunn = 0.177, negative silhouette = 10%,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 19%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 4</span>: silhouette = 0.08, Dunn = 0.169, negative silhouette = 15%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 18%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 5</span>: silhouette = 0.08, Dunn = 0.142, negative silhouette = 11%,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 17%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 5</span>: silhouette = 0.07, Dunn = 0.169, negative silhouette = 19%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">k-means, k = 6</span>: silhouette = 0.08, Dunn = 0.155, negative silhouette = 13%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 8%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 2</span>: silhouette = 0.16, Dunn = 0.132, negative silhouette = 10%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 47%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 3</span>: silhouette = 0.09, Dunn = 0.147, negative silhouette = 13%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 33%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 4</span>: silhouette = 0.08, Dunn = 0.161, negative silhouette = 15%,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 16%</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 6</span>: silhouette = 0.06, Dunn = 0.146, negative silhouette = 24%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 5</span>: silhouette = 0.07, Dunn = 0.161, negative silhouette = 20%,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 16%</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • <span style="font-weight: bold;">PAM, k = 6</span>: silhouette = 0.05, Dunn = 0.158, negative silhouette = 25%,</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> smallest cluster = 14%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Best solution per measure</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Silhouette (higher = better): k-means, k = 2 (0.175)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Dunn (higher = better): PAM, k = 3 (0.177)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Negative silhouette (lower = better): k-means, k = 2 (0.044)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Silhouette (higher = better): k-means, k = 2 (0.172)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Dunn (higher = better): PAM, k = 4 (0.161)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Negative silhouette (lower = better): k-means, k = 2 (0.059)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Highest silhouette coefficient 0.17: no substantial cluster structure (Kaufman &amp; Rousseeuw).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Plots: `$plot (measures)`, `$plot_silhouette`, and `$plots`</span></span>
 <span class="r-in"><span><span class="va">val_all</span><span class="op">$</span><span class="va">plot</span></span></span>

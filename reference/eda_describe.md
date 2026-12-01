@@ -159,9 +159,11 @@ to plot the statistics,
 to explore them interactively.
 
 Other eda:
+[`eda_correlation()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_correlation.md),
 [`eda_explore()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_explore.md),
 [`eda_plot()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_plot.md),
 [`eda_plot_detail()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_plot_detail.md),
+[`eda_summary()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_summary.md),
 [`eda_test()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_test.md)
 
 ## Examples

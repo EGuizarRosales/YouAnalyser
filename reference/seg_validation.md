@@ -288,7 +288,7 @@ val <- seg_validation(cl)
 #> 
 #> 1 solution | distance: "euclidean"
 #> • Hierarchical k-means, k = 4: silhouette = 0.10, Dunn = 0.157, negative
-#> silhouette = 8%, smallest cluster = 19%
+#> silhouette = 8%, smallest cluster = 18%
 #> ℹ Highest silhouette coefficient 0.10: no substantial cluster structure (Kaufman & Rousseeuw).
 #> Plots: `$plot (measures)`, `$plot_silhouette`, and `$plots`
 val$plots$silhouette[[1]]
@@ -297,10 +297,10 @@ val$cluster_silhouette
 #> # A tibble: 4 × 5
 #>   solution                    cluster     n avg_width negative_share
 #>   <chr>                         <int> <int>     <dbl>          <dbl>
-#> 1 Hierarchical k-means, k = 4       1   387    0.0698        0.0801 
-#> 2 Hierarchical k-means, k = 4       2   368    0.134         0.00543
-#> 3 Hierarchical k-means, k = 4       3   355    0.118         0      
-#> 4 Hierarchical k-means, k = 4       4   261    0.0529        0.276  
+#> 1 Hierarchical k-means, k = 4       1   407    0.0655         0.0983
+#> 2 Hierarchical k-means, k = 4       2   377    0.138          0.0106
+#> 3 Hierarchical k-means, k = 4       3   338    0.124          0     
+#> 4 Hierarchical k-means, k = 4       4   249    0.0518         0.281 
 
 # Several numbers of clusters, with the benchmark segmentation as
 # reference grouping
@@ -310,23 +310,23 @@ val_km <- seg_validation(cl_km, external = "cluster_benchmark")
 #> ── Cluster validation ──
 #> 
 #> 5 solutions | distance: "euclidean" | external grouping: "cluster_benchmark"
-#> • k-means, k = 2: silhouette = 0.17, Dunn = 0.153, negative silhouette = 4%,
-#> smallest cluster = 44% | corrected Rand = 0.28, VI = 1.29
-#> • k-means, k = 3: silhouette = 0.10, Dunn = 0.146, negative silhouette = 7%,
-#> smallest cluster = 23% | corrected Rand = 0.45, VI = 1.18
+#> • k-means, k = 2: silhouette = 0.17, Dunn = 0.135, negative silhouette = 6%,
+#> smallest cluster = 46% | corrected Rand = 0.28, VI = 1.31
+#> • k-means, k = 3: silhouette = 0.10, Dunn = 0.160, negative silhouette = 8%,
+#> smallest cluster = 24% | corrected Rand = 0.45, VI = 1.17
 #> • k-means, k = 4: silhouette = 0.10, Dunn = 0.157, negative silhouette = 8%,
-#> smallest cluster = 19% | corrected Rand = 0.66, VI = 1.03
-#> • k-means, k = 5: silhouette = 0.09, Dunn = 0.144, negative silhouette = 12%,
-#> smallest cluster = 9% | corrected Rand = 0.57, VI = 1.23
-#> • k-means, k = 6: silhouette = 0.08, Dunn = 0.136, negative silhouette = 13%,
-#> smallest cluster = 7% | corrected Rand = 0.47, VI = 1.47
+#> smallest cluster = 18% | corrected Rand = 0.67, VI = 1.00
+#> • k-means, k = 5: silhouette = 0.08, Dunn = 0.142, negative silhouette = 11%,
+#> smallest cluster = 17% | corrected Rand = 0.51, VI = 1.34
+#> • k-means, k = 6: silhouette = 0.08, Dunn = 0.155, negative silhouette = 13%,
+#> smallest cluster = 8% | corrected Rand = 0.47, VI = 1.50
 #> 
 #> Best solution per measure
-#> • Silhouette (higher = better): k-means, k = 2 (0.175)
-#> • Dunn (higher = better): k-means, k = 4 (0.157)
-#> • Negative silhouette (lower = better): k-means, k = 2 (0.044)
-#> • Corrected Rand (higher = better): k-means, k = 4 (0.660)
-#> • VI (lower = better): k-means, k = 4 (1.028)
+#> • Silhouette (higher = better): k-means, k = 2 (0.172)
+#> • Dunn (higher = better): k-means, k = 3 (0.160)
+#> • Negative silhouette (lower = better): k-means, k = 2 (0.059)
+#> • Corrected Rand (higher = better): k-means, k = 4 (0.665)
+#> • VI (lower = better): k-means, k = 4 (1.000)
 #> ℹ Highest silhouette coefficient 0.17: no substantial cluster structure (Kaufman & Rousseeuw).
 #> Plots: `$plot (measures)`, `$plot_silhouette`, and `$plots`
 val_km$plot
@@ -334,16 +334,16 @@ val_km$plot
 val_km$crosstabs$`k-means, k = 4`
 #>            cluster_benchmark
 #> Cluster     Ausgewogener Omnivore Nachhaltig-Ökologischer Geniesser Pragmatiker
-#>   Cluster 1                   321                                21          28
-#>   Cluster 2                    34                               333           3
-#>   Cluster 3                    29                                13         300
-#>   Cluster 4                     5                                 0          30
+#>   Cluster 1                   330                                21          35
+#>   Cluster 2                    37                               336           4
+#>   Cluster 3                    21                                10         295
+#>   Cluster 4                     1                                 0          27
 #>            cluster_benchmark
 #> Cluster     Preisbewusster Carnivore
-#>   Cluster 1                       19
+#>   Cluster 1                       21
 #>   Cluster 2                        0
-#>   Cluster 3                       11
-#>   Cluster 4                      224
+#>   Cluster 3                       12
+#>   Cluster 4                      221
 
 # Several algorithms
 cl_pam <- seg_cluster(prep, "pam", k = 2:6, plots = FALSE, verbose = FALSE)
@@ -352,31 +352,31 @@ val_all <- seg_validation(list(`k-means` = cl_km, PAM = cl_pam))
 #> ── Cluster validation ──
 #> 
 #> 10 solutions | distance: "euclidean"
-#> • k-means, k = 2: silhouette = 0.17, Dunn = 0.153, negative silhouette = 4%,
-#> smallest cluster = 44%
-#> • k-means, k = 3: silhouette = 0.10, Dunn = 0.146, negative silhouette = 7%,
-#> smallest cluster = 23%
+#> • k-means, k = 2: silhouette = 0.17, Dunn = 0.135, negative silhouette = 6%,
+#> smallest cluster = 46%
+#> • k-means, k = 3: silhouette = 0.10, Dunn = 0.160, negative silhouette = 8%,
+#> smallest cluster = 24%
 #> • k-means, k = 4: silhouette = 0.10, Dunn = 0.157, negative silhouette = 8%,
-#> smallest cluster = 19%
-#> • k-means, k = 5: silhouette = 0.09, Dunn = 0.144, negative silhouette = 12%,
-#> smallest cluster = 9%
-#> • k-means, k = 6: silhouette = 0.08, Dunn = 0.136, negative silhouette = 13%,
-#> smallest cluster = 7%
-#> • PAM, k = 2: silhouette = 0.15, Dunn = 0.160, negative silhouette = 14%,
-#> smallest cluster = 37%
-#> • PAM, k = 3: silhouette = 0.10, Dunn = 0.177, negative silhouette = 10%,
-#> smallest cluster = 19%
-#> • PAM, k = 4: silhouette = 0.08, Dunn = 0.169, negative silhouette = 15%,
+#> smallest cluster = 18%
+#> • k-means, k = 5: silhouette = 0.08, Dunn = 0.142, negative silhouette = 11%,
 #> smallest cluster = 17%
-#> • PAM, k = 5: silhouette = 0.07, Dunn = 0.169, negative silhouette = 19%,
+#> • k-means, k = 6: silhouette = 0.08, Dunn = 0.155, negative silhouette = 13%,
+#> smallest cluster = 8%
+#> • PAM, k = 2: silhouette = 0.16, Dunn = 0.132, negative silhouette = 10%,
+#> smallest cluster = 47%
+#> • PAM, k = 3: silhouette = 0.09, Dunn = 0.147, negative silhouette = 13%,
+#> smallest cluster = 33%
+#> • PAM, k = 4: silhouette = 0.08, Dunn = 0.161, negative silhouette = 15%,
 #> smallest cluster = 16%
-#> • PAM, k = 6: silhouette = 0.06, Dunn = 0.146, negative silhouette = 24%,
+#> • PAM, k = 5: silhouette = 0.07, Dunn = 0.161, negative silhouette = 20%,
+#> smallest cluster = 16%
+#> • PAM, k = 6: silhouette = 0.05, Dunn = 0.158, negative silhouette = 25%,
 #> smallest cluster = 14%
 #> 
 #> Best solution per measure
-#> • Silhouette (higher = better): k-means, k = 2 (0.175)
-#> • Dunn (higher = better): PAM, k = 3 (0.177)
-#> • Negative silhouette (lower = better): k-means, k = 2 (0.044)
+#> • Silhouette (higher = better): k-means, k = 2 (0.172)
+#> • Dunn (higher = better): PAM, k = 4 (0.161)
+#> • Negative silhouette (lower = better): k-means, k = 2 (0.059)
 #> ℹ Highest silhouette coefficient 0.17: no substantial cluster structure (Kaufman & Rousseeuw).
 #> Plots: `$plot (measures)`, `$plot_silhouette`, and `$plots`
 val_all$plot

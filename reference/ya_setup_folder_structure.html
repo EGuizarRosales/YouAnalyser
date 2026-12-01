@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,9 @@
 
 
 <dt id="arg-base-path">base_path<a class="anchor" aria-label="anchor" href="#arg-base-path"></a></dt>
-<dd><p>A single string specifying the base directory where the folder structure should be created.</p></dd>
+<dd><p>A single string specifying the base directory where the
+folder structure should be created. Defaults to a folder chosen in a
+dialog (<code><a href="https://rdrr.io/r/tcltk/tk_choose.dir.html" class="external-link">tcltk::tk_choose.dir()</a></code>).</p></dd>
 
 
 <dt id="arg-template">template<a class="anchor" aria-label="anchor" href="#arg-template"></a></dt>
@@ -80,11 +82,61 @@
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>NULL, invisibly. The function creates a standardized folder structure for a project at the specified location and optionally copies a template script and creates an R project file. Informative messages about the created folder structure are printed to the console.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The following folders are created in <code>base_path</code> (existing folders and
+files are kept):</p>
+<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="sc">&lt;</span>folder_name<span class="sc">&gt;</span><span class="er">/</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="sc">+--</span> <span class="dv">01</span>_input<span class="sc">/</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="er">|</span>   <span class="sc">+--</span> data<span class="sc">/</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="er">|</span>       <span class="sc">+--</span> raw<span class="sc">/</span>         original data, e.g. the .sav file from the field</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="sc">|</span>       <span class="sc">+--</span> processed<span class="sc">/</span>   cleaned and recoded data</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="sc">+--</span> <span class="dv">02</span>_scripts<span class="sc">/</span>          R <span class="fu">scripts</span> (and the template, <span class="cf">if</span> chosen)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="sc">+--</span> <span class="dv">03</span>_output<span class="sc">/</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="sc">+--</span> data<span class="sc">/</span>            exported data, e.g. <span class="cf">for</span> PowerPoint charts</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="sc">+--</span> plots<span class="sc">/</span>           saved plots, e.g. with <span class="fu">ya_save_plot</span>()</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    <span class="sc">+--</span> reports<span class="sc">/</span>         reports and presentations</span></code></pre><p></p></div>
+<p>The template script is copied into <code>02_scripts</code> as <code>&lt;template&gt;.R</code> (e.g.
+<code>kda.R</code>); copying fails if a file of the same name already exists. The
+script contains the complete analysis workflow with placeholders to adapt
+(e.g. the data file and the variable names).</p>
+<p>With <code>make_rproj = TRUE</code>, the main folder is set up as an R project with
+<code><a href="https://usethis.r-lib.org/reference/create_package.html" class="external-link">usethis::create_project()</a></code> (packages usethis and rstudioapi required). In
+an interactive session, the new project is then opened (in RStudio in a
+new session).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other utilities:
+<code><a href="ya_choose_file.html">ya_choose_file()</a></code>,
+<code><a href="ya_choose_file_path.html">ya_choose_file_path()</a></code>,
+<code><a href="ya_save_plot.html">ya_save_plot()</a></code></p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive()</span></span></span>
-<span class="r-in"><span><span class="co"># Segmentation project with the segmentation template</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Folder structure in a temporary directory</span></span></span>
+<span class="r-in"><span><span class="fu">ya_setup_folder_structure</span><span class="op">(</span><span class="st">"my_kda"</span>, base_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, template <span class="op">=</span> <span class="st">"kda"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Folder structure created:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Folder tree:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB; font-weight: bold;">/tmp/RtmpVC8Lek/my_kda</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ├── <span style="color: #0000BB; font-weight: bold;">01_input</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> │   └── <span style="color: #0000BB; font-weight: bold;">data</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> │       ├── <span style="color: #0000BB; font-weight: bold;">processed</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> │       └── <span style="color: #0000BB; font-weight: bold;">raw</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ├── <span style="color: #0000BB; font-weight: bold;">02_scripts</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> │   └── <span style="color: #00BB00;">kda.R</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> └── <span style="color: #0000BB; font-weight: bold;">03_output</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ├── <span style="color: #0000BB; font-weight: bold;">data</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ├── <span style="color: #0000BB; font-weight: bold;">plots</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     └── <span style="color: #0000BB; font-weight: bold;">reports</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Open the <span style="color: #0000BB;">"kda.R"</span> template to get started:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   <span style="color: #0000BB;">/tmp/RtmpVC8Lek/my_kda/02_scripts/kda.R</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"my_kda"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive()</span></span></span>
+<span class="r-in"><span><span class="co"># Segmentation project in a folder chosen in a dialog</span></span></span>
 <span class="r-in"><span><span class="fu">ya_setup_folder_structure</span><span class="op">(</span><span class="st">"my_segmentation"</span>, template <span class="op">=</span> <span class="st">"seg"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>

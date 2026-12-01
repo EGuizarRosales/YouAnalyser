@@ -244,10 +244,10 @@ ag <- seg_cluster_hierarchical(prep, k = 2:5)
 #> 
 #> ── Cluster solutions: agnes ──
 #> 
-#> • k = 2: 751 / 620 (smallest: 45%)
-#> • k = 3: 751 / 310 / 310 (smallest: 23%)
-#> • k = 4: 499 / 310 / 310 / 252 (smallest: 18%)
-#> • k = 5: 418 / 310 / 310 / 252 / 81 (smallest: 6%)
+#> • k = 2: 950 / 421 (smallest: 31%)
+#> • k = 3: 735 / 421 / 215 (smallest: 16%)
+#> • k = 4: 501 / 421 / 234 / 215 (smallest: 16%)
+#> • k = 5: 501 / 327 / 234 / 215 / 94 (smallest: 7%)
 #> Solutions: `$solutions$k2`, `$solutions$k3`, `$solutions$k4`, and
 #> `$solutions$k5`
 ag$solutions$k4$plots$dend

@@ -286,19 +286,19 @@ cl <- seg_cluster(prep, k = 4)
 #> 
 #> ── Cluster solution: Hierarchical k-means, k = 4 ──
 #> 
-#> • Cluster 1: n = 387 (28%)
-#> • Cluster 2: n = 368 (27%)
-#> • Cluster 3: n = 355 (26%)
-#> • Cluster 4: n = 261 (19%)
+#> • Cluster 1: n = 407 (30%)
+#> • Cluster 2: n = 377 (27%)
+#> • Cluster 3: n = 338 (25%)
+#> • Cluster 4: n = 249 (18%)
 #> Plots: `$plots$cluster`, `$plots$dend`, `$plots$heatmap`, and `$plots$centers`
 cl$sizes
 #> # A tibble: 4 × 3
 #>   cluster     n share
 #>     <int> <int> <dbl>
-#> 1       1   387 0.282
-#> 2       2   368 0.268
-#> 3       3   355 0.259
-#> 4       4   261 0.190
+#> 1       1   407 0.297
+#> 2       2   377 0.275
+#> 3       3   338 0.247
+#> 4       4   249 0.182
 cl$plots$cluster
 
 
@@ -307,20 +307,20 @@ cl_pam <- seg_cluster(prep, method = "pam", k = 2:5)
 #> 
 #> ── Cluster solutions: pam ──
 #> 
-#> • k = 2: 861 / 510 (smallest: 37%)
-#> • k = 3: 600 / 509 / 262 (smallest: 19%)
-#> • k = 4: 414 / 369 / 355 / 233 (smallest: 17%)
-#> • k = 5: 315 / 306 / 292 / 233 / 225 (smallest: 16%)
+#> • k = 2: 728 / 643 (smallest: 47%)
+#> • k = 3: 467 / 453 / 451 (smallest: 33%)
+#> • k = 4: 413 / 378 / 361 / 219 (smallest: 16%)
+#> • k = 5: 321 / 306 / 298 / 227 / 219 (smallest: 16%)
 #> Solutions: `$solutions$k2`, `$solutions$k3`, `$solutions$k4`, and
 #> `$solutions$k5`
 cl_pam$summary
 #> # A tibble: 4 × 5
 #>       k k_found sizes                       smallest_share noise
 #>   <int>   <int> <chr>                                <dbl> <int>
-#> 1     2       2 861 / 510                            0.372     0
-#> 2     3       3 600 / 509 / 262                      0.191     0
-#> 3     4       4 414 / 369 / 355 / 233                0.170     0
-#> 4     5       5 315 / 306 / 292 / 233 / 225          0.164     0
+#> 1     2       2 728 / 643                            0.469     0
+#> 2     3       3 467 / 453 / 451                      0.329     0
+#> 3     4       4 413 / 378 / 361 / 219                0.160     0
+#> 4     5       5 321 / 306 / 298 / 227 / 219          0.160     0
 
 # AGNES with a phylogenic tree
 cl_agnes <- seg_cluster(

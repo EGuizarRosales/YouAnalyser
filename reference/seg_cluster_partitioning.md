@@ -237,19 +237,19 @@ km <- seg_cluster_partitioning(prep, k = 4)
 #> 
 #> ── Cluster solution: k-means, k = 4 ──
 #> 
-#> • Cluster 1: n = 389 (28%)
-#> • Cluster 2: n = 370 (27%)
-#> • Cluster 3: n = 353 (26%)
-#> • Cluster 4: n = 259 (19%)
+#> • Cluster 1: n = 407 (30%)
+#> • Cluster 2: n = 377 (27%)
+#> • Cluster 3: n = 338 (25%)
+#> • Cluster 4: n = 249 (18%)
 #> Plots: `$plots$cluster`, `$plots$heatmap`, and `$plots$centers`
 pam <- seg_cluster_partitioning(prep, k = 2:5, method = "pam")
 #> 
 #> ── Cluster solutions: pam ──
 #> 
-#> • k = 2: 861 / 510 (smallest: 37%)
-#> • k = 3: 600 / 509 / 262 (smallest: 19%)
-#> • k = 4: 414 / 369 / 355 / 233 (smallest: 17%)
-#> • k = 5: 315 / 306 / 292 / 233 / 225 (smallest: 16%)
+#> • k = 2: 728 / 643 (smallest: 47%)
+#> • k = 3: 467 / 453 / 451 (smallest: 33%)
+#> • k = 4: 413 / 378 / 361 / 219 (smallest: 16%)
+#> • k = 5: 321 / 306 / 298 / 227 / 219 (smallest: 16%)
 #> Solutions: `$solutions$k2`, `$solutions$k3`, `$solutions$k4`, and
 #> `$solutions$k5`
 # }

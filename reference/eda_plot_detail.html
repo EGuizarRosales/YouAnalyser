@@ -3,13 +3,13 @@
 statistical tests, using ggstatsplot::ggbetweenstats() (numeric
 variables: violin plot, boxplot and individual data points) or
 ggstatsplot::ggbarstats() (categorical variables: stacked bar chart),
-in the YouAnalyser style (YouGov colors, theme_classic()). This is the
+in the YouAnalyser style (YouGov colors, ggplot2::theme_classic()). This is the
 plot of the &quot;Detailed plot&quot; tab of eda_explore().
 Requires the ggstatsplot package."><meta property="og:description" content="Plots the distribution of a single variable by group with the results of
 statistical tests, using ggstatsplot::ggbetweenstats() (numeric
 variables: violin plot, boxplot and individual data points) or
 ggstatsplot::ggbarstats() (categorical variables: stacked bar chart),
-in the YouAnalyser style (YouGov colors, theme_classic()). This is the
+in the YouAnalyser style (YouGov colors, ggplot2::theme_classic()). This is the
 plot of the &quot;Detailed plot&quot; tab of eda_explore().
 Requires the ggstatsplot package."><meta property="og:image" content="https://eguizarrosales.github.io/YouAnalyser/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@ Requires the ggstatsplot package."><meta property="og:image" content="https://eg
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@ Requires the ggstatsplot package."><meta property="og:image" content="https://eg
 statistical tests, using <code><a href="https://www.indrapatil.com/ggstatsplot/reference/ggbetweenstats.html" class="external-link">ggstatsplot::ggbetweenstats()</a></code> (numeric
 variables: violin plot, boxplot and individual data points) or
 <code><a href="https://www.indrapatil.com/ggstatsplot/reference/ggbarstats.html" class="external-link">ggstatsplot::ggbarstats()</a></code> (categorical variables: stacked bar chart),
-in the YouAnalyser style (YouGov colors, <code>theme_classic()</code>). This is the
+in the YouAnalyser style (YouGov colors, <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_classic()</a></code>). This is the
 plot of the "Detailed plot" tab of <code><a href="eda_explore.html">eda_explore()</a></code>.</p>
 <p>Requires the <code>ggstatsplot</code> package.</p>
     </div>
@@ -102,7 +102,8 @@ of <code><a href="seg_cluster.html">seg_cluster()</a></code> (see "Grouping by a
 
 <dt id="arg-weight">weight<a class="anchor" aria-label="anchor" href="#arg-weight"></a></dt>
 <dd><p>Optional. Name of a weight variable. Only noted in the
-caption, as ggstatsplot does not support weights.</p></dd>
+caption (instead of the Bayes factor), as ggstatsplot does not support
+weights.</p></dd>
 
 
 <dt id="arg-treat-as">treat_as<a class="anchor" aria-label="anchor" href="#arg-treat-as"></a></dt>
@@ -159,7 +160,9 @@ parametric tests, the Bayes factor in the caption)? Defaults to <code>TRUE</code
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Numeric and categorical variables are distinguished as in
 <code><a href="eda_describe.html">eda_describe()</a></code>. ggstatsplot does not support weights: the plot and all
-tests are unweighted (a caption says so if <code>weight</code> is given).</p>
+tests are unweighted. If <code>weight</code> is given, the caption says so; it then
+replaces the Bayes factor that ggstatsplot shows in the caption of
+parametric tests.</p>
     </div>
     <div class="section level2">
     <h2 id="statistical-tests">Statistical tests<a class="anchor" aria-label="anchor" href="#statistical-tests"></a></h2>
@@ -188,9 +191,11 @@ between groups).</p></li>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other eda:
+<code><a href="eda_correlation.html">eda_correlation()</a></code>,
 <code><a href="eda_describe.html">eda_describe()</a></code>,
 <code><a href="eda_explore.html">eda_explore()</a></code>,
 <code><a href="eda_plot.html">eda_plot()</a></code>,
+<code><a href="eda_summary.html">eda_summary()</a></code>,
 <code><a href="eda_test.html">eda_test()</a></code></p></div>
     </div>
 

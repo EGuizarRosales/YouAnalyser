@@ -213,10 +213,10 @@ hk <- seg_cluster_hkmeans(prep, k = 4)
 #> 
 #> ── Cluster solution: Hierarchical k-means, k = 4 ──
 #> 
-#> • Cluster 1: n = 387 (28%)
-#> • Cluster 2: n = 368 (27%)
-#> • Cluster 3: n = 355 (26%)
-#> • Cluster 4: n = 261 (19%)
+#> • Cluster 1: n = 407 (30%)
+#> • Cluster 2: n = 377 (27%)
+#> • Cluster 3: n = 338 (25%)
+#> • Cluster 4: n = 249 (18%)
 #> Plots: `$plots$cluster`, `$plots$dend`, `$plots$heatmap`, and `$plots$centers`
 hk$plots$dend
 

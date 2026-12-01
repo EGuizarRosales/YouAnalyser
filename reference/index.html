@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,7 @@
           <code><a href="dp_copy_codebook_template.html">dp_copy_codebook_template()</a></code>
 
         </dt>
-        <dd>Copy a codebook template to a specified file path</dd>
+        <dd>Copy the codebook template</dd>
 
         <dt>
 
@@ -155,105 +155,98 @@
           <code><a href="kda_copy_pptx_template.html">kda_copy_pptx_template()</a></code>
 
         </dt>
-        <dd>Copy PowerPoint template to specified file path</dd>
-
-        <dt>
-
-          <code><a href="kda_data_is_haven_labelled.html">kda_data_is_haven_labelled()</a></code>
-
-        </dt>
-        <dd>Check whether all variables are haven-labelled and include variable/value labels</dd>
+        <dd>Copy the KDA PowerPoint template</dd>
 
         <dt>
 
           <code><a href="kda_forestPlot.html">kda_forestPlot()</a></code>
 
         </dt>
-        <dd>Create a forest plot for model coefficients</dd>
+        <dd>Forest plot of the regression coefficients</dd>
 
         <dt>
 
           <code><a href="kda_importance_barPlot.html">kda_importance_barPlot()</a></code>
 
         </dt>
-        <dd>Create KDA importance bar plot</dd>
+        <dd>Bar plot of the predictor importance</dd>
 
         <dt>
 
           <code><a href="kda_importance_domir.html">kda_importance_domir()</a></code>
 
         </dt>
-        <dd>Perform KDA dominance analysis</dd>
+        <dd>Predictor importance with dominance analysis</dd>
 
         <dt>
 
           <code><a href="kda_importance_jrw.html">kda_importance_jrw()</a></code>
 
         </dt>
-        <dd>Calculate Importance using Johnson's Relative Weights</dd>
+        <dd>Predictor importance with Johnson's relative weights</dd>
 
         <dt>
 
           <code><a href="kda_importance_sumOfCoefficients.html">kda_importance_sumOfCoefficients()</a></code>
 
         </dt>
-        <dd>Calculate feature importance using sum of coefficients</dd>
+        <dd>Predictor importance from the (standardized) regression coefficients</dd>
 
         <dt>
 
           <code><a href="kda_interactive_workflow.html">kda_interactive_workflow()</a></code>
 
         </dt>
-        <dd>Conduct an interactive KDA workflow in the console</dd>
+        <dd>Interactive KDA workflow in the console</dd>
 
         <dt>
 
           <code><a href="kda_ipma.html">kda_ipma()</a></code>
 
         </dt>
-        <dd>Importance-Performance Matrix Analysis</dd>
+        <dd>Importance-Performance Matrix Analysis (IPMA)</dd>
 
         <dt>
 
           <code><a href="kda_ipma_scatterPlot.html">kda_ipma_scatterPlot()</a></code>
 
         </dt>
-        <dd>Create an Importance-Performance Matrix Analysis scatter plot</dd>
+        <dd>IPMA scatter plot</dd>
 
         <dt>
 
           <code><a href="kda_performance.html">kda_performance()</a></code>
 
         </dt>
-        <dd>Calculate KDA performance</dd>
+        <dd>Predictor performance as rescaled means</dd>
 
         <dt>
 
           <code><a href="kda_performance_barPlot.html">kda_performance_barPlot()</a></code>
 
         </dt>
-        <dd>Create a KDA performance bar plot</dd>
+        <dd>Bar plot of the predictor performance</dd>
 
         <dt>
 
           <code><a href="kda_regression.html">kda_regression()</a></code>
 
         </dt>
-        <dd>Conduct KDA regression analysis</dd>
+        <dd>Key Driver Analysis (KDA)</dd>
 
         <dt>
 
           <code><a href="kda_regression_with_imputation.html">kda_regression_with_imputation()</a></code>
 
         </dt>
-        <dd>Conduct KDA with imputation of missing values</dd>
+        <dd>Key Driver Analysis with multiple imputation of missing values</dd>
 
         <dt>
 
           <code><a href="kda_save_data_for_chart.html">kda_save_data_for_chart()</a></code>
 
         </dt>
-        <dd>Save KDA data for chart in Excel template</dd>
+        <dd>Save the IPMA data into the KDA Excel chart template</dd>
       </dl></div><div class="section level2">
       <h2 id="price-sensitivity-meter-psm-">Price Sensitivity Meter (PSM)<a class="anchor" aria-label="anchor" href="#price-sensitivity-meter-psm-"></a></h2>
 
@@ -269,7 +262,7 @@
           <code><a href="psm_copy_pptx_template.html">psm_copy_pptx_template()</a></code>
 
         </dt>
-        <dd>Copy PowerPoint template to specified file path</dd>
+        <dd>Copy the PSM PowerPoint template</dd>
 
         <dt>
 
@@ -290,7 +283,7 @@
           <code><a href="psm_save_data_for_chart.html">psm_save_data_for_chart()</a></code>
 
         </dt>
-        <dd>Save PSM data for chart in Excel template</dd>
+        <dd>Save the PSM data into the PSM Excel chart template</dd>
       </dl></div><div class="section level2">
       <h2 id="segmentation-seg-">Segmentation (SEG)<a class="anchor" aria-label="anchor" href="#segmentation-seg-"></a></h2>
 
@@ -497,21 +490,21 @@
           <code><a href="ya_choose_file.html">ya_choose_file()</a></code>
 
         </dt>
-        <dd>Choose a file and return its path</dd>
+        <dd>Choose a file interactively and return its path</dd>
 
         <dt>
 
           <code><a href="ya_choose_file_path.html">ya_choose_file_path()</a></code>
 
         </dt>
-        <dd>Choose an existing directory and define a new file in this directory, returning the full file path</dd>
+        <dd>Choose a folder interactively and build a file path in it</dd>
 
         <dt>
 
           <code><a href="ya_save_plot.html">ya_save_plot()</a></code>
 
         </dt>
-        <dd>Save a plot to JPEG</dd>
+        <dd>Save a plot (or a list of plots) to JPEG</dd>
 
         <dt>
 

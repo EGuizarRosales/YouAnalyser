@@ -6,8 +6,9 @@ Synthetic data generated from the 2024 wave of the Swissmilk study
 nutrition types based on 20 attitude items towards nutrition (`F50_0_1`
 to `F50_0_20`). The data includes the original segment membership
 (`cluster_benchmark`), the segmentation variables, profiling variables
-and sociodemographics. All "weiss nicht / keine Angabe" answers (code
-99) were recoded to `NA`.
+and sociodemographics. It is the example data of the `seg_` functions
+and of
+[`vignette("seg")`](https://eguizarrosales.github.io/YouAnalyser/articles/seg.md).
 
 ## Usage
 
@@ -19,7 +20,7 @@ sm_synthetic
 
 ### `sm_synthetic`
 
-A data frame with 1,401 rows and 75 columns:
+A tibble (haven-labelled) with 1,401 rows and 75 columns:
 
 - id:
 
@@ -96,3 +97,62 @@ A data frame with 1,401 rows and 75 columns:
   zu - 10: Stimme voll und ganz zu); F12_0_1: "Ich vertraue den Labels,
   welche auf den Lebensmitteln zu finden sind.", ..., F12_0_9: "Ich
   vertraue den Schweizer Lebensmitteln."
+
+## Details
+
+The data was generated with
+[`synthpop::syn()`](https://rdrr.io/pkg/synthpop/man/syn.html) (CART
+method, seed 123) from the respondents of the 2024 wave (see
+`data-raw/sm_synthetic.R`). The segment membership (`cluster_benchmark`)
+was synthesized first, so that all other variables depend on it as in
+the original data. The data reproduces the distributions of and the
+relationships between the variables, but contains no real respondents.
+
+All "weiss nicht / keine Angabe" answers (code 99) were recoded to `NA`,
+so the attitude items contain missing values. Prepare them for a cluster
+analysis with
+[`seg_prep_data()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_prep_data.md),
+e.g. with `missing = "mice"`. The attitude items show only a weak
+cluster structure, which is typical for real survey data; see
+[sim_segments](https://eguizarrosales.github.io/YouAnalyser/reference/sim_segments.md)
+for data with a clear cluster structure. The data is also available as
+an SPSS file:
+`system.file("extdata", "sm_synthetic.sav", package = "YouAnalyser")`.
+
+## See also
+
+Other datasets:
+[`bkw_bin`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_bin.md),
+[`bkw_bin_outcome`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_bin_outcome.md),
+[`bkw_bin_predictors`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_bin_predictors.md),
+[`bkw_labels`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_labels.md),
+[`bkw_missings`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_missings.md),
+[`bkw_processed`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_processed.md),
+[`bkw_synthetic`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_synthetic.md),
+[`bkw_unlabelled`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_unlabelled.md),
+[`chm_synthetic`](https://eguizarrosales.github.io/YouAnalyser/reference/chm_synthetic.md),
+[`deka_sample`](https://eguizarrosales.github.io/YouAnalyser/reference/deka_sample.md),
+[`sim_segments`](https://eguizarrosales.github.io/YouAnalyser/reference/sim_segments.md),
+[`yougov_colors`](https://eguizarrosales.github.io/YouAnalyser/reference/yougov_colors.md),
+[`yougov_palette`](https://eguizarrosales.github.io/YouAnalyser/reference/yougov_palette.md)
+
+## Examples
+
+``` r
+# Segment sizes of the original analysis
+table(sjlabelled::as_label(sm_synthetic$cluster_benchmark))
+#> 
+#>             Ausgewogener Omnivore Nachhaltig-Ökologischer Geniesser 
+#>                               410                               370 
+#>                       Pragmatiker          Preisbewusster Carnivore 
+#>                               365                               256 
+
+# Missing values in the segmentation variables
+colSums(is.na(dplyr::select(sm_synthetic, dplyr::starts_with("F50_0_"))))
+#>  F50_0_1  F50_0_2  F50_0_3  F50_0_4  F50_0_5  F50_0_6  F50_0_7  F50_0_8 
+#>       31       29       24       75       20       29       20       46 
+#>  F50_0_9 F50_0_10 F50_0_11 F50_0_12 F50_0_13 F50_0_14 F50_0_15 F50_0_16 
+#>       42       38       78       94       25       24       25       35 
+#> F50_0_17 F50_0_18 F50_0_19 F50_0_20 
+#>       42       28       47       46 
+```

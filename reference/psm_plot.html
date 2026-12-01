@@ -15,7 +15,7 @@ optimization plots."><meta property="og:image" content="https://eguizarrosales.g
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,8 @@ optimization plots.</p>
 <dt id="arg-xlim">xlim<a class="anchor" aria-label="anchor" href="#arg-xlim"></a></dt>
 <dd><p>Numeric vector of length 2 giving the x-axis (price) limits
 passed to <code><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">ggplot2::coord_cartesian()</a></code>. Defaults to <code>NULL</code>, i.e. the
-full price range of the data.</p></dd>
+full price range of the data. Useful if a few respondents gave very high
+prices, which compress the interesting part of the plot.</p></dd>
 
 
 <dt id="arg-currency-prefix">currency_prefix<a class="anchor" aria-label="anchor" href="#arg-currency-prefix"></a></dt>
@@ -84,27 +85,75 @@ full price range of the data.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A named list of <code>ggplot</code> objects: <code>psm</code> (the price sensitivity
-meter plot), <code>nms_reach</code> and <code>nms_revenue</code> (the NMS reach and revenue
-plots, or <code>NULL</code> if <code>output_psm$nms</code> is <code>FALSE</code>).</p>
+    <p>A named list of <code>ggplot</code> objects:</p><ul><li><p><code>psm</code>: the price sensitivity meter plot.</p></li>
+<li><p><code>nms_reach</code>: the reach per price, or <code>NULL</code> if the NMS extension was
+not used (<code>output_psm$nms</code> is <code>FALSE</code>).</p></li>
+<li><p><code>nms_revenue</code>: the revenue per price, or <code>NULL</code> if the NMS extension
+was not used.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><strong>Price sensitivity meter plot</strong> (<code>psm</code>). For each price, the curves show
+the share of respondents who consider the product</p><ul><li><p><em>too cheap</em> (dotted blue) and <em>not cheap</em> (solid blue, i.e. 1 minus the
+share who find it cheap),</p></li>
+<li><p><em>too expensive</em> (dotted red) and <em>not expensive</em> (solid red, i.e. 1
+minus the share who find it expensive).</p></li>
+</ul><p>The intersections of the curves are labelled:</p><ul><li><p><strong>IDP</strong> (indifference price point): <em>not cheap</em> = <em>not expensive</em>, i.e.
+as many respondents find the price cheap as expensive.</p></li>
+<li><p><strong>OPP</strong> (optimal price point): <em>too cheap</em> = <em>too expensive</em>, i.e. the
+price with the fewest respondents rejecting the product because of its
+price.</p></li>
+<li><p><strong>LPR</strong> / <strong>UPR</strong> (lower / upper bound of the range of acceptable
+prices, shaded in grey): <em>too cheap</em> = <em>not cheap</em> and <em>too expensive</em> =
+<em>not expensive</em>. The definition of the range follows the
+<code>acceptable_range_definition</code> of the analysis.</p></li>
+</ul><p><strong>NMS plots</strong> (<code>nms_reach</code>, <code>nms_revenue</code>). With the NMS extension
+(arguments <code>pi_cheap</code> and <code>pi_expensive</code> of
+<code><a href="https://max-alletsee.github.io/pricesensitivitymeter/reference/psm_analysis.html" class="external-link">pricesensitivitymeter::psm_analysis()</a></code>), the purchase probabilities of
+the respondents are interpolated across all prices. The reach plot shows
+the expected share of buyers per price, the revenue plot reach times
+price. The dotted line marks the price that maximizes reach or revenue.</p>
+<p>The plots use the YouGov colors (<a href="yougov_colors.html">yougov_colors</a>) and <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_bw()</a></code>
+and can be modified with the usual ggplot2 functions. For reporting with a
+native PowerPoint chart, see <code><a href="psm_save_data_for_chart.html">psm_save_data_for_chart()</a></code> and
+<code><a href="psm_copy_pptx_template.html">psm_copy_pptx_template()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Van Westendorp, P. (1976). NSS-Price Sensitivity Meter (PSM) -
+A new approach to study consumer perception of price. <em>Proceedings of the
+29th ESOMAR Congress</em>, 139-167.</p>
+<p>Newton, D., Miller, J. and Smith, P. (1993). A market acceptance
+extension to traditional price sensitivity measurement. <em>Proceedings of
+the American Marketing Association Advanced Research Techniques Forum</em>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other price sensitivity meter:
+<code><a href="psm_copy_pptx_template.html">psm_copy_pptx_template()</a></code>,
+<code><a href="psm_design_for_weighted.html">psm_design_for_weighted()</a></code>,
+<code><a href="psm_save_data_for_chart.html">psm_save_data_for_chart()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">psm_nms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://max-alletsee.github.io/pricesensitivitymeter/reference/psm_analysis.html" class="external-link">psm_analysis</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span> data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">chm_synthetic</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span> toocheap <span class="op">=</span> <span class="st">"tooCheap"</span>,</span></span>
-<span class="r-in"><span> cheap <span class="op">=</span> <span class="st">"cheap"</span>,</span></span>
-<span class="r-in"><span> expensive <span class="op">=</span> <span class="st">"expensive"</span>,</span></span>
-<span class="r-in"><span> tooexpensive <span class="op">=</span> <span class="st">"tooExpensive"</span>,</span></span>
-<span class="r-in"><span> pi_cheap <span class="op">=</span> <span class="st">"purchaseIntentionCheap"</span>,</span></span>
-<span class="r-in"><span> pi_expensive <span class="op">=</span> <span class="st">"purchaseIntentionExpensive"</span>,</span></span>
-<span class="r-in"><span> validate <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">psm_nms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://max-alletsee.github.io/pricesensitivitymeter/reference/psm_analysis.html" class="external-link">psm_analysis</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">chm_synthetic</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  toocheap <span class="op">=</span> <span class="st">"tooCheap"</span>,</span></span>
+<span class="r-in"><span>  cheap <span class="op">=</span> <span class="st">"cheap"</span>,</span></span>
+<span class="r-in"><span>  expensive <span class="op">=</span> <span class="st">"expensive"</span>,</span></span>
+<span class="r-in"><span>  tooexpensive <span class="op">=</span> <span class="st">"tooExpensive"</span>,</span></span>
+<span class="r-in"><span>  pi_cheap <span class="op">=</span> <span class="st">"purchaseIntentionCheap"</span>,</span></span>
+<span class="r-in"><span>  pi_expensive <span class="op">=</span> <span class="st">"purchaseIntentionExpensive"</span>,</span></span>
+<span class="r-in"><span>  validate <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu">psm_plot</span><span class="op">(</span><span class="va">psm_result</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu">psm_plot</span><span class="op">(</span><span class="va">psm_nms</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">plots</span><span class="op">$</span><span class="va">psm</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-plt img"><img src="psm_plot-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">plots</span><span class="op">$</span><span class="va">nms_reach</span></span></span>
+<span class="r-plt img"><img src="psm_plot-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">plots</span><span class="op">$</span><span class="va">nms_revenue</span></span></span>
+<span class="r-plt img"><img src="psm_plot-3.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

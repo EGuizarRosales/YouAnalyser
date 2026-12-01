@@ -31,8 +31,38 @@ seg_dbscan_eps(x, min_pts = NULL)
 
 ## Value
 
-A list with the elements `eps` (the suggested value), `min_pts`, `knn`
-(tibble with the sorted distances) and `plot` (ggplot object).
+A list with the elements:
+
+- `eps`: the suggested value of `eps` (the distance at the knee).
+
+- `min_pts`: the value of `min_pts` used.
+
+- `knn`: tibble with the sorted \\k\\-nearest-neighbor distances
+  (`rank`, `distance`).
+
+- `plot`: ggplot object with the sorted distances and the suggested
+  `eps` as a dashed line.
+
+## Details
+
+DBSCAN
+([`seg_cluster_density()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_cluster_density.md)
+with `method = "dbscan"`) needs two parameters: `min_pts`, the minimum
+number of respondents in the neighborhood of a core point, and `eps`,
+the radius of this neighborhood. Choose `min_pts` first (a common rule
+is twice the number of clustering variables, the default) and then `eps`
+with this function, using the same `min_pts`.
+
+The distances are computed with
+[`dbscan::kNNdist()`](https://michael.hahsler.net/dbscan/reference/kNNdist.html)
+(package dbscan required) on the distance matrix of
+[`seg_prep_data()`](https://eguizarrosales.github.io/YouAnalyser/reference/seg_prep_data.md)
+if available, and on the prepared data (Euclidean distance) otherwise.
+The automatically determined knee is a starting point: check it in the
+plot and try somewhat smaller or larger values of `eps`. If the curve
+rises steadily without a clear knee, the data contains no clearly
+separated dense regions, which is common for survey data; DBSCAN then
+tends to find a single cluster or mostly noise.
 
 ## See also
 

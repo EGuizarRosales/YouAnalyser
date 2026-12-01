@@ -30,6 +30,23 @@ Salmon 1, Blue 2, Teal 2, Pink 2, Yellow 2 (see
 The vector is unnamed on purpose: named vectors are matched against the
 group levels by ggplot2's manual scales.
 
+## See also
+
+Other datasets:
+[`bkw_bin`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_bin.md),
+[`bkw_bin_outcome`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_bin_outcome.md),
+[`bkw_bin_predictors`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_bin_predictors.md),
+[`bkw_labels`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_labels.md),
+[`bkw_missings`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_missings.md),
+[`bkw_processed`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_processed.md),
+[`bkw_synthetic`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_synthetic.md),
+[`bkw_unlabelled`](https://eguizarrosales.github.io/YouAnalyser/reference/bkw_unlabelled.md),
+[`chm_synthetic`](https://eguizarrosales.github.io/YouAnalyser/reference/chm_synthetic.md),
+[`deka_sample`](https://eguizarrosales.github.io/YouAnalyser/reference/deka_sample.md),
+[`sim_segments`](https://eguizarrosales.github.io/YouAnalyser/reference/sim_segments.md),
+[`sm_synthetic`](https://eguizarrosales.github.io/YouAnalyser/reference/sm_synthetic.md),
+[`yougov_colors`](https://eguizarrosales.github.io/YouAnalyser/reference/yougov_colors.md)
+
 ## Examples
 
 ``` r

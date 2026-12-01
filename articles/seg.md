@@ -233,7 +233,9 @@ tendency_sim <- seg_clustering_tendency(prep_sim)
 tendency_sim$plot
 ```
 
-![](seg_files/figure-html/tendency-sim-1.png)
+![plot of chunk tendency-sim](fig/seg-tendency-sim-1.png)
+
+plot of chunk tendency-sim
 
 The Hopkins statistic of the actual data (1) is far above the one of the
 random data (0.47, close to the expected 0.5). The VAT plot of the
@@ -259,7 +261,9 @@ tendency <- seg_clustering_tendency(prep)
 tendency$plot
 ```
 
-![](seg_files/figure-html/tendency-1.png)
+![plot of chunk tendency](fig/seg-tendency-1.png)
+
+plot of chunk tendency
 
 The Hopkins statistic (0.98) is again far above the threshold of 0.75.
 However, the VAT plot looks very different from the one of
@@ -322,7 +326,9 @@ optimal_sim
 optimal_sim$plot
 ```
 
-![](seg_files/figure-html/optimal-sim-1.png)
+![plot of chunk optimal-sim](fig/seg-optimal-sim-1.png)
+
+plot of chunk optimal-sim
 
 With a clear cluster structure, the methods largely agree: the WSS curve
 shows a sharp elbow at *k* = 3 (from *k* = 3 onwards, adding clusters
@@ -344,7 +350,9 @@ optimal
 optimal$plot
 ```
 
-![](seg_files/figure-html/optimal-1.png)
+![plot of chunk optimal](fig/seg-optimal-1.png)
+
+plot of chunk optimal
 
 With the weak structure of `sm_synthetic`, the methods disagree: the
 silhouette and NbClust favour *k* = 2, the elbow method *k* = 3 and the
@@ -462,7 +470,9 @@ respondents:
 cl_sim$plots$cluster
 ```
 
-![](seg_files/figure-html/cluster-sim-plot-1.png)
+![plot of chunk cluster-sim-plot](fig/seg-cluster-sim-plot-1.png)
+
+plot of chunk cluster-sim-plot
 
 The **heatmap** shows the (standardized) answers of a random sample of
 respondents (rows), grouped by cluster, on all clustering variables
@@ -475,7 +485,9 @@ pattern: here, each segment agrees with its “own” block of items.
 cl_sim$plots$heatmap
 ```
 
-![](seg_files/figure-html/cluster-sim-heatmap-1.png)
+![plot of chunk cluster-sim-heatmap](fig/seg-cluster-sim-heatmap-1.png)
+
+plot of chunk cluster-sim-heatmap
 
 The **cluster profiles** summarize each cluster by its centre, i.e. the
 mean of each clustering variable in the cluster (`cl_sim$centers`), here
@@ -490,7 +502,9 @@ and name the clusters.
 cl_sim$plots$centers
 ```
 
-![](seg_files/figure-html/cluster-sim-centers-1.png)
+![plot of chunk cluster-sim-centers](fig/seg-cluster-sim-centers-1.png)
+
+plot of chunk cluster-sim-centers
 
 ### Example with real survey data: `sm_synthetic`
 
@@ -512,7 +526,9 @@ cl <- seg_cluster(prep, k = 4)
 cl$plots$cluster
 ```
 
-![](seg_files/figure-html/cluster-plot-1.png)
+![plot of chunk cluster-plot](fig/seg-cluster-plot-1.png)
+
+plot of chunk cluster-plot
 
 In contrast to `sim_segments`, the clusters overlap in the cluster plot
 and form a continuous cloud. Keep in mind that the two principal
@@ -526,7 +542,9 @@ Whether that is the case is assessed in Section 5.
 cl$plots$heatmap
 ```
 
-![](seg_files/figure-html/cluster-heatmap-1.png)
+![plot of chunk cluster-heatmap](fig/seg-cluster-heatmap-1.png)
+
+plot of chunk cluster-heatmap
 
 The heatmap shows patterns within the clusters as well, but they are
 more blurred than in `sim_segments`: the clusters differ in their
@@ -541,7 +559,9 @@ separated clusters.
 cl$plots$dend
 ```
 
-![](seg_files/figure-html/cluster-dend-1.png)
+![plot of chunk cluster-dend](fig/seg-cluster-dend-1.png)
+
+plot of chunk cluster-dend
 
 The most important results of the solution are:
 
@@ -735,7 +755,9 @@ val_sim <- seg_validation(cl_sim_set)
 val_sim$plot
 ```
 
-![](seg_files/figure-html/validation-sim-1.png)
+![plot of chunk validation-sim](fig/seg-validation-sim-1.png)
+
+plot of chunk validation-sim
 
 The plot shows each measure over the number of clusters, together with
 the share of the smallest cluster. The silhouette coefficient is about
@@ -754,7 +776,10 @@ negative bars:
 val_sim$plots$silhouette$`Hierarchical k-means, k = 3`
 ```
 
-![](seg_files/figure-html/validation-sim-silhouette-1.png)
+![plot of chunk
+validation-sim-silhouette](fig/seg-validation-sim-silhouette-1.png)
+
+plot of chunk validation-sim-silhouette
 
 The silhouette plot of *k* = 4 shows what happens when there are more
 clusters than segments: one true segment is split into two clusters with
@@ -765,7 +790,10 @@ silhouette widths close to 0.
 val_sim$plots$silhouette$`Hierarchical k-means, k = 4`
 ```
 
-![](seg_files/figure-html/validation-sim-silhouette-k4-1.png)
+![plot of chunk
+validation-sim-silhouette-k4](fig/seg-validation-sim-silhouette-k4-1.png)
+
+plot of chunk validation-sim-silhouette-k4
 
 ``` r
 
@@ -807,7 +835,10 @@ val$cluster_silhouette
 val$plots$silhouette[[1]]
 ```
 
-![](seg_files/figure-html/validation-silhouette-1.png)
+![plot of chunk
+validation-silhouette](fig/seg-validation-silhouette-1.png)
+
+plot of chunk validation-silhouette
 
 The silhouette coefficient of 0.09 confirms the impression from the
 clustering tendency: there is no substantial cluster structure in the
@@ -877,7 +908,9 @@ val_set$summary
 val_set$plot
 ```
 
-![](seg_files/figure-html/validation-set-1.png)
+![plot of chunk validation-set](fig/seg-validation-set-1.png)
+
+plot of chunk validation-set
 
 The internal measures favour *k* = 2 (highest silhouette coefficient,
 fewest negative silhouette widths) and *k* = 3 (highest Dunn index). As
@@ -1017,7 +1050,9 @@ agr <- seg_agreement(list(
 agr$plot
 ```
 
-![](seg_files/figure-html/agreement-plot-1.png)
+![plot of chunk agreement-plot](fig/seg-agreement-plot-1.png)
+
+plot of chunk agreement-plot
 
 `agr$crosstabs` contains the cross tables of the matched clusters with
 the reference, `agr$respondents` the matched cluster of each respondent
@@ -1052,7 +1087,9 @@ variable per cluster, with the total mean as dashed line:
 cl$plots$centers
 ```
 
-![](seg_files/figure-html/centers-1.png)
+![plot of chunk centers](fig/seg-centers-1.png)
+
+plot of chunk centers
 
 As the variables are z-standardized, the centres are expressed in
 standard deviations from the overall mean: a value of 0.5 means that the
@@ -1075,7 +1112,9 @@ re-creates the plot with other settings:
 seg_plot_centers(cl, type = "bars", order = "difference")
 ```
 
-![](seg_files/figure-html/centers-bars-1.png)
+![plot of chunk centers-bars](fig/seg-centers-bars-1.png)
+
+plot of chunk centers-bars
 
 For reports, the means on the original answer scale (here 1-10) are
 often easier to communicate. The heatmap shows them as numbers, coloured
@@ -1086,7 +1125,9 @@ by the difference to the total mean:
 seg_plot_centers(cl, type = "heatmap", scale = "original")
 ```
 
-![](seg_files/figure-html/centers-heatmap-1.png)
+![plot of chunk centers-heatmap](fig/seg-centers-heatmap-1.png)
+
+plot of chunk centers-heatmap
 
 The cluster profiles are a quick overview of the clustering variables.
 They do not show whether the differences are statistically significant,
@@ -1146,7 +1187,9 @@ eda_plot(
 )
 ```
 
-![](seg_files/figure-html/eda-plot-1.png)
+![plot of chunk eda-plot](fig/seg-eda-plot-1.png)
+
+plot of chunk eda-plot
 
 Reading such a plot item by item quickly leads to a description of each
 cluster. For example, cluster 2 agrees most with all statements about

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
 </div>
 <!-- badges: start -->
 <!-- badges: end -->
-<p>The goal of YouAnalyser is to provide Analytics Partners of YouGov DACH with a convenient and standardized way to perform core analyses on survey data, such as Key Driver Analysis (KDA). The package includes functions for data preprocessing, exploratory data analysis (EDA), Key Driver Analysis (KDA), Price Sensitivity Meter analysis (PSM), and segmentation (cluster analysis, SEG), all designed to work seamlessly with survey data in the <code><a href="https://haven.tidyverse.org/reference/labelled.html" class="external-link">haven::labelled()</a></code> format. By using YouAnalyser, you can save time and ensure consistency in your analyses across different projects.</p>
+<p>The goal of YouAnalyser is to provide Analytics Partners of YouGov DACH with a convenient and standardized way to perform core analyses on survey data. The package includes functions for data processing, exploratory data analysis (EDA), Key Driver Analysis (KDA), Price Sensitivity Meter analysis (PSM), and segmentation (cluster analysis, SEG), all designed to work seamlessly with survey data in the <code><a href="https://haven.tidyverse.org/reference/labelled.html" class="external-link">haven::labelled()</a></code> format. By using YouAnalyser, you can save time and ensure consistency in your analyses across different projects.</p>
 <div class="section level2">
 <h2 id="installation-and-setup">Installation and Setup<a class="anchor" aria-label="anchor" href="#installation-and-setup"></a>
 </h2>
@@ -82,263 +82,87 @@
 <span>  dependencies <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  build_vignettes <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code>build_vignettes = TRUE</code> builds the vignettes during the installation, so that they are available offline with <code><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette()</a></code> and <code><a href="https://rdrr.io/r/utils/browseVignettes.html" class="external-link">browseVignettes()</a></code>. <code>dependencies = TRUE</code> also installs the suggested packages that the vignettes need. Building the vignettes takes a few minutes (mainly the segmentation vignette). If you do not need them locally, set <code>build_vignettes = FALSE</code> and read the vignettes on the <a href="https://eguizarrosales.github.io/YouAnalyser/">website</a> instead.</p>
+<p><code>dependencies = TRUE</code> also installs the suggested packages that the vignettes need, and <code>build_vignettes = TRUE</code> makes the vignettes available offline. Building the vignettes takes a few minutes; if you do not need them locally, set <code>build_vignettes = FALSE</code> and read them on the <a href="https://eguizarrosales.github.io/YouAnalyser/">website</a> instead.</p>
 <p>Then, in your scripts, use:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EGuizarRosales/YouAnalyser" class="external-link">YouAnalyser</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── Welcome to YouAnalyser! ─────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ✔ Package loaded successfully!</span></span>
-<span><span class="co">#&gt; Type `?YouAnalyser` to see the documentation.</span></span>
-<span><span class="co">#&gt; Visit the package's website for more information:</span></span>
-<span><span class="co">#&gt; &lt;https://eguizarrosales.github.io/YouAnalyser/&gt;</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://haven.tidyverse.org" class="external-link">haven</a></span><span class="op">)</span></span></code></pre></div>
-<p><strong>Some general Tips:</strong></p>
+</div>
+<div class="section level2">
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
+</h2>
 <ul>
-<li>You can find the documentation for each function by calling <code>?function_name</code> in your R console (e.g., <code><a href="reference/eda_summary.html">?eda_summary</a></code>).</li>
-<li>This package is documented with vignettes. If you installed it with <code>build_vignettes = TRUE</code> (see above), you can browse the available vignettes with <code>browseVignettes("YouAnalyser")</code> and open a specific vignette with <code>vignette("vignette_name", package = "YouAnalyser")</code>.</li>
-<li>The most convenient way to access the full documentation of this package is through the website: <a href="https://eguizarrosales.github.io/YouAnalyser/" class="uri">https://eguizarrosales.github.io/YouAnalyser/</a>.</li>
+<li>
+<strong>Website:</strong> <a href="https://eguizarrosales.github.io/YouAnalyser/" class="uri">https://eguizarrosales.github.io/YouAnalyser/</a>, with all vignettes (“Articles”) and the documentation of all functions.</li>
+<li>
+<strong>Function reference:</strong> <a href="https://eguizarrosales.github.io/YouAnalyser/reference/index.html" class="uri">https://eguizarrosales.github.io/YouAnalyser/reference/index.html</a>, or <code>?function_name</code> in the R console (e.g. <code><a href="reference/eda_summary.html">?eda_summary</a></code>).</li>
+<li>
+<strong>Vignettes:</strong> step-by-step guides for each topic below (linked in each section). If you installed the package with <code>build_vignettes = TRUE</code>, browse them with <code>browseVignettes("YouAnalyser")</code>.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="id_1-data-processing-convenience-functions-and-example-data">1. Data Processing, Convenience Functions, and Example Data<a class="anchor" aria-label="anchor" href="#id_1-data-processing-convenience-functions-and-example-data"></a>
+<h2 id="id_1-data-processing-and-utilities-dp-ya">1. Data Processing and Utilities (DP, YA)<a class="anchor" aria-label="anchor" href="#id_1-data-processing-and-utilities-dp-ya"></a>
 </h2>
-<p>All data processing functions start with the prefix <code>dp_</code>, while convenience functions start with the prefix <code>ya_</code>. For a detailed walkthrough of the data processing functions, please refer to the vignette included in the package (use e.g. <code><a href="articles/dp.html">vignette("dp", package = "YouAnalyser")</a></code>), which provide step-by-step guides on how to use the various functions for data processing and other convenient tasks.</p>
-<p><code>YouAnalyser</code> assumes that your data comes in the <code><a href="https://haven.tidyverse.org/reference/labelled.html" class="external-link">haven::labelled()</a></code> format, which is common for survey data. The package includes functions to help you process and prepare your data for analysis if your data is not already in this format:</p>
+<p>All data processing functions start with the prefix <code>dp_</code>. They inspect labelled data and bring data that is not yet in the <code><a href="https://haven.tidyverse.org/reference/labelled.html" class="external-link">haven::labelled()</a></code> format into it. The convenience functions start with the prefix <code>ya_</code>. For a detailed walkthrough, please refer to the <a href="https://eguizarrosales.github.io/YouAnalyser/articles/dp.html">data processing vignette</a> (<code><a href="articles/dp.html">vignette("dp", package = "YouAnalyser")</a></code>).</p>
 <ul>
 <li>
-<code><a href="reference/dp_copy_codebook_template.html">dp_copy_codebook_template()</a></code>: Copy a codebook template to a specified file path</li>
+<code><a href="reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code>: Inspect the variable and value labels of a labelled data frame.</li>
 <li>
-<code><a href="reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code>: Convert a data frame to a labelled data frame using a codebook.</li>
+<code><a href="reference/dp_recode_missing.html">dp_recode_missing()</a></code>: Recode user-defined missing values (e.g. 977 = “keine Angabe”) to <code>NA</code> and remove their value labels.</li>
 <li>
-<code><a href="reference/dp_label_automatically.html">dp_label_automatically()</a></code>: Automatically label a data frame based on its values (useful for filling in missing labels if you do not want to use <code><a href="reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code> with a codebook - use with caution!)</li>
+<code><a href="reference/dp_copy_codebook_template.html">dp_copy_codebook_template()</a></code> and <code><a href="reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code>: Convert an unlabelled data frame to a labelled one using a codebook.</li>
 <li>
-<code><a href="reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code>: Inspect the codebook of a labelled data frame (useful to check whether labelling worked as expected)</li>
+<code><a href="reference/dp_label_automatically.html">dp_label_automatically()</a></code>: Label a data frame automatically based on its values (use with caution).</li>
 <li>
-<code>dp_zap_missings()</code>: Remove missing values and their value labels from a labelled data frame.</li>
+<code><a href="reference/ya_setup_folder_structure.html">ya_setup_folder_structure()</a></code>: Create a standardized project folder, optionally with a template script for a KDA (<code>template = "kda"</code>) or a segmentation (<code>template = "seg"</code>).</li>
+<li>
+<code><a href="reference/ya_choose_file.html">ya_choose_file()</a></code> and <code><a href="reference/ya_choose_file_path.html">ya_choose_file_path()</a></code>: Choose a file, or define a new file path, interactively.</li>
+<li>
+<code><a href="reference/ya_save_plot.html">ya_save_plot()</a></code>: Save a plot, or a named list of plots, to JPEG.</li>
 </ul>
-<p>The convenience functions starting with <code>ya_</code> mostly take care of selecting files, defining file names, and saving plots:</p>
-<ul>
-<li>
-<code><a href="reference/ya_choose_file.html">ya_choose_file()</a></code>: Choose an existing file and return its path</li>
-<li>
-<code><a href="reference/ya_choose_file_path.html">ya_choose_file_path()</a></code>: Choose an existing directory and define a new file in this directory, returning the full file path</li>
-<li>
-<code><a href="reference/ya_save_plot.html">ya_save_plot()</a></code>: Save a plot to JPEG</li>
-</ul>
-<p>Special consideration should be given to <code><a href="reference/ya_setup_folder_structure.html">ya_setup_folder_structure()</a></code>, which creates a standardized folder structure for your project. This function is designed to help you organize your files and outputs in a consistent way across different projects. By default, it creates the following folder structure:</p>
-<pre class="text"><code>├── 01_input
-│   └── data
-│       ├── processed
-│       └── raw
-├── 02_scripts
-├── 03_output
-│   ├── data
-│   ├── plots
-│   └── reports</code></pre>
-<p>With <code>make_rproj = TRUE</code>, the folder is also set up as an RStudio project. With <code>template</code>, a template script for an analysis is copied into <code>02_scripts</code>: <code>"kda"</code> for a Key Driver Analysis (see <code><a href="articles/kda.html">vignette("kda", package = "YouAnalyser")</a></code>) or <code>"seg"</code> for a segmentation (see <code><a href="articles/seg.html">vignette("seg", package = "YouAnalyser")</a></code>), e.g. <code>ya_setup_folder_structure("mySegmentation", template = "seg")</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="id_2-exploratory-data-analysis-eda">2. Exploratory Data Analysis (EDA)<a class="anchor" aria-label="anchor" href="#id_2-exploratory-data-analysis-eda"></a>
 </h2>
-<p>All EDA functions start with the prefix <code>eda_</code>. For a detailed walkthrough of the EDA functions, please refer to the vignettes included in the package (use e.g. <code><a href="articles/eda.html">vignette("eda", package = "YouAnalyser")</a></code>), which provide step-by-step guides on how to use the various functions for EDA.</p>
-<p>There are two basic functions for EDA in the YouAnalyser package: <code><a href="reference/eda_summary.html">eda_summary()</a></code> and <code><a href="reference/eda_correlation.html">eda_correlation()</a></code>. The former provides a summary of the data, including descriptive statistics and missing values, while the latter calculates and visualizes correlations between variables.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/eda_summary.html">eda_summary</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">bkw_processed</span>,</span>
-<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  console_output <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  browser_output <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── Data Frame Summary</span></span>
-<span><span class="co">#&gt; Data Frame Summary  </span></span>
-<span><span class="co">#&gt; data  </span></span>
-<span><span class="co">#&gt; Dimensions: 1104 x 9  </span></span>
-<span><span class="co">#&gt; Duplicates: 231  </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Variable           Label                                      Stats / Values                 Freqs (% of Valid)   Graph        Valid      Missing  </span></span>
-<span><span class="co">#&gt; ------------------ ------------------------------------------ ------------------------------ -------------------- ------------ ---------- ---------</span></span>
-<span><span class="co">#&gt; F600               Wie attraktiv finden Sie die BKW als       1. [1] 1 - Überhaupt nicht a    42 ( 3.8%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   Arbeitgeberin?                             2. [2] 2                        49 ( 4.4%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                       127 (11.5%)          II                               </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       443 (40.1%)          IIIIIIII                         </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       282 (25.5%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       100 ( 9.1%)          I                                </span></span>
-<span><span class="co">#&gt;                                                               7. [7] 7 - Sehr attraktiv       61 ( 5.5%)          I                                </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_1             Sicherheit und langfristige Stabilität     1. [1] Überhaupt nicht gut      11 ( 1.0%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   des Arbeitgebers                           2. [2] 2                        21 ( 1.9%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        65 ( 5.9%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       295 (26.7%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       256 (23.2%)          IIII                             </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       300 (27.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7             156 (14.1%)          II                               </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_2             Karriere- und Entwicklungsmöglichkeiten    1. [1] Überhaupt nicht gut      11 ( 1.0%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,                                              2. [2] 2                        33 ( 3.0%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        69 ( 6.2%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       405 (36.7%)          IIIIIII                          </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       300 (27.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       209 (18.9%)          III                              </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7              77 ( 7.0%)          I                                </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_3             Sinnvolle Tätigkeit und                    1. [1] Überhaupt nicht gut      12 ( 1.1%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   gesellschaftlicher Beitrag                 2. [2] 2                        27 ( 2.4%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        87 ( 7.9%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       348 (31.5%)          IIIIII                           </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       289 (26.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       238 (21.6%)          IIII                             </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7             103 ( 9.3%)          I                                </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_4             Gute Zusammenarbeit und Teamkultur         1. [1] Überhaupt nicht gut      13 ( 1.2%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,                                              2. [2] 2                        20 ( 1.8%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        81 ( 7.3%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       447 (40.5%)          IIIIIIII                         </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       300 (27.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       182 (16.5%)          III                              </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7              61 ( 5.5%)          I                                </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_5             Vereinbarkeit von Beruf und Privatleben    1. [1] Überhaupt nicht gut      14 ( 1.3%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,                                              2. [2] 2                        27 ( 2.4%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                       102 ( 9.2%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       435 (39.4%)          IIIIIII                          </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       286 (25.9%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       157 (14.2%)          II                               </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7              83 ( 7.5%)          I                                </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_6             Moderne Arbeitsumgebung und Technologien   1. [1] Überhaupt nicht gut      14 ( 1.3%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,                                              2. [2] 2                        26 ( 2.4%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        66 ( 6.0%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       315 (28.5%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       311 (28.2%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       254 (23.0%)          IIII                             </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7             118 (10.7%)          II                               </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_7             Attraktive Vergütung und                   1. [1] Überhaupt nicht gut      12 ( 1.1%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   Zusatzleistungen                           2. [2] 2                        17 ( 1.5%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        81 ( 7.3%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       430 (38.9%)          IIIIIII                          </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       260 (23.6%)          IIII                             </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       211 (19.1%)          III                              </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7              93 ( 8.4%)          I                                </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F800_8             Gute Führung und wertschätzende            1. [1] Überhaupt nicht gut      16 ( 1.4%)                       1104       0        </span></span>
-<span><span class="co">#&gt; [haven_labelled,   Unternehmenskultur                         2. [2] 2                        30 ( 2.7%)                       (100.0%)   (0.0%)   </span></span>
-<span><span class="co">#&gt; vctrs_vctr,                                                   3. [3] 3                        97 ( 8.8%)          I                                </span></span>
-<span><span class="co">#&gt; double]                                                       4. [4] 4                       454 (41.1%)          IIIIIIII                         </span></span>
-<span><span class="co">#&gt;                                                               5. [5] 5                       276 (25.0%)          IIIII                            </span></span>
-<span><span class="co">#&gt;                                                               6. [6] 6                       163 (14.8%)          II                               </span></span>
-<span><span class="co">#&gt;                                                               7. [7] Sehr gut  7              68 ( 6.2%)          I                                </span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Warning: Argument `iqr` is deprecated. Please use `indices` instead.</span></span>
-<span><span class="co">#&gt; Warning: Argument `quartiles` is deprecated. Please use `indices` instead.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── Descriptive Statistics</span></span>
-<span><span class="co">#&gt; Variable | Mean |   SD |        Range |  Quartiles | Skewness | Kurtosis |    n | n_Missing</span></span>
-<span><span class="co">#&gt; -------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; F600     | 4.28 | 1.29 | [1.00, 7.00] | 4.00, 5.00 |    -0.22 |     0.53 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_1   | 5.07 | 1.29 | [1.00, 7.00] | 4.00, 6.00 |    -0.40 |    -0.10 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_2   | 4.71 | 1.20 | [1.00, 7.00] | 4.00, 6.00 |    -0.17 |     0.23 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_3   | 4.81 | 1.26 | [1.00, 7.00] | 4.00, 6.00 |    -0.22 |    -0.03 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_4   | 4.62 | 1.14 | [1.00, 7.00] | 4.00, 5.00 |    -0.07 |     0.49 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_5   | 4.59 | 1.21 | [1.00, 7.00] | 4.00, 5.00 | 3.59e-03 |     0.26 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_6   | 4.92 | 1.26 | [1.00, 7.00] | 4.00, 6.00 |    -0.37 |     0.18 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_7   | 4.73 | 1.21 | [1.00, 7.00] | 4.00, 6.00 |    -0.02 |     0.07 | 1104 |         0</span></span>
-<span><span class="co">#&gt; F800_8   | 4.54 | 1.19 | [1.00, 7.00] | 4.00, 5.00 |    -0.05 |     0.39 | 1104 |         0</span></span></code></pre></div>
-<p>By setting <code>browser_output = TRUE</code>, the output will be displayed in your default web browser, which can be more convenient for exploring large tables and visualizations. The result will look like this:</p>
-<figure><img src="reference/figures/eda_summary_browserOutput_screenshot.png" alt="Summary Table as a Browser Output"><figcaption aria-hidden="true">
-Summary Table as a Browser Output
-</figcaption></figure><p>You can request a correlation matrix for a set of variables using the <code><a href="reference/eda_correlation.html">eda_correlation()</a></code> function:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">eda_corrs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/eda_correlation.html">eda_correlation</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">bkw_processed</span>,</span>
-<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  correlation_type <span class="op">=</span> <span class="st">"Pearson"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">eda_corrs</span><span class="op">$</span><span class="va">d</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # Correlation Matrix (Pearson-method)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Parameter1 | Parameter2 |    r |       95% CI | t(1102) |         p</span></span>
-<span><span class="co">#&gt; -------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; F600       |     F800_1 | 0.33 | [0.27, 0.38] |   11.45 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_2 | 0.43 | [0.38, 0.48] |   15.78 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_3 | 0.40 | [0.35, 0.45] |   14.52 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_4 | 0.46 | [0.41, 0.50] |   17.13 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_5 | 0.42 | [0.37, 0.47] |   15.56 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_6 | 0.36 | [0.31, 0.41] |   13.00 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_7 | 0.41 | [0.36, 0.46] |   15.05 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F600       |     F800_8 | 0.44 | [0.39, 0.49] |   16.29 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_2 | 0.56 | [0.51, 0.59] |   22.17 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_3 | 0.60 | [0.56, 0.64] |   25.09 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_4 | 0.53 | [0.49, 0.57] |   20.80 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_5 | 0.51 | [0.47, 0.55] |   19.76 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_6 | 0.54 | [0.50, 0.58] |   21.41 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_7 | 0.48 | [0.44, 0.53] |   18.40 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_1     |     F800_8 | 0.52 | [0.47, 0.56] |   19.96 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_3 | 0.54 | [0.49, 0.58] |   21.18 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_4 | 0.60 | [0.56, 0.64] |   24.98 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_5 | 0.54 | [0.50, 0.58] |   21.27 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_6 | 0.65 | [0.61, 0.68] |   28.26 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_7 | 0.65 | [0.61, 0.68] |   28.42 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_2     |     F800_8 | 0.56 | [0.52, 0.60] |   22.35 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_4 | 0.59 | [0.55, 0.62] |   24.03 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_5 | 0.50 | [0.45, 0.54] |   19.07 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_6 | 0.53 | [0.49, 0.58] |   21.00 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_7 | 0.48 | [0.44, 0.53] |   18.33 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_3     |     F800_8 | 0.53 | [0.49, 0.57] |   20.72 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_5 | 0.57 | [0.53, 0.61] |   23.30 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_6 | 0.59 | [0.55, 0.62] |   23.97 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_7 | 0.58 | [0.54, 0.62] |   23.77 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_4     |     F800_8 | 0.70 | [0.67, 0.73] |   32.47 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_5     |     F800_6 | 0.53 | [0.48, 0.57] |   20.58 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_5     |     F800_7 | 0.60 | [0.56, 0.64] |   24.91 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_5     |     F800_8 | 0.62 | [0.58, 0.65] |   25.92 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_6     |     F800_7 | 0.57 | [0.53, 0.61] |   23.33 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_6     |     F800_8 | 0.57 | [0.53, 0.61] |   23.32 | &lt; .001***</span></span>
-<span><span class="co">#&gt; F800_7     |     F800_8 | 0.60 | [0.56, 0.63] |   24.65 | &lt; .001***</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; p-value adjustment method: Holm (1979)</span></span>
-<span><span class="co">#&gt; Observations: 1104</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">eda_corrs</span><span class="op">$</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-eda_correlation-example-1.png" alt="" width="100%"></p>
-<p>There are many more options for <code>correlation_type</code>. To see all available options, call <code><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">?correlation::correlation</a></code> and read the details section.</p>
+<p>All EDA functions start with the prefix <code>eda_</code>. They describe, test and visualize survey variables, overall or by group (e.g. by cluster). For a detailed walkthrough, please refer to the <a href="https://eguizarrosales.github.io/YouAnalyser/articles/eda.html">EDA vignette</a> (<code><a href="articles/eda.html">vignette("eda", package = "YouAnalyser")</a></code>).</p>
+<ul>
+<li>
+<code><a href="reference/eda_summary.html">eda_summary()</a></code>: Summarize variables with descriptive statistics and missing values, in the console or the browser.</li>
+<li>
+<code><a href="reference/eda_correlation.html">eda_correlation()</a></code>: Calculate and visualize the correlations between variables.</li>
+<li>
+<code><a href="reference/eda_describe.html">eda_describe()</a></code> and <code><a href="reference/eda_test.html">eda_test()</a></code>: Describe several variables, overall or by group, and test the group differences.</li>
+<li>
+<code><a href="reference/eda_plot.html">eda_plot()</a></code> and <code><a href="reference/eda_plot_detail.html">eda_plot_detail()</a></code>: Plot several variables in one plot, or one variable by group in detail.</li>
+<li>
+<code><a href="reference/eda_explore.html">eda_explore()</a></code>: Explore the data interactively in a Shiny gadget.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="id_3-key-driver-analysis-kda">3. Key Driver Analysis (KDA)<a class="anchor" aria-label="anchor" href="#id_3-key-driver-analysis-kda"></a>
 </h2>
-<p>All KDA functions start with the prefix <code>kda_</code>. For a detailed walkthrough of the KDA functions, please refer to the vignettes included in the package (use e.g. <code><a href="articles/kda.html">vignette("kda", package = "YouAnalyser")</a></code>), which provide step-by-step guides on how to use the various functions for KDA.</p>
-<p>This is a basic example which shows you how to conduct a End-2-End Key Driver Analysis using the YouAnalyser package. For a more detailed walkthrough, please refer to the vignettes included in the package (use e.g. <code><a href="articles/kda.html">vignette("kda", package = "YouAnalyser")</a></code>), which provide step-by-step guides on how to use the various functions for KDA.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/kda_regression.html">kda_regression</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">bkw_processed</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="st">"F600"</span>,</span>
-<span>  predictors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span>,</span>
-<span>  diagnostics <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  importance_method <span class="op">=</span> <span class="st">"auto"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>res</code> is a list containing the results of the KDA, including the fitted regression model, variable importance and performance measures, and plots. The most important outcome is the “Importance Performance Map Analysis” (IPMA) plot, which can be accessed like this:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">ipma_scatterPlot</span><span class="op">$</span><span class="va">p</span></span></code></pre></div>
-<p>Below you can find all the available plots in the <code>res</code> object. You can save these plots using the <code><a href="reference/ya_save_plot.html">ya_save_plot()</a></code> function, which allows you to specify the file path and dimensions of the saved plot.</p>
-<p><code>res$plots$diagnostics_correlation</code></p>
-<p><img src="reference/figures/diagnostics_corelation.jpeg"></p>
-<p><code>res$plots$diagnostics_model</code></p>
-<p><img src="reference/figures/diagnostics_model.jpeg"></p>
-<p><code>res$plots$model_forestPlot$p</code></p>
-<p><img src="reference/figures/model_forestPlot.jpeg"></p>
-<p><code>res$plots$importance_barPlot$p</code></p>
-<p><img src="reference/figures/importance_barPlot.jpeg"></p>
-<p><code>res$plots$performance_barPlot$p</code></p>
-<p><img src="reference/figures/performance_barPlot.jpeg"></p>
-<p><code>res$plots$ipma_scatterPlot$p</code></p>
-<p><img src="reference/figures/ipma_scatterPlot.jpeg"></p>
+<p>All KDA functions start with the prefix <code>kda_</code>. They identify the drivers of an outcome (e.g. overall satisfaction) and combine their importance and performance in an Importance-Performance Matrix Analysis (IPMA). For a detailed walkthrough, please refer to the <a href="https://eguizarrosales.github.io/YouAnalyser/articles/kda.html">KDA vignette</a> (<code><a href="articles/kda.html">vignette("kda", package = "YouAnalyser")</a></code>). A template script for a KDA project is created by <code><a href="reference/ya_setup_folder_structure.html">ya_setup_folder_structure()</a></code> with <code>template = "kda"</code>.</p>
+<ul>
+<li>
+<code><a href="reference/kda_regression.html">kda_regression()</a></code>: Run the complete KDA (diagnostics, regression model, importance, performance, IPMA) with standardized results and plots.</li>
+<li>
+<code><a href="reference/kda_regression_with_imputation.html">kda_regression_with_imputation()</a></code>: Run the KDA with multiple imputation of missing values.</li>
+<li>
+<code><a href="reference/kda_interactive_workflow.html">kda_interactive_workflow()</a></code>: Run the KDA interactively in the console.</li>
+<li>
+<code><a href="reference/kda_importance_sumOfCoefficients.html">kda_importance_sumOfCoefficients()</a></code>, <code><a href="reference/kda_importance_domir.html">kda_importance_domir()</a></code> and <code><a href="reference/kda_importance_jrw.html">kda_importance_jrw()</a></code>: Compute the importance of the drivers (standardized coefficients, dominance analysis, Johnson’s relative weights).</li>
+<li>
+<code><a href="reference/kda_performance.html">kda_performance()</a></code> and <code><a href="reference/kda_ipma.html">kda_ipma()</a></code>: Compute the performance of the drivers and the IPMA.</li>
+<li>
+<code><a href="reference/kda_forestPlot.html">kda_forestPlot()</a></code>, <code><a href="reference/kda_importance_barPlot.html">kda_importance_barPlot()</a></code>, <code><a href="reference/kda_performance_barPlot.html">kda_performance_barPlot()</a></code> and <code><a href="reference/kda_ipma_scatterPlot.html">kda_ipma_scatterPlot()</a></code>: Plot the results.</li>
+<li>
+<code><a href="reference/kda_save_data_for_chart.html">kda_save_data_for_chart()</a></code> and <code><a href="reference/kda_copy_pptx_template.html">kda_copy_pptx_template()</a></code>: Export the results to the Excel and PowerPoint templates.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="id_4-price-sensitivity-meter-psm">4. Price Sensitivity Meter (PSM)<a class="anchor" aria-label="anchor" href="#id_4-price-sensitivity-meter-psm"></a>
 </h2>
-<p>All PSM functions start with the prefix <code>psm_</code>. They perform a Van Westendorp Price Sensitivity Meter analysis, including the Newton-Miller-Smith (NMS) extension, and export the results into standardized reporting templates. For a detailed walkthrough, please refer to <code><a href="articles/psm.html">vignette("psm", package = "YouAnalyser")</a></code>.</p>
+<p>All PSM functions start with the prefix <code>psm_</code>. They perform a Van Westendorp Price Sensitivity Meter analysis, including the Newton-Miller-Smith (NMS) extension, and export the results into standardized reporting templates. For a detailed walkthrough, please refer to the <a href="https://eguizarrosales.github.io/YouAnalyser/articles/psm.html">PSM vignette</a> (<code><a href="articles/psm.html">vignette("psm", package = "YouAnalyser")</a></code>).</p>
 <ul>
 <li>
 <code><a href="https://max-alletsee.github.io/pricesensitivitymeter/reference/psm_analysis.html" class="external-link">psm_analysis()</a></code> and <code><a href="https://max-alletsee.github.io/pricesensitivitymeter/reference/psm_analysis_weighted.html" class="external-link">psm_analysis_weighted()</a></code>: Run the (unweighted or weighted) Van Westendorp analysis (re-exported from the <code>pricesensitivitymeter</code> package).</li>
@@ -353,7 +177,7 @@ Summary Table as a Browser Output
 <div class="section level2">
 <h2 id="id_5-segmentation-seg">5. Segmentation (SEG)<a class="anchor" aria-label="anchor" href="#id_5-segmentation-seg"></a>
 </h2>
-<p>All segmentation functions start with the prefix <code>seg_</code>. They cover a complete segmentation (cluster analysis) of survey data. For a detailed walkthrough, including the interpretation of all metrics, please refer to <code><a href="articles/seg.html">vignette("seg", package = "YouAnalyser")</a></code>. A template script for a segmentation project is available with <code>ya_setup_folder_structure(template = "seg")</code>.</p>
+<p>All segmentation functions start with the prefix <code>seg_</code>. They cover a complete segmentation (cluster analysis) of survey data. For a detailed walkthrough, including the interpretation of all metrics, please refer to the <a href="https://eguizarrosales.github.io/YouAnalyser/articles/seg.html">segmentation vignette</a> (<code><a href="articles/seg.html">vignette("seg", package = "YouAnalyser")</a></code>). A template script for a segmentation project is created by <code><a href="reference/ya_setup_folder_structure.html">ya_setup_folder_structure()</a></code> with <code>template = "seg"</code>.</p>
 <ul>
 <li>
 <code><a href="reference/seg_prep_data.html">seg_prep_data()</a></code>: Prepare the clustering variables (missing values, rescaling) and compute the distance matrix.</li>

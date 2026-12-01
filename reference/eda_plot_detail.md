@@ -6,8 +6,9 @@ statistical tests, using
 (numeric variables: violin plot, boxplot and individual data points) or
 [`ggstatsplot::ggbarstats()`](https://www.indrapatil.com/ggstatsplot/reference/ggbarstats.html)
 (categorical variables: stacked bar chart), in the YouAnalyser style
-(YouGov colors, `theme_classic()`). This is the plot of the "Detailed
-plot" tab of
+(YouGov colors,
+[`ggplot2::theme_classic()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)).
+This is the plot of the "Detailed plot" tab of
 [`eda_explore()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_explore.md).
 
 Requires the `ggstatsplot` package.
@@ -52,8 +53,9 @@ eda_plot_detail(
 
 - weight:
 
-  Optional. Name of a weight variable. Only noted in the caption, as
-  ggstatsplot does not support weights.
+  Optional. Name of a weight variable. Only noted in the caption
+  (instead of the Bayes factor), as ggstatsplot does not support
+  weights.
 
 - treat_as:
 
@@ -110,7 +112,9 @@ A ggplot object.
 Numeric and categorical variables are distinguished as in
 [`eda_describe()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_describe.md).
 ggstatsplot does not support weights: the plot and all tests are
-unweighted (a caption says so if `weight` is given).
+unweighted. If `weight` is given, the caption says so; it then replaces
+the Bayes factor that ggstatsplot shows in the caption of parametric
+tests.
 
 ## Statistical tests
 
@@ -148,9 +152,11 @@ Mann-Whitney, Yuen's or Bayesian) two-sample test.
 ## See also
 
 Other eda:
+[`eda_correlation()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_correlation.md),
 [`eda_describe()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_describe.md),
 [`eda_explore()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_explore.md),
 [`eda_plot()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_plot.md),
+[`eda_summary()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_summary.md),
 [`eda_test()`](https://eguizarrosales.github.io/YouAnalyser/reference/eda_test.md)
 
 ## Examples

@@ -322,8 +322,8 @@ sheet *PSM* will contain data.
 new tab” to zoom in)](fig/psm_psm_data_1.png)![Screenshot of
 psm_data.xlsx sheet Reach (right-click -\> “Open image in new tab” to
 zoom in)](fig/psm_psm_data_2.png)![Screenshot of psm_data.xlsx sheet
-Revenue(right-click -\> “Open image in new tab” to zoom
-in)](fig/psm_psm_data_2.png)
+Revenue (right-click -\> “Open image in new tab” to zoom
+in)](fig/psm_psm_data_3.png)
 
 This file has the right structure and contains all the information
 needed to update a pre-formatted PowerPoint template that you can use

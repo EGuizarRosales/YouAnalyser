@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,150 +75,197 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EGuizarRosales/YouAnalyser" class="external-link">YouAnalyser</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Welcome to </span><span style="color: #0000BB; font-weight: bold;">YouAnalyser</span><span style="font-weight: bold;">!</span> <span style="color: #00BBBB;">─────────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Package loaded successfully!</span></span>
-<span><span class="co">#&gt; Type `?YouAnalyser` to see the documentation.</span></span>
-<span><span class="co">#&gt; Visit the package's website for more information:</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB; font-style: italic;">&lt;https://eguizarrosales.github.io/YouAnalyser/&gt;</span></span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://haven.tidyverse.org" class="external-link">haven</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="labelled-survey-data">Labelled Survey Data<a class="anchor" aria-label="anchor" href="#labelled-survey-data"></a>
+<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>In a best case scenario, survey data is collected in a format that
-preserves the metadata of the survey, such as variable labels and value
-labels. This is often the case when data is collected using YouGov’s own
-<strong>Gryphon</strong> or other software solutions like
-<strong>Quantilope</strong>, <strong>Qualtrics</strong> or
-<strong>SurveyMonkey</strong>, which can export data in formats that
-retain this information, most commonly SPSS <code>.sav</code> files.</p>
-<p>In this case, not only the names of the variables (e.g. “F600”) and
-the values (e.g. “1”, “2”, “3”) are preserved, but also the labels that
-describe what these variables and values represent:</p>
+<p><strong>Data processing</strong> brings survey data into a shape that
+can be analysed: <em>Is it clear what each variable and each value
+means? Are codes such as 977 = “keine Angabe” treated as missing values?
+Does the data have the labels that tables and plots need?</em> It is the
+first step of every analysis with YouAnalyser, before the exploratory
+data analysis (<code><a href="../articles/eda.html">vignette("eda")</a></code>), the Key Driver Analysis
+(<code><a href="../articles/kda.html">vignette("kda")</a></code>) or the segmentation
+(<code><a href="../articles/seg.html">vignette("seg")</a></code>).</p>
+<p>Most functions of YouAnalyser work with <strong>labelled
+data</strong>, i.e. data that carries its metadata along with the
+values:</p>
 <ul>
 <li>
-<strong>Variable labels:</strong> These provide a human-readable
-description of what each variable represents. For example, a variable
-named “F600” might have a label like <em>“Wie attraktiv finden Sie die
-BKW als Arbeitgeberin?”</em>, which makes it clear what the question was
-participants answered.</li>
+<strong>Variable labels</strong> describe what a variable measures.
+The variable <code>F600</code>, for example, has the label <em>“Wie
+attraktiv finden Sie die BKW als Arbeitgeberin?”</em>.</li>
 <li>
-<strong>Value labels:</strong> These provide a human-readable
-description of what each value represents. For example, a value of “1”
-for the variable “F600” might have a label like <em>“1 - Überhaupt nicht
-attraktiv”</em>, which makes it clear what the response option was for
-participants.</li>
+<strong>Value labels</strong> describe what a value means. The value
+<code>1</code> of <code>F600</code>, for example, has the label <em>“1 -
+Überhaupt nicht attraktiv”</em>.</li>
+<li>
+<strong>User-defined missing values</strong> are values that stand
+for a non-substantive answer, such as 99 = “weiss nicht” or 977 = “keine
+Angabe”. They have to be recoded to <code>NA</code> before an analysis,
+otherwise they are treated as valid answers: a “keine Angabe” coded as
+977 would raise the mean income of a sample considerably.</li>
 </ul>
-<p>When you import such a labelled dataset into R using the
-<code><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">haven::read_sav()</a></code> function, you can easily access both the
-variable labels and value labels. The <code>YouAnalyser</code> package
-provides functions to work with this metadata, allowing you to quickly
-understand and analyze your survey data without having to manually
-decode the variable and value names.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Provide a file path to your labelled survey data in SPSS .sav format.</span></span>
-<span><span class="co"># Here we accesss the example data shipped with the `YouAnalyser` package.</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
-<span>  <span class="st">"extdata"</span>,</span>
-<span>  <span class="st">"bkw.sav"</span>,</span>
-<span>  package <span class="op">=</span> <span class="st">"YouAnalyser"</span>,</span>
-<span>  mustWork <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Read in the data using haven::read_sav() and filter/select relevant variables</span></span>
-<span><span class="va">myData</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">read_sav</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">file_path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># Filter out missing values for the dependent variable F600</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">F600</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># Select only the dependent variable F600 and the independent variables F800</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"F800_"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Inspect the structure of the data for the first two variables. Take note of</span></span>
-<span><span class="co"># the attributes "@label" (variable label) and "@labels" (value labels).</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">myData</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; tibble [1,104 × 2] (S3: tbl_df/tbl/data.frame)</span></span>
-<span><span class="co">#&gt;  $ F600  : dbl+lbl [1:1104] 5, 3, 6, 2, 4, 5, 5, 5, 5, 5, 4, 3, 4, 4, 5, 4, 4, 4,...</span></span>
-<span><span class="co">#&gt;    ..@ label      : chr "Wie attraktiv finden Sie die BKW als Arbeitgeberin?"</span></span>
-<span><span class="co">#&gt;    ..@ format.spss: chr "F8.2"</span></span>
-<span><span class="co">#&gt;    ..@ labels     : Named num [1:7] 1 2 3 4 5 6 7</span></span>
-<span><span class="co">#&gt;    .. ..- attr(*, "names")= chr [1:7] "1 - Überhaupt nicht attraktiv" "2" "3" "4" ...</span></span>
-<span><span class="co">#&gt;  $ F800_1: dbl+lbl [1:1104] 6, 6, 7, 5, 4, 6, 4, 5, 7, 7, 7, 3, 4, 6, 7, 5, 4, 5,...</span></span>
-<span><span class="co">#&gt;    ..@ label      : chr "Sicherheit und langfristige Stabilität des Arbeitgebers"</span></span>
-<span><span class="co">#&gt;    ..@ format.spss: chr "F8.2"</span></span>
-<span><span class="co">#&gt;    ..@ labels     : Named num [1:7] 1 2 3 4 5 6 7</span></span>
-<span><span class="co">#&gt;    .. ..- attr(*, "names")= chr [1:7] "Überhaupt nicht gut  1" "2" "3" "4" ...</span></span></code></pre></div>
-<p>There are different ways you can inspect the variable and value
-labels in R, e.g.:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Access variable label</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">myData</span><span class="op">$</span><span class="va">F600</span>, <span class="st">"label"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Wie attraktiv finden Sie die BKW als Arbeitgeberin?"</span></span>
-<span></span>
-<span><span class="co"># Access value labels</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">myData</span><span class="op">$</span><span class="va">F600</span>, <span class="st">"labels"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 1 - Überhaupt nicht attraktiv                             2 </span></span>
-<span><span class="co">#&gt;                             1                             2 </span></span>
-<span><span class="co">#&gt;                             3                             4 </span></span>
-<span><span class="co">#&gt;                             3                             4 </span></span>
-<span><span class="co">#&gt;                             5                             6 </span></span>
-<span><span class="co">#&gt;                             5                             6 </span></span>
-<span><span class="co">#&gt;            7 - Sehr attraktiv </span></span>
-<span><span class="co">#&gt;                             7</span></span>
-<span></span>
-<span><span class="co"># Prettier with the haven::print_labels() function</span></span>
-<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/print_labels.html" class="external-link">print_labels</a></span><span class="op">(</span><span class="va">myData</span><span class="op">$</span><span class="va">F600</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Labels:</span></span>
-<span><span class="co">#&gt;  value                         label</span></span>
-<span><span class="co">#&gt;      1 1 - Überhaupt nicht attraktiv</span></span>
-<span><span class="co">#&gt;      2                             2</span></span>
-<span><span class="co">#&gt;      3                             3</span></span>
-<span><span class="co">#&gt;      4                             4</span></span>
-<span><span class="co">#&gt;      5                             5</span></span>
-<span><span class="co">#&gt;      6                             6</span></span>
-<span><span class="co">#&gt;      7            7 - Sehr attraktiv</span></span></code></pre></div>
-<p><code>YouAnalyser</code> provides the
-<code><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code> function to print a codebook of your
-labelled data to your console, which includes the variable labels and
-value labels in a tidy format:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Print codebook for the first two variables</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data (1104 rows and 2 variables, 2 shown)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Name   | Label          | Type    | Missings | Values | Value Labels       |           N</span></span>
-<span><span class="co">#&gt; ---+--------+----------------+---------+----------+--------+--------------------+------------</span></span>
-<span><span class="co">#&gt; 1  | F600   | Wie attraktiv  | numeric | 0 (0.0%) |      1 | 1 - Überhaupt...   |  42 ( 3.8%)</span></span>
-<span><span class="co">#&gt;    |        | finden Sie die |         |          |      2 | 2                  |  49 ( 4.4%)</span></span>
-<span><span class="co">#&gt;    |        | BKW als        |         |          |      3 | 3                  | 127 (11.5%)</span></span>
-<span><span class="co">#&gt;    |        | Arbeitgeberin? |         |          |      4 | 4                  | 443 (40.1%)</span></span>
-<span><span class="co">#&gt;    |        |                |         |          |      5 | 5                  | 282 (25.5%)</span></span>
-<span><span class="co">#&gt;    |        |                |         |          |      6 | 6                  | 100 ( 9.1%)</span></span>
-<span><span class="co">#&gt;    |        |                |         |          |      7 | 7 - Sehr...        |  61 ( 5.5%)</span></span>
-<span><span class="co">#&gt; ---+--------+----------------+---------+----------+--------+--------------------+------------</span></span>
-<span><span class="co">#&gt; 2  | F800_1 | Sicherheit und | numeric | 0 (0.0%) |      1 | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    |        | langfristige   |         |          |      2 | 2                  |  21 ( 1.9%)</span></span>
-<span><span class="co">#&gt;    |        | Stabilität des |         |          |      3 | 3                  |  65 ( 5.9%)</span></span>
-<span><span class="co">#&gt;    |        | Arbeitgebers   |         |          |      4 | 4                  | 295 (26.7%)</span></span>
-<span><span class="co">#&gt;    |        |                |         |          |      5 | 5                  | 256 (23.2%)</span></span>
-<span><span class="co">#&gt;    |        |                |         |          |      6 | 6                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    |        |                |         |          |      7 | Sehr gut  7        | 156 (14.1%)</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------------------------------</span></span></code></pre></div>
+<p>Survey tools such as YouGov’s Gryphon, Quantilope, Qualtrics or
+SurveyMonkey export labelled data as SPSS <code>.sav</code> files. If
+the data comes as a <code>.csv</code> or <code>.xlsx</code> file
+instead, the labels are lost and have to be added from a codebook.</p>
+<p>The data processing functions of YouAnalyser all start with
+<code>dp_</code> and are covered in the following sections:</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Section</th>
+<th>Question</th>
+<th>Function</th>
+<th>Most useful when</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1. Inspecting labelled data</td>
+<td>What do the variables and values mean, and which codes occur?</td>
+<td><code><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code></td>
+<td>right after the import, and after every processing step</td>
+</tr>
+<tr class="even">
+<td>2. User-defined missing values</td>
+<td>Which codes stand for missing answers, and how do I set them to
+<code>NA</code>?</td>
+<td><code><a href="../reference/dp_recode_missing.html">dp_recode_missing()</a></code></td>
+<td>before every analysis</td>
+</tr>
+<tr class="odd">
+<td>3. Converting unlabelled data</td>
+<td>How do I add labels to data from a <code>.csv</code> or
+<code>.xlsx</code> file?</td>
+<td>
+<code><a href="../reference/dp_copy_codebook_template.html">dp_copy_codebook_template()</a></code>,
+<code><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code>
+</td>
+<td>when the data comes without labels</td>
+</tr>
+<tr class="even">
+<td>4. Labelling automatically</td>
+<td>What if there is no codebook?</td>
+<td><code><a href="../reference/dp_label_automatically.html">dp_label_automatically()</a></code></td>
+<td>as a last resort, when only some labels are missing</td>
+</tr>
+</tbody>
+</table>
+<p>Section 5 summarizes the complete workflow in one code snippet. The
+documentation of each function (e.g. <code><a href="../reference/dp_recode_missing.html">?dp_recode_missing</a></code>)
+contains further details and examples.</p>
 <div class="section level3">
-<h3 id="important-note-on-missing-values">Important Note on Missing Values<a class="anchor" aria-label="anchor" href="#important-note-on-missing-values"></a>
+<h3 id="example-data">Example data<a class="anchor" aria-label="anchor" href="#example-data"></a>
 </h3>
-<p>In many cases, survey data contains user-defined missing values,
-which are specific values that represent missing data (e.g. “99” for
-“Don’t know”). These user-defined missing values can cause problems in
-your analysis if they are not properly handled, as they may be treated
-as valid responses rather than missing data. Therefore, it is important
-to recode these user-defined missing values to <code>NA</code> in R,
-which is the standard way to represent missing data in R. You can do
-this using the <code><a href="../reference/dp_recode_missing.html">dp_recode_missing()</a></code> function, which allows
-you to specify the user-defined missing values for each variable and
-recodes them to <code>NA</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Inspect the labels used in the data to identify user-defined missing values</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">deka_sample</span><span class="op">)</span></span>
+<p>We use the following datasets, which are shipped with the
+package:</p>
+<ul>
+<li>
+<strong><code>bkw_missings.sav</code></strong>: an SPSS file with
+synthetic data from an employer branding study (see
+<code><a href="../reference/bkw_missings.html">?bkw_missings</a></code>), with 1,216 respondents. The outcome
+<code>F600</code> is the attractiveness of the company as an employer (1
+= “Überhaupt nicht attraktiv” to 7 = “Sehr attraktiv”), the 14 drivers
+<code>F800_1</code> to <code>F800_14</code> measure how well the company
+fits various aspects of an employer (1 = “Überhaupt nicht gut” to 7 =
+“Sehr gut”).</li>
+<li>
+<strong><code>deka_sample</code></strong>: an anonymized random
+subsample of 1,000 respondents of a study on assets and income, with the
+household assets (<code>q120</code>), the household net income
+(<code>q117</code>) and the personal net income (<code>q118</code>). It
+contains the missing codes 977 and 777 (“keine Angabe”) and is used to
+show how to handle user-defined missing values.</li>
+<li>
+<strong><code>bkw_unlabelled</code></strong> and
+<strong><code>bkw_labels</code></strong>: the same employer branding
+data without labels (as if read from a <code>.csv</code> or
+<code>.xlsx</code> file, also shipped as
+<code>bkw_unlabelled.csv</code>/<code>.xlsx</code>), and its codebook
+(<code>bkw_labels.csv</code>/<code>.xlsx</code>).</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
+<h2 id="inspecting-labelled-data-dp_inspect_codebook">1. Inspecting labelled data: <code>dp_inspect_codebook()</code><a class="anchor" aria-label="anchor" href="#inspecting-labelled-data-dp_inspect_codebook"></a>
+</h2>
+<p>Read SPSS files with <code><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">haven::read_sav()</a></code> and
+<code>user_na = TRUE</code>. This keeps user-defined missing values that
+are defined as such in the SPSS file as values (of class
+<code>haven_labelled_spss</code>) instead of silently converting them to
+<code>NA</code>, so that you can see and decide how to handle them:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"bkw_missings.sav"</span>, package <span class="op">=</span> <span class="st">"YouAnalyser"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">myData</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">read_sav</a></span><span class="op">(</span><span class="va">file_path</span>, user_na <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">myData</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
+<span><span class="co">#&gt;      id country   cluster                                   F600  F800_1  F800_2</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl+lbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl+lbl&gt;</span>                                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl+l&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl+&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 1<span style="color: #949494;"> [CH]</span>    4<span style="color: #949494;"> [Cluster 4: IT, Software, Daten &amp; digi…</span> 5<span style="color: #949494;"> [5]</span> 6<span style="color: #949494;"> [6]</span>   4<span style="color: #949494;"> [4]</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 1<span style="color: #949494;"> [CH]</span>    2<span style="color: #949494;"> [Cluster 2: Planung, Projektierung, En…</span> 3<span style="color: #949494;"> [3]</span> 6<span style="color: #949494;"> [6]</span>   4<span style="color: #949494;"> [4]</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 1<span style="color: #949494;"> [CH]</span>    4<span style="color: #949494;"> [Cluster 4: IT, Software, Daten &amp; digi…</span> 6<span style="color: #949494;"> [6]</span> 7<span style="color: #949494;"> [Seh…</span> 5<span style="color: #949494;"> [5]</span></span></span></code></pre></div>
+<p>In your own project, choose the file interactively with
+<code>file_path &lt;- ya_choose_file()</code>, or use a path relative to
+your project folder (see <code><a href="../reference/ya_setup_folder_structure.html">ya_setup_folder_structure()</a></code>).</p>
+<p>The labels are stored as attributes of each variable. Access them
+with the sjlabelled package:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_label.html" class="external-link">get_label</a></span><span class="op">(</span><span class="va">myData</span><span class="op">$</span><span class="va">F600</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Wie attraktiv finden Sie die BKW als Arbeitgeberin?"</span></span>
+<span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_labels.html" class="external-link">get_labels</a></span><span class="op">(</span><span class="va">myData</span><span class="op">$</span><span class="va">F600</span>, values <span class="op">=</span> <span class="st">"as.name"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                               1                               2 </span></span>
+<span><span class="co">#&gt; "1 - Überhaupt nicht attraktiv"                             "2" </span></span>
+<span><span class="co">#&gt;                               3                               4 </span></span>
+<span><span class="co">#&gt;                             "3"                             "4" </span></span>
+<span><span class="co">#&gt;                               5                               6 </span></span>
+<span><span class="co">#&gt;                             "5"                             "6" </span></span>
+<span><span class="co">#&gt;                               7 </span></span>
+<span><span class="co">#&gt;            "7 - Sehr attraktiv"</span></span></code></pre></div>
+<p><code><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code> shows all of this at once for
+several variables: the variable label, the type, the number of missing
+values, and the frequency of each value together with its value
+label:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"country"</span>, <span class="st">"F600"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data (1216 rows and 2 variables, 2 shown)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ID | Name    | Label          | Type    | Missings | Values | Value Labels     |           N</span></span>
+<span><span class="co">#&gt; ---+---------+----------------+---------+----------+--------+------------------+------------</span></span>
+<span><span class="co">#&gt; 1  | country | Land           | numeric | 0 (0.0%) |      1 | CH               | 855 (70.3%)</span></span>
+<span><span class="co">#&gt;    |         |                |         |          |      2 | DE               | 361 (29.7%)</span></span>
+<span><span class="co">#&gt; ---+---------+----------------+---------+----------+--------+------------------+------------</span></span>
+<span><span class="co">#&gt; 2  | F600    | Wie attraktiv  | numeric | 5 (0.4%) |      1 | 1 - Überhaupt... |  44 ( 3.6%)</span></span>
+<span><span class="co">#&gt;    |         | finden Sie die |         |          |      2 | 2                |  50 ( 4.1%)</span></span>
+<span><span class="co">#&gt;    |         | BKW als        |         |          |      3 | 3                | 132 (10.9%)</span></span>
+<span><span class="co">#&gt;    |         | Arbeitgeberin? |         |          |      4 | 4                | 472 (39.0%)</span></span>
+<span><span class="co">#&gt;    |         |                |         |          |      5 | 5                | 312 (25.8%)</span></span>
+<span><span class="co">#&gt;    |         |                |         |          |      6 | 6                | 117 ( 9.7%)</span></span>
+<span><span class="co">#&gt;    |         |                |         |          |      7 | 7 - Sehr...      |  84 ( 6.9%)</span></span>
+<span><span class="co">#&gt; --------------------------------------------------------------------------------------------</span></span></code></pre></div>
+<p>Use <code>variable_label_width</code> and
+<code>value_label_width</code> to show longer labels, and
+<code>max_values</code> to show more than 30 values per variable. Run
+<code><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code> right after the import, and again
+after every processing step to check that it worked.</p>
+</div>
+<div class="section level2">
+<h2 id="user-defined-missing-values-dp_recode_missing">2. User-defined missing values:
+<code>dp_recode_missing()</code><a class="anchor" aria-label="anchor" href="#user-defined-missing-values-dp_recode_missing"></a>
+</h2>
+<div class="section level3">
+<h3 id="finding-the-missing-codes">Finding the missing codes<a class="anchor" aria-label="anchor" href="#finding-the-missing-codes"></a>
+</h3>
+<p>Inspect the codebook of <code>deka_sample</code> and look at the end
+of the value labels:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">deka_sample</span><span class="op">)</span></span>
 <span><span class="co">#&gt; data (1000 rows and 3 variables, 3 shown)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ID | Name | Label                      | Type    | Missings | Values</span></span>
@@ -321,35 +368,39 @@ recodes them to <code>NA</code>.</p>
 <span><span class="co">#&gt;    | EUR 10.000 und...  |   8 ( 0.8%)</span></span>
 <span><span class="co">#&gt;    | habe kein...       |  18 ( 1.8%)</span></span>
 <span><span class="co">#&gt;    | keine Angabe       | 131 (13.1%)</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
-<span></span>
-<span><span class="co"># Note the 977 and 777 values representing "keine Angabe" (no answer)</span></span>
-<span></span>
-<span><span class="co"># Call `dp_recode_missing()` without the `missing_values` argument to get a</span></span>
-<span><span class="co"># warning about the user-defined missing values in the data and how to recode them.</span></span>
-<span><span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">deka_sample</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -------------------------------------</span></span></code></pre></div>
+<p>All three questions have a code for “keine Angabe”: 977 in
+<code>q120</code>, and 777 in <code>q117</code> and <code>q118</code>.
+If you call <code><a href="../reference/dp_recode_missing.html">dp_recode_missing()</a></code> without
+<code>missing_values</code>, it recodes nothing, but lists all labelled
+values that are <code>&lt;= 0</code> or <code>&gt;= 99</code>, the usual
+ranges of missing codes, and suggests a value for
+<code>missing_values</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">deka_sample</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `dp_recode_missing()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> Missing values not provided.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Suspicious values were detected in the following variables:</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> `q120`: <span style="color: #0000BB;">"977"</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> `q117`: <span style="color: #0000BB;">"777"</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> `q118`: <span style="color: #0000BB;">"777"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider setting `missing_values`: `missing_values = c(777, 977)`</span></span>
-<span></span>
-<span><span class="co"># Call `dp_recode_missing()` with the `missing_values` argument to recode the</span></span>
-<span><span class="co"># user-defined missing values to NA.</span></span>
-<span><span class="va">deka_sample_recoded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">deka_sample</span>,</span>
-<span>  missing_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">777</span>, <span class="fl">977</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider setting `missing_values`: `missing_values = c(777, 977)`</span></span></code></pre></div>
+<p>The detection is a heuristic and does not replace looking at the
+codebook: it flags valid values such as 0 = “No” in 0/1 variables, and
+it misses missing codes within the range of the scale (see below).</p>
+</div>
+<div class="section level3">
+<h3 id="recoding-codes-that-are-missing-in-all-variables">Recoding codes that are missing in all variables<a class="anchor" aria-label="anchor" href="#recoding-codes-that-are-missing-in-all-variables"></a>
+</h3>
+<p>777 and 977 mean “keine Angabe” in every variable in which they
+occur, so we recode them in the whole data frame:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">deka_recoded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">deka_sample</span>, missing_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">777</span>, <span class="fl">977</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> User-defined missing values recoded to NA for values: <span style="color: #0000BB;">777</span> and <span style="color: #0000BB;">977</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> You might want to inspect the codebook again to check that the user-defined</span></span>
-<span><span class="co">#&gt;   missing values have been recoded and their labels removed:</span></span>
-<span><span class="co">#&gt;   `dp_inspect_codebook(deka_sample)`</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> You might want to remove missing values: `tidyr::drop_na(deka_sample)`</span></span>
-<span></span>
-<span><span class="co"># Check the results as suggested:</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">deka_sample_recoded</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Check the result with `dp_inspect_codebook()`: the recoded values are counted</span></span>
+<span><span class="co">#&gt;   as missings and their labels are removed.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To remove respondents with missing values, use `tidyr::drop_na()`.</span></span>
+<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">deka_recoded</span><span class="op">)</span></span>
 <span><span class="co">#&gt; data (1000 rows and 3 variables, 3 shown)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ID | Name | Label                      | Type    |    Missings | Values</span></span>
@@ -446,837 +497,262 @@ recodes them to <code>NA</code>.</p>
 <span><span class="co">#&gt;    | 7.500 Euro bis...  |   7 ( 0.8%)</span></span>
 <span><span class="co">#&gt;    | EUR 10.000 und...  |   8 ( 0.9%)</span></span>
 <span><span class="co">#&gt;    | habe kein...       |  18 ( 2.1%)</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
+<span><span class="co">#&gt; -------------------------------------</span></span></code></pre></div>
+<p>The codes are now counted in the column <em>Missings</em>, and their
+value labels are removed.</p>
+</div>
+<div class="section level3">
+<h3 id="recoding-codes-that-are-missing-in-only-some-variables">Recoding codes that are missing in only some variables<a class="anchor" aria-label="anchor" href="#recoding-codes-that-are-missing-in-only-some-variables"></a>
+</h3>
+<p>Looking at the codebook more closely, <code>q118</code> (personal net
+income) has the category 14 = “habe kein persönliches Einkommen”. This
+is not an income bracket: it cannot be ordered between the other
+categories, and treating it as the highest income bracket would be
+plainly wrong. For an analysis of income, 14 is a missing value in
+<code>q118</code>.</p>
+<p>In <code>q120</code> (household assets), however, 14 = “500.000 bis
+unter 1 Mio. Euro” is a valid answer. <code><a href="../reference/dp_recode_missing.html">dp_recode_missing()</a></code>
+recodes the values in <em>all</em> variables of the data frame, so
+<code>missing_values = c(14, 777, 977)</code> would delete these valid
+answers:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">wrong</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">deka_sample</span>, missing_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">14</span>, <span class="fl">777</span>, <span class="fl">977</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Note that the user-defined missing values (777 and 977) have been recoded to</span></span>
-<span><span class="co"># NA (see column "Missings") and their labels have been removed.</span></span>
+<span><span class="co"># Answers "500.000 bis unter 1 Mio. Euro" in q120: before and after</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">deka_sample</span><span class="op">$</span><span class="va">q120</span> <span class="op">==</span> <span class="fl">14</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 12</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">wrong</span><span class="op">$</span><span class="va">q120</span> <span class="op">==</span> <span class="fl">14</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p>Instead, apply <code><a href="../reference/dp_recode_missing.html">dp_recode_missing()</a></code> only to a
+<strong>subset of the data frame</strong>, here the variable
+<code>q118</code>, and assign the result back to the same columns:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">deka_recoded</span><span class="op">[</span><span class="st">"q118"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">deka_recoded</span><span class="op">[</span><span class="st">"q118"</span><span class="op">]</span>, missing_values <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> User-defined missing values recoded to NA for values: <span style="color: #0000BB;">14</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Check the result with `dp_inspect_codebook()`: the recoded values are counted</span></span>
+<span><span class="co">#&gt;   as missings and their labels are removed.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> To remove respondents with missing values, use `tidyr::drop_na()`.</span></span>
 <span></span>
-<span><span class="co"># If you would like to remove the missing values from your data, follow the</span></span>
-<span><span class="co"># suggestion in the message and use `tidyr::drop_na()`:</span></span>
-<span><span class="va">deka_sample_clean</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/drop_na.html" class="external-link">drop_na</a></span><span class="op">(</span><span class="va">deka_sample_recoded</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># q118: 14 is now NA, q120: 14 is unchanged</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">deka_recoded</span><span class="op">$</span><span class="va">q118</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;    1    2    3    4    5    6    7    8    9   10   11   12   13 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;   46   87  125  111  139   99   80   63   36   33   17    7    8  149</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">deka_recoded</span><span class="op">$</span><span class="va">q120</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  231   78   65   62   51   58   55   29   44   41   21    7   24   12   12  210</span></span></code></pre></div>
+<p>The subset can contain several variables
+(e.g. <code>deka_recoded[c("q117", "q118")]</code>). With dplyr, the
+same is done with <code><a href="https://dplyr.tidyverse.org/reference/pick.html" class="external-link">dplyr::pick()</a></code> inside
+<code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">dplyr::mutate()</a></code>, so that all steps can be written in one
+pipe:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">deka_recoded</span> <span class="op">&lt;-</span> <span class="va">deka_sample</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span>missing_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">777</span>, <span class="fl">977</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pick.html" class="external-link">pick</a></span><span class="op">(</span><span class="va">q118</span><span class="op">)</span>, missing_values <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>If a variable has user-defined missing values in the SPSS sense (read
+with <code>user_na = TRUE</code>), <code><a href="../reference/dp_recode_missing.html">dp_recode_missing()</a></code> also
+removes the recoded values from its definition of missing values
+(attribute <code>na_values</code>).</p>
+</div>
+<div class="section level3">
+<h3 id="after-recoding">After recoding<a class="anchor" aria-label="anchor" href="#after-recoding"></a>
+</h3>
+<p>The recoded values are now <code>NA</code>. How to deal with them
+depends on the analysis:</p>
+<ul>
+<li>Remove respondents with missing values in the variables of the
+analysis with <code><a href="https://tidyr.tidyverse.org/reference/drop_na.html" class="external-link">tidyr::drop_na()</a></code>,
+e.g. <code>tidyr::drop_na(deka_recoded, q117, q118)</code>. This is
+simple, but loses respondents and can bias the results if those who did
+not answer differ from those who did.</li>
+<li>Impute the missing values, e.g. with
+<code><a href="../reference/kda_regression_with_imputation.html">kda_regression_with_imputation()</a></code> in a Key Driver Analysis
+(see <code><a href="../articles/kda.html">vignette("kda")</a></code>, section on missing data).</li>
+</ul>
+<p>The functions <code><a href="../reference/eda_describe.html">eda_describe()</a></code>, <code><a href="../reference/eda_test.html">eda_test()</a></code>,
+<code><a href="../reference/eda_plot.html">eda_plot()</a></code>, <code><a href="../reference/eda_plot_detail.html">eda_plot_detail()</a></code> and
+<code><a href="../reference/eda_explore.html">eda_explore()</a></code> set user-defined missing values of class
+<code>haven_labelled_spss</code> to <code>NA</code> themselves, but all
+other functions, including <code><a href="../reference/eda_summary.html">eda_summary()</a></code>,
+<code><a href="../reference/eda_correlation.html">eda_correlation()</a></code> and the KDA and segmentation functions,
+do not. Recode the missing codes before the analysis.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="convert-unlabelled-to-labelled-data">Convert Unlabelled to Labelled Data<a class="anchor" aria-label="anchor" href="#convert-unlabelled-to-labelled-data"></a>
+<h2 id="converting-unlabelled-data-dp_convert_to_labelled">3. Converting unlabelled data:
+<code>dp_convert_to_labelled()</code><a class="anchor" aria-label="anchor" href="#converting-unlabelled-data-dp_convert_to_labelled"></a>
 </h2>
-<p>Sometimes, your data comes in an unlabelled format, for example if
-you receive a <code>.csv</code> or a <code>.xlsx</code> file. Then, this
-data looks like this:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Provide a file path to your unlabelled survey data in Excel .xlsx format.</span></span>
-<span><span class="co"># Here we accesss the example data shipped with the `YouAnalyser` package.</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
-<span>  <span class="st">"extdata"</span>,</span>
-<span>  <span class="st">"bkw_unlabelled.xlsx"</span>,</span>
-<span>  package <span class="op">=</span> <span class="st">"YouAnalyser"</span>,</span>
-<span>  mustWork <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Read in the unlabelled data using openxlsx::read.xlsx() and convert it to a tibble</span></span>
-<span><span class="va">myData_unlabelled</span> <span class="op">&lt;-</span> <span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/read.xlsx.html" class="external-link">read.xlsx</a></span><span class="op">(</span><span class="va">file_path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Inspect the structure of the data for the first two variables.</span></span>
-<span><span class="co"># Note that there are no variable labels or value labels.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">myData_unlabelled</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; tibble [1,104 × 2] (S3: tbl_df/tbl/data.frame)</span></span>
-<span><span class="co">#&gt;  $ F600  : num [1:1104] 5 3 6 2 4 5 5 5 5 5 ...</span></span>
-<span><span class="co">#&gt;   ..- attr(*, "label")= chr "Wie attraktiv finden Sie die BKW als Arbeitgeberin?"</span></span>
-<span><span class="co">#&gt;   ..- attr(*, "format.spss")= chr "F8.2"</span></span>
-<span><span class="co">#&gt;  $ F800_1: num [1:1104] 6 6 7 5 4 6 4 5 7 7 ...</span></span>
-<span><span class="co">#&gt;   ..- attr(*, "label")= chr "Sicherheit und langfristige Stabilität des Arbeitgebers"</span></span>
-<span><span class="co">#&gt;   ..- attr(*, "format.spss")= chr "F8.2"</span></span>
-<span></span>
-<span><span class="co"># `dp_inspect_codebook()` also confirms that there are no variable labels or</span></span>
-<span><span class="co">#  value labels in the unlabelled data.</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData_unlabelled</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data (1104 rows and 15 variables, 15 shown)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Name    | Label                     | Type    | Missings | Values |    N</span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 1  | F600    | Wie attraktiv             | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | finden Sie die            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | BKW als                   |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Arbeitgeberin?            |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 2  | F800_1  | Sicherheit und            | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | langfristige              |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Stabilität des            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Arbeitgebers              |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 3  | F800_2  | Karriere- und             | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Entwicklungsmöglichkeiten |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 4  | F800_3  | Sinnvolle                 | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Tätigkeit und             |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | gesellschaftlicher        |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Beitrag                   |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 5  | F800_4  | Gute                      | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Zusammenarbeit            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | und Teamkultur            |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 6  | F800_5  | Vereinbarkeit             | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | von Beruf und             |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Privatleben               |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 7  | F800_6  | Moderne                   | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsumgebung           |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | und                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Technologien              |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 8  | F800_7  | Attraktive                | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Vergütung und             |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Zusatzleistungen          |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 9  | F800_8  | Gute Führung              | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | und                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | wertschätzende            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Unternehmenskultur        |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 10 | F800_9  | Verantwortung             | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | und                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Gestaltungsspielraum      |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 11 | F800_10 | Zukunftsorientierung      | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | und                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Nachhaltigkeit            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | des                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Unternehmens              |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 12 | F800_11 | Internationales           | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsumfeld             |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | und kulturelle            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Vielfalt                  |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 13 | F800_12 | Innovationskultur         | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | und                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Veränderungsbereitschaft  |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | des                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Unternehmens              |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 14 | F800_13 | Arbeitszeit-              | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | und                       |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | Arbeitsortflexibilität    |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+---------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 15 | F800_14 | Diversität,               | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |         | Gleichstellung            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |         | und Inklusion             |         |          |        |     </span></span>
-<span><span class="co">#&gt; -----------------------------------------------------------------------------</span></span>
-<span></span>
-<span><span class="co"># The missing variable and value labels are also confirmed by the haven::is.labelled()</span></span>
-<span><span class="co"># function, which returns FALSE for all variables in the unlabelled data.</span></span>
-<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/labelled.html" class="external-link">is.labelled</a></span><span class="op">(</span><span class="va">myData_unlabelled</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
-<p>In this case, you can use the <code><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code>
-function to convert your unlabelled data into a labelled format, which
-will allow you to work with variable and value labels in R and in
-<code>YouAnalyser</code>.</p>
-<p>To do this, you need to provide the data as well as a
-<strong>codebook</strong> that contains the variable labels and value
-labels for your data. The codebook should be in a tidy format, with one
-row per variable and columns for the variable name, variable label, and
-value labels. This codebook can be created manually using a spreadsheet
-software like Excel. Use the following code to save a copy of the
-codebook template provided with <code>YouAnalyser</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Choose interactively where the template should be copied to</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_codebook.xlsx"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Copy the template</span></span>
-<span><span class="fu"><a href="../reference/dp_copy_codebook_template.html">dp_copy_codebook_template</a></span><span class="op">(</span><span class="va">file_path</span><span class="op">)</span></span></code></pre></div>
-<p>Keep the first row unchanged, as it contains the required column
-names. Then, fill in the codebook with the variable names, variable
-labels and value labels for your data. Import the codebook into R and
-inspect it to make sure it looks correct.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Choose the codebook file you just edited</span></span>
-<span><span class="va">codebook_file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file.html">ya_choose_file</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Read in the codebook</span></span>
-<span><span class="va">myCodebook</span> <span class="op">&lt;-</span> <span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/read.xlsx.html" class="external-link">read.xlsx</a></span><span class="op">(</span><span class="va">codebook_file_path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Display the first few rows of the codebook</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">myCodebook</span>, n <span class="op">=</span> <span class="fl">3</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>n <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></code></pre></div>
+<p>If the data comes as a <code>.csv</code> or <code>.xlsx</code> file,
+it has no labels. <code>bkw_unlabelled.xlsx</code>, for example,
+contains only the variable names and the numeric codes:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Display the first few rows of the codebook</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">myCodebook</span>, n <span class="op">=</span> <span class="fl">3</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span>n <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 21 × 4</span></span></span>
-<span><span class="co">#&gt;    variable variable_label                                     value value_label</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     1 1 - Überha…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     2 2          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     3 3          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     4 4          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     5 5          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     6 6          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberi…     7 7 - Sehr a…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     1 Überhaupt …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     2 2          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     3 3          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     4 4          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     5 5          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     6 6          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> F800_1   Sicherheit und langfristige Stabilität des Arbeit…     7 Sehr gut  7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                1 Überhaupt …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                2 2          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                3 3          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                4 4          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                5 5          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                6 6          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">21</span> F800_2   Karriere- und Entwicklungsmöglichkeiten                7 Sehr gut  7</span></span></code></pre></div>
-<p>Once your codebook is ready, you can use the
-<code><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code> function to convert your
-unlabelled data into a labelled format:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Convert unlabelled data to labelled format using the codebook</span></span>
-<span><span class="va">myData_labelled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">myData_unlabelled</span>,</span>
-<span>  codebook <span class="op">=</span> <span class="va">myCodebook</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"bkw_unlabelled.xlsx"</span>, package <span class="op">=</span> <span class="st">"YouAnalyser"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Confirm that labelling worked (only show the first 3 variables for brevity)</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData_unlabelled</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data (1104 rows and 3 variables, 3 shown)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Name   | Label                     | Type    | Missings | Values |    N</span></span>
-<span><span class="co">#&gt; ---+--------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 1  | F600   | Wie attraktiv             | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |        | finden Sie die            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |        | BKW als                   |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |        | Arbeitgeberin?            |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+--------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 2  | F800_1 | Sicherheit und            | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |        | langfristige              |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |        | Stabilität des            |         |          |        |     </span></span>
-<span><span class="co">#&gt;    |        | Arbeitgebers              |         |          |        |     </span></span>
-<span><span class="co">#&gt; ---+--------+---------------------------+---------+----------+--------+-----</span></span>
-<span><span class="co">#&gt; 3  | F800_2 | Karriere- und             | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
-<span><span class="co">#&gt;    |        | Entwicklungsmöglichkeiten |         |          |        |     </span></span>
-<span><span class="co">#&gt; ----------------------------------------------------------------------------</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData_labelled</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data (1104 rows and 3 variables, 3 shown)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Name   | Label                     | Type    | Missings | Values</span></span>
-<span><span class="co">#&gt; ---+--------+---------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 1  | F600   | Wie attraktiv             | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |        | finden Sie die            |         |          |      2</span></span>
-<span><span class="co">#&gt;    |        | BKW als                   |         |          |      3</span></span>
-<span><span class="co">#&gt;    |        | Arbeitgeberin?            |         |          |      4</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      5</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      6</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+--------+---------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 2  | F800_1 | Sicherheit und            | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |        | langfristige              |         |          |      2</span></span>
-<span><span class="co">#&gt;    |        | Stabilität des            |         |          |      3</span></span>
-<span><span class="co">#&gt;    |        | Arbeitgebers              |         |          |      4</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      5</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      6</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+--------+---------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 3  | F800_2 | Karriere- und             | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |        | Entwicklungsmöglichkeiten |         |          |      2</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      4</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      5</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      6</span></span>
-<span><span class="co">#&gt;    |        |                           |         |          |      7</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Value Labels       |           N</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 1  | 1 - Überhaupt...   |  42 ( 3.8%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  49 ( 4.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 127 (11.5%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 443 (40.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 282 (25.5%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 100 ( 9.1%)</span></span>
-<span><span class="co">#&gt;    | 7 - Sehr...        |  61 ( 5.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 2  | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  21 ( 1.9%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  65 ( 5.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 295 (26.7%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 256 (23.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 156 (14.1%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 3  | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  33 ( 3.0%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  69 ( 6.2%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 405 (36.7%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 209 (18.9%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
-</h3>
-<p>If your data is unlabelled (<code>.csv</code>, <code>.xlsx</code>),
-use the following code snippets to convert it to a labelled format:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Read in your .xlsx data</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file.html">ya_choose_file</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">myData_unlabelled</span> <span class="op">&lt;-</span> <span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/read.xlsx.html" class="external-link">read.xlsx</a></span><span class="op">(</span><span class="va">file_path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData_unlabelled</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="st">"F800_1"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data (1104 rows and 2 variables, 2 shown)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ID | Name   | Type    | Missings | Values |    N</span></span>
+<span><span class="co">#&gt; ---+--------+---------+----------+--------+-----</span></span>
+<span><span class="co">#&gt; 1  | F600   | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
+<span><span class="co">#&gt; ---+--------+---------+----------+--------+-----</span></span>
+<span><span class="co">#&gt; 2  | F800_1 | numeric | 0 (0.0%) | [1, 7] | 1104</span></span>
+<span><span class="co">#&gt; ------------------------------------------------</span></span></code></pre></div>
+<p>To add the labels, you need a <strong>codebook</strong>: a table in
+<em>long</em> format with one row per value and the columns
+<code>variable</code>, <code>variable_label</code>, <code>value</code>
+and <code>value_label</code>. Copy the codebook template, which is the
+codebook of <code>bkw_unlabelled</code>, and replace its rows with those
+of your data in Excel. Keep the first row with the column names
+unchanged:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_codebook.xlsx"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/dp_copy_codebook_template.html">dp_copy_codebook_template</a></span><span class="op">(</span><span class="va">file_path</span><span class="op">)</span></span></code></pre></div>
+<p>Then read the codebook back into R:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># In your project: file_path &lt;- ya_choose_file()</span></span>
+<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"bkw_labels.xlsx"</span>, package <span class="op">=</span> <span class="st">"YouAnalyser"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Create a codebook for your data using the provided template</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_codebook.xlsx"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/dp_copy_codebook_template.html">dp_copy_codebook_template</a></span><span class="op">(</span><span class="va">file_path</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">#### EDIT THE CODEBOOK TEMPLATE IN EXCEL ####</span></span>
-<span></span>
-<span><span class="co"># After having edited the codebook template in Excel, you can read it back into R</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file.html">ya_choose_file</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">myCodebook</span> <span class="op">&lt;-</span> <span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/read.xlsx.html" class="external-link">read.xlsx</a></span><span class="op">(</span><span class="va">file_path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Use the unlabelled data and the codebook to convert the unlabelled data into a labelled format</span></span>
-<span><span class="va">myData_labelled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">myCodebook</span>, <span class="fl">9</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 4</span></span></span>
+<span><span class="co">#&gt;   variable variable_label                                      value value_label</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     1 1 - Überha…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     2 2          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     3 3          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     4 4          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     5 5          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     6 6          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> F600     Wie attraktiv finden Sie die BKW als Arbeitgeberin?     7 7 - Sehr a…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> F800_1   Sicherheit und langfristige Stabilität des Arbeitg…     1 Überhaupt …</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> F800_1   Sicherheit und langfristige Stabilität des Arbeitg…     2 2</span></span></code></pre></div>
+<p><code><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code> adds the variable labels and
+value labels of the codebook to the data:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">myData_labelled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">myData_unlabelled</span>,</span>
 <span>  codebook <span class="op">=</span> <span class="va">myCodebook</span></span>
 <span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Confirm that the data is now labelled</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData_labelled</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Save the labelled data as a .sav file to preserve the variable and value labels for future use</span></span>
-<span><span class="va">file_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_labelled_data.sav"</span><span class="op">)</span></span>
-<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">write_sav</a></span><span class="op">(</span><span class="va">myData_labelled</span>, <span class="va">file_path</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData_labelled</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F600"</span>, <span class="st">"F800_1"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data (1104 rows and 2 variables, 2 shown)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ID | Name   | Label          | Type    | Missings | Values | Value Labels       |           N</span></span>
+<span><span class="co">#&gt; ---+--------+----------------+---------+----------+--------+--------------------+------------</span></span>
+<span><span class="co">#&gt; 1  | F600   | Wie attraktiv  | numeric | 0 (0.0%) |      1 | 1 - Überhaupt...   |  42 ( 3.8%)</span></span>
+<span><span class="co">#&gt;    |        | finden Sie die |         |          |      2 | 2                  |  49 ( 4.4%)</span></span>
+<span><span class="co">#&gt;    |        | BKW als        |         |          |      3 | 3                  | 127 (11.5%)</span></span>
+<span><span class="co">#&gt;    |        | Arbeitgeberin? |         |          |      4 | 4                  | 443 (40.1%)</span></span>
+<span><span class="co">#&gt;    |        |                |         |          |      5 | 5                  | 282 (25.5%)</span></span>
+<span><span class="co">#&gt;    |        |                |         |          |      6 | 6                  | 100 ( 9.1%)</span></span>
+<span><span class="co">#&gt;    |        |                |         |          |      7 | 7 - Sehr...        |  61 ( 5.5%)</span></span>
+<span><span class="co">#&gt; ---+--------+----------------+---------+----------+--------+--------------------+------------</span></span>
+<span><span class="co">#&gt; 2  | F800_1 | Sicherheit und | numeric | 0 (0.0%) |      1 | Überhaupt nicht... |  11 ( 1.0%)</span></span>
+<span><span class="co">#&gt;    |        | langfristige   |         |          |      2 | 2                  |  21 ( 1.9%)</span></span>
+<span><span class="co">#&gt;    |        | Stabilität des |         |          |      3 | 3                  |  65 ( 5.9%)</span></span>
+<span><span class="co">#&gt;    |        | Arbeitgebers   |         |          |      4 | 4                  | 295 (26.7%)</span></span>
+<span><span class="co">#&gt;    |        |                |         |          |      5 | 5                  | 256 (23.2%)</span></span>
+<span><span class="co">#&gt;    |        |                |         |          |      6 | 6                  | 300 (27.2%)</span></span>
+<span><span class="co">#&gt;    |        |                |         |          |      7 | Sehr gut  7        | 156 (14.1%)</span></span>
+<span><span class="co">#&gt; ---------------------------------------------------------------------------------------------</span></span></code></pre></div>
+<p>Variables that are not in the codebook are left unchanged, and values
+that are not in the codebook remain valid values without a label, so
+check the result with <code><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code>. Finally, save
+the labelled data as an SPSS file, so that the labels are kept for the
+next steps:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">write_sav</a></span><span class="op">(</span><span class="va">myData_labelled</span>, <span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_labelled_data.sav"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="automatically-label-data">Automatically Label Data<a class="anchor" aria-label="anchor" href="#automatically-label-data"></a>
-</h3>
-<p>If you are missing variable and value labels for your data and do not
-want to provide a codebook (lazy you! ;) ), you can use the
-<code><a href="../reference/dp_label_automatically.html">dp_label_automatically()</a></code> function to automatically label
-your data based on its values. This function is useful for filling in
-missing labels, but it should be used with caution: It assumes that the
-observed minimum and maximum values in your data represent the
-theoretical minimum and maximum values of the variables, which is not
-always the case. Therefore, it is recommended to provide a codebook with
-<code><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled()</a></code> if possible. If you do use
-<code><a href="../reference/dp_label_automatically.html">dp_label_automatically()</a></code>, make sure to inspect the results
-carefully using <code><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook()</a></code> to check whether the
-labelling worked as expected.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create an example data frame with some missing variable labels and value labels</span></span>
-<span><span class="va">bkw_processed_missing_labels</span> <span class="op">&lt;-</span> <span class="va">bkw_processed</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/zap_label.html" class="external-link">zap_label</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/zap_labels.html" class="external-link">zap_labels</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Demonstrate: There are missing labels in the data</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">bkw_processed_missing_labels</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data (1104 rows and 15 variables, 15 shown)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Name    | Label                    | Type    | Missings | Values</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 1  | F600    | Wie attraktiv            | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | finden Sie die           |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | BKW als                  |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Arbeitgeberin?           |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 2  | F800_1  |                          | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 3  | F800_2  |                          | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 4  | F800_3  |                          | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 5  | F800_4  |                          | numeric | 0 (0.0%) | [1, 7]</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 6  | F800_5  |                          | numeric | 0 (0.0%) | [1, 7]</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 7  | F800_6  | Moderne                  | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsumgebung          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Technologien             |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 8  | F800_7  | Attraktive               | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Vergütung und            |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Zusatzleistungen         |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 9  | F800_8  | Gute Führung             | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | wertschätzende           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Unternehmenskultur       |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 10 | F800_9  | Verantwortung            | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Gestaltungsspielraum     |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 11 | F800_10 | Zukunftsorientierung     | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Nachhaltigkeit           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | des                      |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         | Unternehmens             |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 12 | F800_11 | Internationales          | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsumfeld            |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | und kulturelle           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Vielfalt                 |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 13 | F800_12 | Innovationskultur        | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Veränderungsbereitschaft |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | des                      |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         | Unternehmens             |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 14 | F800_13 | Arbeitszeit-             | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsortflexibilität   |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 15 | F800_14 | Diversität,              | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Gleichstellung           |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | und Inklusion            |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Value Labels       |           N</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 1  | 1 - Überhaupt...   |  42 ( 3.8%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  49 ( 4.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 127 (11.5%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 443 (40.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 282 (25.5%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 100 ( 9.1%)</span></span>
-<span><span class="co">#&gt;    | 7 - Sehr...        |  61 ( 5.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 2  | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  21 ( 1.9%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  65 ( 5.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 295 (26.7%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 256 (23.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 156 (14.1%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 3  | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  33 ( 3.0%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  69 ( 6.2%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 405 (36.7%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 209 (18.9%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 4  | Überhaupt nicht... |  12 ( 1.1%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  27 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  87 ( 7.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 348 (31.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 289 (26.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 238 (21.6%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 103 ( 9.3%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 5  |                    |        1104</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 6  |                    |        1104</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 7  | Überhaupt nicht... |  14 ( 1.3%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  26 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  66 ( 6.0%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 315 (28.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 311 (28.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 254 (23.0%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 118 (10.7%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 8  | Überhaupt nicht... |  12 ( 1.1%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  17 ( 1.5%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  81 ( 7.3%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 430 (38.9%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 260 (23.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 211 (19.1%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  93 ( 8.4%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 9  | Überhaupt nicht... |  16 ( 1.4%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  30 ( 2.7%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  97 ( 8.8%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 454 (41.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 276 (25.0%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 163 (14.8%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  68 ( 6.2%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 10 | Überhaupt nicht... |  21 ( 1.9%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  19 ( 1.7%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 116 (10.5%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 443 (40.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 277 (25.1%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 160 (14.5%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  68 ( 6.2%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 11 | Überhaupt nicht... |  22 ( 2.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  20 ( 1.8%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  65 ( 5.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 314 (28.4%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 305 (27.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 277 (25.1%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 101 ( 9.1%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 12 | Überhaupt nicht... |  26 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  68 ( 6.2%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 150 (13.6%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 378 (34.2%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 239 (21.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 166 (15.0%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 13 | Überhaupt nicht... |  18 ( 1.6%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  27 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 114 (10.3%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 396 (35.9%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 299 (27.1%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 178 (16.1%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  72 ( 6.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 14 | Überhaupt nicht... |  12 ( 1.1%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  31 ( 2.8%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 108 ( 9.8%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 403 (36.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 302 (27.4%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 171 (15.5%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 15 | Überhaupt nicht... |  32 ( 2.9%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  47 ( 4.3%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  90 ( 8.2%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 445 (40.3%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 294 (26.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 146 (13.2%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  50 ( 4.5%)</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span>
-<span></span>
-<span><span class="co"># Fill in missing labels using the function</span></span>
-<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_label_automatically.html">dp_label_automatically</a></span><span class="op">(</span><span class="va">bkw_processed_missing_labels</span><span class="op">)</span></span>
+<div class="section level2">
+<h2 id="labelling-automatically-dp_label_automatically">4. Labelling automatically:
+<code>dp_label_automatically()</code><a class="anchor" aria-label="anchor" href="#labelling-automatically-dp_label_automatically"></a>
+</h2>
+<p>Some functions, such as <code><a href="../reference/kda_interactive_workflow.html">kda_interactive_workflow()</a></code>,
+require that every variable has a variable label and value labels. If
+some labels are missing and no codebook is available,
+<code><a href="../reference/dp_label_automatically.html">dp_label_automatically()</a></code> fills them in: variables without a
+variable label get their name as label, and variables without value
+labels get labels for the minimum and maximum of their values. The
+labels are placeholders, not a description of the data, so use the
+function only as a last resort.</p>
+<p>As an example, we take 20 respondents and remove the variable labels
+of <code>F800_1</code> to <code>F800_5</code> and the value labels of
+<code>F800_4</code> and <code>F800_5</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bkw_partly_labelled</span> <span class="op">&lt;-</span> <span class="va">bkw_processed</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_head</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">F600</span>, <span class="va">F800_1</span><span class="op">:</span><span class="va">F800_5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">F800_1</span><span class="op">:</span><span class="va">F800_5</span>, <span class="fu">haven</span><span class="fu">::</span><span class="va"><a href="https://haven.tidyverse.org/reference/zap_label.html" class="external-link">zap_label</a></span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">F800_4</span><span class="op">:</span><span class="va">F800_5</span>, <span class="fu">haven</span><span class="fu">::</span><span class="va"><a href="https://haven.tidyverse.org/reference/zap_labels.html" class="external-link">zap_labels</a></span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>By default, the endpoints of the scale are the <em>observed</em>
+minimum and maximum. The function warns which variables it labelled:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_label_automatically.html">dp_label_automatically</a></span><span class="op">(</span><span class="va">bkw_partly_labelled</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Missing variable <span style="color: #00BB00;">label</span> detected.</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Replaced with variable name for: <span style="color: #0000BB;">"F800_1"</span>, <span style="color: #0000BB;">"F800_2"</span>, <span style="color: #0000BB;">"F800_3"</span>, <span style="color: #0000BB;">"F800_4"</span>, and</span></span>
 <span><span class="co">#&gt;   <span style="color: #0000BB;">"F800_5"</span>.</span></span>
 <span><span class="co">#&gt; Warning: Missing value <span style="color: #00BB00;">labels</span> detected.</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Replaced with observed min/max values for: <span style="color: #0000BB;">"F800_4"</span> and <span style="color: #0000BB;">"F800_5"</span>.</span></span>
-<span></span>
-<span><span class="co"># Check the results</span></span>
-<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data (1104 rows and 15 variables, 15 shown)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Name    | Label                    | Type    | Missings | Values</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 1  | F600    | Wie attraktiv            | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | finden Sie die           |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | BKW als                  |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Arbeitgeberin?           |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 2  | F800_1  | F800_1                   | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 3  | F800_2  | F800_2                   | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 4  | F800_3  | F800_3                   | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 5  | F800_4  | F800_4                   | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 6  | F800_5  | F800_5                   | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 7  | F800_6  | Moderne                  | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsumgebung          |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Technologien             |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 8  | F800_7  | Attraktive               | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Vergütung und            |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Zusatzleistungen         |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 9  | F800_8  | Gute Führung             | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | wertschätzende           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Unternehmenskultur       |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 10 | F800_9  | Verantwortung            | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Gestaltungsspielraum     |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 11 | F800_10 | Zukunftsorientierung     | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Nachhaltigkeit           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | des                      |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         | Unternehmens             |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 12 | F800_11 | Internationales          | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsumfeld            |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | und kulturelle           |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | Vielfalt                 |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 13 | F800_12 | Innovationskultur        | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Veränderungsbereitschaft |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         | des                      |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         | Unternehmens             |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 14 | F800_13 | Arbeitszeit-             | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | und                      |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | Arbeitsortflexibilität   |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---+---------+--------------------------+---------+----------+-------</span></span>
-<span><span class="co">#&gt; 15 | F800_14 | Diversität,              | numeric | 0 (0.0%) |      1</span></span>
-<span><span class="co">#&gt;    |         | Gleichstellung           |         |          |      2</span></span>
-<span><span class="co">#&gt;    |         | und Inklusion            |         |          |      3</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      4</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      5</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      6</span></span>
-<span><span class="co">#&gt;    |         |                          |         |          |      7</span></span>
-<span><span class="co">#&gt; ---------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ID | Value Labels       |           N</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 1  | 1 - Überhaupt...   |  42 ( 3.8%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  49 ( 4.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 127 (11.5%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 443 (40.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 282 (25.5%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 100 ( 9.1%)</span></span>
-<span><span class="co">#&gt;    | 7 - Sehr...        |  61 ( 5.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 2  | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  21 ( 1.9%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  65 ( 5.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 295 (26.7%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 256 (23.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 156 (14.1%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 3  | Überhaupt nicht... |  11 ( 1.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  33 ( 3.0%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  69 ( 6.2%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 405 (36.7%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 209 (18.9%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 4  | Überhaupt nicht... |  12 ( 1.1%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  27 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  87 ( 7.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 348 (31.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 289 (26.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 238 (21.6%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 103 ( 9.3%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 5  | 1                  |  13 ( 1.2%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  20 ( 1.8%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  81 ( 7.3%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 447 (40.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 300 (27.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 182 (16.5%)</span></span>
-<span><span class="co">#&gt;    | 7                  |  61 ( 5.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 6  | 1                  |  14 ( 1.3%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  27 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 102 ( 9.2%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 435 (39.4%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 286 (25.9%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 157 (14.2%)</span></span>
-<span><span class="co">#&gt;    | 7                  |  83 ( 7.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 7  | Überhaupt nicht... |  14 ( 1.3%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  26 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  66 ( 6.0%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 315 (28.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 311 (28.2%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 254 (23.0%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 118 (10.7%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 8  | Überhaupt nicht... |  12 ( 1.1%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  17 ( 1.5%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  81 ( 7.3%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 430 (38.9%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 260 (23.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 211 (19.1%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  93 ( 8.4%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 9  | Überhaupt nicht... |  16 ( 1.4%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  30 ( 2.7%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  97 ( 8.8%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 454 (41.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 276 (25.0%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 163 (14.8%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  68 ( 6.2%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 10 | Überhaupt nicht... |  21 ( 1.9%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  19 ( 1.7%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 116 (10.5%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 443 (40.1%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 277 (25.1%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 160 (14.5%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  68 ( 6.2%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 11 | Überhaupt nicht... |  22 ( 2.0%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  20 ( 1.8%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  65 ( 5.9%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 314 (28.4%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 305 (27.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 277 (25.1%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        | 101 ( 9.1%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 12 | Überhaupt nicht... |  26 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  68 ( 6.2%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 150 (13.6%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 378 (34.2%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 239 (21.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 166 (15.0%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 13 | Überhaupt nicht... |  18 ( 1.6%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  27 ( 2.4%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 114 (10.3%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 396 (35.9%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 299 (27.1%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 178 (16.1%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  72 ( 6.5%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 14 | Überhaupt nicht... |  12 ( 1.1%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  31 ( 2.8%)</span></span>
-<span><span class="co">#&gt;    | 3                  | 108 ( 9.8%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 403 (36.5%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 302 (27.4%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 171 (15.5%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  77 ( 7.0%)</span></span>
-<span><span class="co">#&gt; ---+--------------------+------------</span></span>
-<span><span class="co">#&gt; 15 | Überhaupt nicht... |  32 ( 2.9%)</span></span>
-<span><span class="co">#&gt;    | 2                  |  47 ( 4.3%)</span></span>
-<span><span class="co">#&gt;    | 3                  |  90 ( 8.2%)</span></span>
-<span><span class="co">#&gt;    | 4                  | 445 (40.3%)</span></span>
-<span><span class="co">#&gt;    | 5                  | 294 (26.6%)</span></span>
-<span><span class="co">#&gt;    | 6                  | 146 (13.2%)</span></span>
-<span><span class="co">#&gt;    | Sehr gut  7        |  50 ( 4.5%)</span></span>
-<span><span class="co">#&gt; -------------------------------------</span></span></code></pre></div>
-<p>You can do better by providing theoretical minimum and maximum values
-for the variables:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create a theoretical min/max data frame</span></span>
-<span><span class="va">theoretical_min_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"F800_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>,</span>
-<span>  min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_labels.html" class="external-link">get_labels</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">F800_4</span>, values <span class="op">=</span> <span class="st">"as.name"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   3   7 </span></span>
+<span><span class="co">#&gt; "3" "7"</span></span></code></pre></div>
+<p>The observed values can be wrong, especially in small samples: none
+of these 20 respondents chose 1 or 2 for <code>F800_4</code>, so the 1-7
+scale is labelled as 3-7. Supply the theoretical endpoints of the scale
+with <code>theoretical_min_max_values</code> instead:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">theoretical_min_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F800_4"</span>, <span class="st">"F800_5"</span><span class="op">)</span>,</span>
+<span>  min <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  max <span class="op">=</span> <span class="fl">7</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Fill in missing labels using the function with theoretical min/max values</span></span>
-<span><span class="va">out_with_theoretical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_label_automatically.html">dp_label_automatically</a></span><span class="op">(</span></span>
-<span>  <span class="va">bkw_processed_missing_labels</span>,</span>
-<span>  <span class="va">theoretical_min_max</span></span>
-<span><span class="op">)</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_label_automatically.html">dp_label_automatically</a></span><span class="op">(</span><span class="va">bkw_partly_labelled</span>, <span class="va">theoretical_min_max</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Missing variable <span style="color: #00BB00;">label</span> detected.</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Replaced with variable name for: <span style="color: #0000BB;">"F800_1"</span>, <span style="color: #0000BB;">"F800_2"</span>, <span style="color: #0000BB;">"F800_3"</span>, <span style="color: #0000BB;">"F800_4"</span>, and</span></span>
 <span><span class="co">#&gt;   <span style="color: #0000BB;">"F800_5"</span>.</span></span>
 <span><span class="co">#&gt; Warning: Missing value <span style="color: #00BB00;">labels</span> detected.</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Replaced with user-supplied min/max values for: <span style="color: #0000BB;">"F800_4"</span> and <span style="color: #0000BB;">"F800_5"</span>.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Replaced with user-supplied min/max values for: <span style="color: #0000BB;">"F800_4"</span> and <span style="color: #0000BB;">"F800_5"</span>.</span></span>
+<span><span class="fu">sjlabelled</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/sjlabelled/reference/get_labels.html" class="external-link">get_labels</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">F800_4</span>, values <span class="op">=</span> <span class="st">"as.name"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   1   7 </span></span>
+<span><span class="co">#&gt; "1" "7"</span></span></code></pre></div>
 </div>
+<div class="section level2">
+<h2 id="summary-the-complete-workflow">5. Summary: the complete workflow<a class="anchor" aria-label="anchor" href="#summary-the-complete-workflow"></a>
+</h2>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Labelled data (.sav) -----------------------------------------------------</span></span>
+<span><span class="va">myData</span> <span class="op">&lt;-</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">read_sav</a></span><span class="op">(</span><span class="fu"><a href="../reference/ya_choose_file.html">ya_choose_file</a></span><span class="op">(</span><span class="op">)</span>, user_na <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Unlabelled data (.csv, .xlsx): add the labels from a codebook --------------</span></span>
+<span><span class="va">myData_unlabelled</span> <span class="op">&lt;-</span> <span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/read.xlsx.html" class="external-link">read.xlsx</a></span><span class="op">(</span><span class="fu"><a href="../reference/ya_choose_file.html">ya_choose_file</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/dp_copy_codebook_template.html">dp_copy_codebook_template</a></span><span class="op">(</span><span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_codebook.xlsx"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#### FILL IN THE CODEBOOK IN EXCEL ####</span></span>
+<span><span class="va">myCodebook</span> <span class="op">&lt;-</span> <span class="fu">openxlsx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/openxlsx/man/read.xlsx.html" class="external-link">read.xlsx</a></span><span class="op">(</span><span class="fu"><a href="../reference/ya_choose_file.html">ya_choose_file</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">myData</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_convert_to_labelled.html">dp_convert_to_labelled</a></span><span class="op">(</span><span class="va">myData_unlabelled</span>, <span class="va">myCodebook</span><span class="op">)</span></span>
+<span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">write_sav</a></span><span class="op">(</span><span class="va">myData</span>, <span class="fu"><a href="../reference/ya_choose_file_path.html">ya_choose_file_path</a></span><span class="op">(</span><span class="st">"my_labelled_data.sav"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Inspect the codebook and find the missing codes ----------------------------</span></span>
+<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Recode user-defined missing values -----------------------------------------</span></span>
+<span><span class="co"># codes that are missing in all variables</span></span>
+<span><span class="va">myData</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">myData</span>, missing_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">777</span>, <span class="fl">977</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># codes that are missing in some variables only: recode them in a subset</span></span>
+<span><span class="va">myData</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q118"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dp_recode_missing.html">dp_recode_missing</a></span><span class="op">(</span><span class="va">myData</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q118"</span><span class="op">)</span><span class="op">]</span>, missing_values <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Check the result</span></span>
+<span><span class="fu"><a href="../reference/dp_inspect_codebook.html">dp_inspect_codebook</a></span><span class="op">(</span><span class="va">myData</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -19,7 +19,7 @@ between the first and the last point of the (normalized) curve."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">YouAnalyser</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,8 +85,29 @@ twice the number of clustering variables.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with the elements <code>eps</code> (the suggested value), <code>min_pts</code>,
-<code>knn</code> (tibble with the sorted distances) and <code>plot</code> (ggplot object).</p>
+    <p>A list with the elements:</p><ul><li><p><code>eps</code>: the suggested value of <code>eps</code> (the distance at the knee).</p></li>
+<li><p><code>min_pts</code>: the value of <code>min_pts</code> used.</p></li>
+<li><p><code>knn</code>: tibble with the sorted \(k\)-nearest-neighbor distances
+(<code>rank</code>, <code>distance</code>).</p></li>
+<li><p><code>plot</code>: ggplot object with the sorted distances and the suggested
+<code>eps</code> as a dashed line.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>DBSCAN (<code><a href="seg_cluster_density.html">seg_cluster_density()</a></code> with <code>method = "dbscan"</code>) needs two
+parameters: <code>min_pts</code>, the minimum number of respondents in the
+neighborhood of a core point, and <code>eps</code>, the radius of this neighborhood.
+Choose <code>min_pts</code> first (a common rule is twice the number of clustering
+variables, the default) and then <code>eps</code> with this function, using the same
+<code>min_pts</code>.</p>
+<p>The distances are computed with <code><a href="https://michael.hahsler.net/dbscan/reference/kNNdist.html" class="external-link">dbscan::kNNdist()</a></code> (package dbscan
+required) on the distance matrix of <code><a href="seg_prep_data.html">seg_prep_data()</a></code> if available, and
+on the prepared data (Euclidean distance) otherwise. The automatically
+determined knee is a starting point: check it in the plot and try
+somewhat smaller or larger values of <code>eps</code>. If the curve rises steadily
+without a clear knee, the data contains no clearly separated dense
+regions, which is common for survey data; DBSCAN then tends to find a
+single cluster or mostly noise.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
